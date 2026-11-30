@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "path": "nexus/skills/nexus-trace",
+  "license": "MIT",
+  "content_hash": "98f640893c4e8f1e9f80741535f702f71f87ee69f709ab114073d304a5df65f4",
+  "imported_at": "2026-11-30T18:02:46Z"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "path": "linex/skills/linex-profiling",
+  "license": "MIT",
+  "content_hash": "73ba6923a6f8f8b92e1726e01e26cbdb58072c54e68d2b7ca888a0b016e7b25a",
+  "imported_at": "2026-11-30T18:02:46Z"
+}

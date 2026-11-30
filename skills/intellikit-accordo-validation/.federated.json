@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "path": "accordo/skills/accordo-validation",
+  "license": "MIT",
+  "content_hash": "9c6d6ec62e8bb7100aa84b61b9341a21115185b783fbbb317b174dcb6153e47a",
+  "imported_at": "2026-11-30T18:02:46Z"
+}

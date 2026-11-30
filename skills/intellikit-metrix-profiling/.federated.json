@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "path": "metrix/skills/metrix-profiling",
+  "license": "MIT",
+  "content_hash": "a2e4dd13f6e8f632012d19e6837e93fb49d1876b0f51e4c997680eea8e285f86",
+  "imported_at": "2026-11-30T18:02:46Z"
+}
