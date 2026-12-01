@@ -1,6 +1,11 @@
 {
   "repos": [
     {
+      "repo": "AMD-AGI/GEAK",
+      "engineering_owner": "yueliu14",
+      "product_release_owner": "ziqioliu"
+    },
+    {
       "repo": "AMD-Ecosystem/moat",
       "engineering_owner": "jeffdaily",
       "product_release_owner": "jeffdaily"
