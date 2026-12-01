@@ -2,7 +2,7 @@ name: evals
 
 # Structural, routing, and behavioral testing for every skill in this catalog,
 # plus the references our markdown makes, run by skillscope
-# (https://github.com/amd/skillscope). The harness used to live here, under
+# (https://github.com/amd/skillgauge). The harness used to live here, under
 # eval/ and .github/scripts/select_evals.py, with the reference half in
 # external-reference-check.yml and .github/lychee.toml; it moved out so other
 # repos could run the same graders against their own skills, and what is left
@@ -82,7 +82,7 @@ jobs:
     # out at the commit this ref names and runs it from there, so bumping the
     # line below is the whole of upgrading -- there is no second version to keep
     # in step with it.
-    uses: amd/skillscope/.github/workflows/skill-evals.yml@v0.1.3
+    uses: amd/skillgauge/.github/workflows/skill-evals.yml@v0.1.3
     # By name, not by value: the Instinct legs read a secret scoped to the
     # `behavioral-instinct` environment, and an environment's secrets are
     # readable only inside the job that declares it.
