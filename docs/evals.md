@@ -12,7 +12,7 @@ A skill reaches the catalog after passing three review stages: an eligibility an
   * **Routing Testing**: Does the skill trigger when it should, and stay quiet when it shouldn't? Prompts run with the published skills installed side by side, so a skill only wins the ones it owns. You cannot test this alone: a skill tested by itself will happily answer prompts that belong to its neighbour.
   * **Behavioral Testing**: Once the skill has triggered, does it do the job? The prompt runs to completion with the skill loaded, and what the agent actually did is graded against the expectations in the dataset.
 
-Stages 2 and 3 are run by [skillscope](https://github.com/amd/skillscope), the
+Stages 2 and 3 are run by [skillscope](https://github.com/amd/skillgauge), the
 harness AMD uses to grade skills wherever they live. This catalog configures it
 in [`.github/workflows/evals.yml`](../.github/workflows/evals.yml) — which
 skills are published and so compete for a prompt, which runners we own, and
@@ -84,7 +84,7 @@ The bottom two are instant and free where a judged expectation costs a second ag
 A `files_exist` entry matches whole path segments anywhere in the workspace, so `plan.md` is satisfied by `examples/plan.md` and `out/report.md` by `run-1/out/report.md`. Name the artifact rather than the directory you hope the agent picks: where a file lands is usually the agent's call, and a plan written beside the fixture it describes should not fail the run. If the location matters, ask for it in the prompt and grade it with `expected_behavior`.
 
 The full field reference is
-[skillscope's authoring guide](https://github.com/amd/skillscope/blob/main/docs/authoring-evals.md),
+[skillscope's authoring guide](https://github.com/amd/skillgauge/blob/main/docs/authoring-evals.md),
 enforced by `skillscope structural`.
 
 ### Enabling more complex tests
@@ -127,7 +127,7 @@ Install the harness once, at the version CI grades this repo with — the `uses:
 ref in [`.github/workflows/evals.yml`](../.github/workflows/evals.yml):
 
 ```bash
-uv tool install --system-certs git+https://github.com/amd/skillscope@v0.1.2
+uv tool install --system-certs git+https://github.com/amd/skillgauge@v0.1.2
 ```
 
 Then, from the repo root:
