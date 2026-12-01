@@ -3,7 +3,7 @@
 # skill's structure and eval dataset, the references our markdown makes, the
 # federation file, and the generated plugin manifests.
 #
-# The skill checks are skillscope (https://github.com/amd/skillscope), pinned
+# The skill checks are skillscope (https://github.com/amd/skillgauge), pinned
 # to the same version .github/workflows/evals.yml grades this repo with, so a
 # green run here means the same thing CI's `results` check does. The rest is
 # this repo's own.
@@ -23,7 +23,7 @@ cd "$ROOT_DIR"
 # Keep in step with the `uses:` ref in .github/workflows/evals.yml, which is
 # the version CI grades with.
 SKILLSCOPE_VERSION="v0.1.2"
-SKILLSCOPE=(uv tool run --from "git+https://github.com/amd/skillscope@${SKILLSCOPE_VERSION}" skillscope)
+SKILLSCOPE=(uv tool run --from "git+https://github.com/amd/skillgauge@${SKILLSCOPE_VERSION}" skillscope)
 
 # Keep in step with the structural inputs in .github/workflows/evals.yml.
 SKILLSCOPE_ARGS=(

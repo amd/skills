@@ -16,7 +16,7 @@ Three companion guides hold the detail:
 | [docs/skill-requirements.md](docs/skill-requirements.md) | The rules CI enforces: required files, frontmatter limits, skill cards, the pre-PR checklist |
 | [docs/best-practices.md](docs/best-practices.md) | How to write a skill agents actually reach for: fit, descriptions, body structure, scripts, AMD specifics |
 | [docs/evals.md](docs/evals.md) | How structure, routing, and behavior are graded, and what to put in `evals/evals.json` |
-| [amd/skillscope](https://github.com/amd/skillscope) | The harness that runs those graders, here and in your own repo |
+| [amd/skillgauge](https://github.com/amd/skillgauge) | The harness that runs those graders, here and in your own repo |
 
 For repository structure and the broader catalog model, see the
 [README](README.md).
@@ -127,7 +127,7 @@ folder.
 Commit `.github/federation.json` and `skills/**` only; do not edit any
 marketplace manifest. A
 maintainer reviews and merges once CI passes. The `validate` workflow checks the
-manifests; the `evals` workflow runs [skillscope](https://github.com/amd/skillscope)
+manifests; the `evals` workflow runs [skillscope](https://github.com/amd/skillgauge)
 — the structural checks, then your prompts against a real agent.
 
 Never hand-edit vendored skills under `skills/`. Changes must come from your
@@ -140,7 +140,7 @@ repo by calling them as reusable workflows, so you catch breakage during normal
 development instead of in the catalog's nightly run. You never copy or maintain
 a check yourself, and green in your repo means green in the catalog.
 
-Every check the catalog runs is [skillscope](https://github.com/amd/skillscope),
+Every check the catalog runs is [skillscope](https://github.com/amd/skillgauge),
 which grades a skill wherever it lives — structure, the references your
 markdown makes, routing, and behavior. Point it at your skill folder and it
 reads the same `evals/evals.json` this catalog does:
@@ -152,14 +152,14 @@ on:
   workflow_dispatch:
 jobs:
   evals:
-    uses: amd/skillscope/.github/workflows/reusable.yml@v0.1.2
+    uses: amd/skillgauge/.github/workflows/reusable.yml@v0.1.2
     secrets:
       api_key: ${{ secrets.ANTHROPIC_API_KEY }}
     with:
       skills: path/to/your/skill
 ```
 
-Skillscope's [usage guide](https://github.com/amd/skillscope/blob/main/docs/usage.md)
+Skillscope's [usage guide](https://github.com/amd/skillgauge/blob/main/docs/usage.md)
 covers the rest: holding a check to `optional` while you get a bar green, GPU
 runners, pooling several skills into one routing run, and fetching external
 URLs on a schedule to catch link rot.
