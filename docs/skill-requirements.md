@@ -95,7 +95,7 @@ Every skill needs a dataset: at least 3 evaluations with
 `skill_should_trigger: true` and 2 with `false`. CI rejects a skill without
 them.
 
-[skillscope](https://github.com/amd/skillscope) also enforces that the file is
+[skillscope](https://github.com/amd/skillgauge) also enforces that the file is
 parseable and uses only known fields (a typo'd key is an error, not a silently
 dropped expectation), that `skill_should_trigger` is present and a real boolean
 on every evaluation, that case ids are unique across the whole repo, that a
