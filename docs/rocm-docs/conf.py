@@ -19,7 +19,9 @@ html_theme_options = {
     "show_navbar_depth": 2,
 }
 html_title = "AMD Skills documentation"
-suppress_warnings = ["etoc.toctree"]
+# autosectionlabel labels every heading, so repeated headings within a page
+# (common in walkthroughs) would warn. Broken :ref: links still warn.
+suppress_warnings = ["etoc.toctree", "autosectionlabel.*"]
 external_toc_path = "./sphinx/_toc.yml"
 external_projects_current_project = "amd-skills"
 extensions = [
