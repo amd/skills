@@ -151,6 +151,32 @@
           "as": "eaiapps-guided-install"
         }
       ]
+    },
+    {
+      "repo": "AMDResearch/intellikit",
+      "license": "MIT",
+      "skills": [
+        {
+          "path": "accordo/skills/accordo-validation",
+          "as": "intellikit-accordo-validation"
+        },
+        {
+          "path": "kerncap/skills/kerncap-isolate",
+          "as": "intellikit-kerncap-isolate"
+        },
+        {
+          "path": "linex/skills/linex-profiling",
+          "as": "intellikit-linex-profiling"
+        },
+        {
+          "path": "metrix/skills/metrix-profiling",
+          "as": "intellikit-metrix-profiling"
+        },
+        {
+          "path": "nexus/skills/nexus-trace",
+          "as": "intellikit-nexus-trace"
+        }
+      ]
     }
   ]
 }

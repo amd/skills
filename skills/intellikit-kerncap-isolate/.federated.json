@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "path": "kerncap/skills/kerncap-isolate",
+  "license": "MIT",
+  "content_hash": "074e0a2652d94192a2d5c4da7a3eb78feaf0ac256a201fe199815ef36905cc7d",
+  "imported_at": "2026-11-30T18:02:46Z"
+}
