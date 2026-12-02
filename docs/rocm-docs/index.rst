@@ -1,3 +1,5 @@
+:html_theme.sidebar_secondary.remove:
+
 .. meta::
    :description: AMD Skills give your coding agent the knowledge to work with AMD hardware and software.
    :keywords: AMD Skills, AMD, ROCm, GPU
