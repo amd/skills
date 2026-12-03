@@ -24,11 +24,16 @@ name: evals
 # Selection is still by change: routing runs only when a change can move a
 # routing decision, and a behavioral leg runs only for the skills a change
 # touches. `skillscope select` makes that call, so it can be re-run by hand.
+#
+# A change to this file, or one that sweeps across many skills, would grade
+# the whole catalog on both platforms -- dozens of paid agent runs for what is
+# usually a rename. Past `BEHAVIORAL_LIMIT` skills, a pull request is graded
+# on routing and structure only until a maintainer adds `BEHAVIORAL_GATE`.
 
 on:
   pull_request:
-    # `labeled` is here so adding a gate label (e.g. enable_mi_ci) to an open PR
-    # starts that leg. Re-running an existing run would not work: the replayed
+    # `labeled` is here so adding a gate label (e.g. enable_mi_ci or
+    # enable_full_evals) to an open PR starts that leg. Re-running an existing run would not work: the replayed
     # event payload is the one from before the label was applied.
     types: [opened, synchronize, reopened, labeled]
     paths:
@@ -76,8 +81,91 @@ permissions:
   id-token: write
 
 jobs:
+  # Free and secret-free, so it can veto a paid run before one starts. The
+  # count is deliberately cruder than `skillscope select`: an infra path means
+  # every skill with a dataset, otherwise every skill directory the diff
+  # touches. Overcounting costs a label; undercounting costs a bill.
+  budget:
+    name: Size the behavioral run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      mode: ${{ steps.size.outputs.mode }}
+    steps:
+      - name: Check out repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Count the skills this change would grade
+        id: size
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          REQUESTED: ${{ github.event_name == 'schedule' && 'references' || inputs.mode || 'both' }}
+          INFRA_PATH: .github/workflows/evals.yml
+          BEHAVIORAL_LIMIT: 10
+          BEHAVIORAL_GATE: enable_full_evals
+        run: |
+          mode="$REQUESTED"
+          if [ "$EVENT" = pull_request ] && [[ ",$LABELS," != *",$BEHAVIORAL_GATE,"* ]]; then
+            changed=$(git diff --name-only "$BASE...$HEAD")
+            if grep -qxF "$INFRA_PATH" <<<"$changed"; then
+              count=$(ls -d skills/*/evals/evals.json 2>/dev/null | wc -l)
+              why="it changes $INFRA_PATH, which re-runs every skill"
+            else
+              count=$(grep -oE '^skills/[^/]+/' <<<"$changed" | sort -u | wc -l)
+              why="it touches $count skills"
+            fi
+            if [ "$count" -gt "$BEHAVIORAL_LIMIT" ]; then
+              mode=routing
+              msg="Behavioral evals skipped: $why (limit $BEHAVIORAL_LIMIT). Add the '$BEHAVIORAL_GATE' label to run all $count."
+              echo "::warning title=Behavioral evals skipped::$msg"
+              echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+              echo "message=$msg" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      # The annotation above lives on the run page, which nobody opens for a
+      # green check. One comment per pull request, edited in place, so pushes
+      # do not pile up copies. A fork's token cannot comment, which is not a
+      # reason to fail the job.
+      - name: Say so on the pull request
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MESSAGE: ${{ steps.size.outputs.message }}
+        run: |
+          marker='<!-- evals-budget -->'
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+          if [ -n "$MESSAGE" ]; then
+            body="$marker"$'\n'"**$MESSAGE**"
+          elif [ -n "$id" ]; then
+            body="$marker"$'\n'"Behavioral evals are running in full."
+          else
+            exit 0
+          fi
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
   # Mark the `results` check this produces as required in branch protection.
   evals:
+    needs: budget
     # This pin is the harness. Each job in the called workflow checks skillscope
     # out at the commit this ref names and runs it from there, so bumping the
     # line below is the whole of upgrading -- there is no second version to keep
@@ -139,8 +227,9 @@ jobs:
       # `references` runs the structural and external checks and skips the
       # graded ones, which is all the weekly schedule is here for: a cron that
       # quietly re-ran every skill against a real agent would be a standing
-      # bill nobody asked for.
-      mode: ${{ github.event_name == 'schedule' && 'references' || inputs.mode || 'both' }}
+      # bill nobody asked for. `budget` above resolves it, and narrows an
+      # oversized pull request to `routing`.
+      mode: ${{ needs.budget.outputs.mode }}
       skills: ${{ inputs.skills }}
       only: ${{ inputs.only }}
 
