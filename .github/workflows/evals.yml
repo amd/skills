@@ -90,6 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write
     outputs:
       mode: ${{ steps.size.outputs.mode }}
     steps:
@@ -127,9 +128,40 @@ jobs:
               msg="Behavioral evals skipped: $why (limit $BEHAVIORAL_LIMIT). Add the '$BEHAVIORAL_GATE' label to run all $count."
               echo "::warning title=Behavioral evals skipped::$msg"
               echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+              echo "message=$msg" >> "$GITHUB_OUTPUT"
             fi
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      # The annotation above lives on the run page, which nobody opens for a
+      # green check. One comment per pull request, edited in place, so pushes
+      # do not pile up copies. A fork's token cannot comment, which is not a
+      # reason to fail the job.
+      - name: Say so on the pull request
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MESSAGE: ${{ steps.size.outputs.message }}
+        run: |
+          marker='<!-- evals-budget -->'
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+          if [ -n "$MESSAGE" ]; then
+            body="$marker"$'\n'"**$MESSAGE**"
+          elif [ -n "$id" ]; then
+            body="$marker"$'\n'"Behavioral evals are running in full."
+          else
+            exit 0
+          fi
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
 
   # Mark the `results` check this produces as required in branch protection.
   evals:
