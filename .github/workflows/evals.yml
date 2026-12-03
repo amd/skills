@@ -1,7 +1,7 @@
 name: evals
 
 # Structural, routing, and behavioral testing for every skill in this catalog,
-# plus the references our markdown makes, run by skillscope
+# plus the references our markdown makes, run by skillgauge
 # (https://github.com/amd/skillgauge). The harness used to live here, under
 # eval/ and .github/scripts/select_evals.py, with the reference half in
 # external-reference-check.yml and .github/lychee.toml; it moved out so other
@@ -9,7 +9,7 @@ name: evals
 # is the half that was always specific to amd/skills -- which skills are
 # published, which runners we own, and whose key pays for a run.
 #
-# The `with:` block below is the whole configuration. Everything skillscope
+# The `with:` block below is the whole configuration. Everything skillgauge
 # needs to know about this repo is an input here, so there is no second file to
 # keep in step:
 #
@@ -78,7 +78,7 @@ permissions:
 jobs:
   # Mark the `results` check this produces as required in branch protection.
   evals:
-    # This pin is the harness. Each job in the called workflow checks skillscope
+    # This pin is the harness. Each job in the called workflow checks skillgauge
     # out at the commit this ref names and runs it from there, so bumping the
     # line below is the whole of upgrading -- there is no second version to keep
     # in step with it.

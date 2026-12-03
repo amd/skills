@@ -9,7 +9,7 @@ __pycache__/
 # uv
 .uv-cache/
 
-# Eval run artifacts (JSON reports and kept transcripts), written by skillscope
+# Eval run artifacts (JSON reports and kept transcripts), written by skillgauge
 .skillscope/
 .skillgauge/
 
