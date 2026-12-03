@@ -5,12 +5,12 @@ name: validate
 #
 # Whether a *skill* is well formed is not here. Frontmatter, `name` rules,
 # description and body length, the governance card, the eval dataset, and the
-# references our markdown makes are all checked by skillscope, configured in
+# references our markdown makes are all checked by skillgauge, configured in
 # .github/workflows/evals.yml -- the same graders every repo that keeps skills
 # in a tree runs. Duplicating them here would be a second implementation to
 # keep in step, which is the drift that moving the harness out was meant to end.
 #
-# What is left needs a manifest, and skillscope reads none: which skills this
+# What is left needs a manifest, and skillgauge reads none: which skills this
 # catalog publishes, and where it lists them, is ours to check.
 
 on:

@@ -16,7 +16,7 @@ from the refusal of `diagnose` options below, which is there for fidelity (see
 `cargo xtask eval-fixtures`, and CI fails when they go stale; do not edit them
 by hand.
 
-Harness contract, as skillscope v0.1.0 calls it (`skillscope/behavior.py`):
+Harness contract, as skillgauge v0.1.0 calls it (`skillscope/behavior.py`):
 `run()` loops over a skill's cases one at a time in one process (`for case in
 skill_cases`), and `run_case()` calls `setup()` before the agent starts and
 `teardown()` in a `finally` after grading. The value `setup()` returns only

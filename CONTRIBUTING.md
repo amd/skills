@@ -127,7 +127,7 @@ folder.
 Commit `.github/federation.json` and `skills/**` only; do not edit any
 marketplace manifest. A
 maintainer reviews and merges once CI passes. The `validate` workflow checks the
-manifests; the `evals` workflow runs [skillscope](https://github.com/amd/skillgauge)
+manifests; the `evals` workflow runs [skillgauge](https://github.com/amd/skillgauge)
 — the structural checks, then your prompts against a real agent.
 
 Never hand-edit vendored skills under `skills/`. Changes must come from your
@@ -140,7 +140,7 @@ repo by calling them as reusable workflows, so you catch breakage during normal
 development instead of in the catalog's nightly run. You never copy or maintain
 a check yourself, and green in your repo means green in the catalog.
 
-Every check the catalog runs is [skillscope](https://github.com/amd/skillgauge),
+Every check the catalog runs is [skillgauge](https://github.com/amd/skillgauge),
 which grades a skill wherever it lives — structure, the references your
 markdown makes, routing, and behavior. Point it at your skill folder and it
 reads the same `evals/evals.json` this catalog does:
@@ -159,7 +159,7 @@ jobs:
       skills: path/to/your/skill
 ```
 
-Skillscope's [usage guide](https://github.com/amd/skillgauge/blob/main/docs/usage.md)
+Skillgauge's [usage guide](https://github.com/amd/skillgauge/blob/main/docs/usage.md)
 covers the rest: holding a check to `optional` while you get a bar green, GPU
 runners, pooling several skills into one routing run, and fetching external
 URLs on a schedule to catch link rot.
