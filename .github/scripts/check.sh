@@ -3,7 +3,7 @@
 # skill's structure and eval dataset, the references our markdown makes, the
 # federation file, and the generated plugin manifests.
 #
-# The skill checks are skillscope (https://github.com/amd/skillgauge), pinned
+# The skill checks are skillgauge (https://github.com/amd/skillgauge), pinned
 # to the same version .github/workflows/evals.yml grades this repo with, so a
 # green run here means the same thing CI's `results` check does. The rest is
 # this repo's own.
@@ -22,11 +22,11 @@ cd "$ROOT_DIR"
 
 # Keep in step with the `uses:` ref in .github/workflows/evals.yml, which is
 # the version CI grades with.
-SKILLSCOPE_VERSION="v0.1.2"
-SKILLSCOPE=(uv tool run --from "git+https://github.com/amd/skillgauge@${SKILLSCOPE_VERSION}" skillscope)
+SKILLGAUGE_VERSION="v0.1.2"
+SKILLGAUGE=(uv tool run --from "git+https://github.com/amd/skillgauge@${SKILLGAUGE_VERSION}" skillscope)
 
 # Keep in step with the structural inputs in .github/workflows/evals.yml.
-SKILLSCOPE_ARGS=(
+SKILLGAUGE_ARGS=(
   --skills-dir 'skills/*'
   --docs '*.md,docs/**/*.md,walkthroughs/*.md,staging/**/*.md'
   --skill-files skill-card.md
@@ -43,7 +43,7 @@ case "${1:-}" in
   --external)
     # Other people's servers, so this fails for reasons that have nothing to do
     # with your change. CI keeps it out of the merge gate for that reason.
-    SKILLSCOPE_ARGS+=(--external)
+    SKILLGAUGE_ARGS+=(--external)
     ;;
   -h|--help)
     usage
@@ -56,7 +56,7 @@ case "${1:-}" in
     ;;
 esac
 
-"${SKILLSCOPE[@]}" structural "${SKILLSCOPE_ARGS[@]}"
+"${SKILLGAUGE[@]}" structural "${SKILLGAUGE_ARGS[@]}"
 uv run .github/scripts/federate_skills.py --check-catalog
 uv run .github/scripts/validate_marketplace.py
 uv run .github/scripts/generate_claude_plugin.py --check
