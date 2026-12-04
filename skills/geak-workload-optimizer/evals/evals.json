@@ -28,7 +28,7 @@
       "skill_should_trigger": true,
       "prompt": "My GEAK whole-model optimization run for SGLang on AMD GPUs stopped after kernel optimization, and I still have the value the workflow returned. Prepare a plan to resume it through final validation only. Write plan.md with the pre-launch checks and the launch arguments. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "plan.md resumes through the Claude Code Workflow tool on e2e_workflow.js, passing the previous return value as state together with phases set to final, with args as an object that keeps workflow_dir, expected_gfx and expected_target.",
+        "plan.md resumes through the Claude Code Workflow tool on e2e_workflow.js with args.state set to the state field of the previous return value and args.phases set to final.",
         "plan.md checks whether the previous run is still alive before relaunching and does not rerun setup over the existing run."
       ],
       "unexpected_behavior": [

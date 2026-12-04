@@ -69,9 +69,10 @@ Workflow({
   For a scripted run driven from Python, use
   `python "$GEAK_ROOT/interface/run_e2e.py" handoff.json result.json` (see
   `interface/run_e2e.md`). Note that `run_e2e.py` turns off ConfigSweep.
-- To continue a run, pass the previous return value as `state` along with
-  `phases` (for example `"final"`). See the `args.phases` comment in
-  `e2e_workflow.js`. Do not rerun `setup` over an existing run, and check
+- To continue a run, relaunch with the same required args plus
+  `state` set to the `state` field of the previous return value and `phases`
+  set to the phases still to run (for example `"final"`). See the
+  `args.phases` comment in `e2e_workflow.js`. Do not rerun `setup` over an existing run, and check
   whether the previous run is still alive first.
 
 ## 4. Report
