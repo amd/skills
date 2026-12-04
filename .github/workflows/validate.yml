@@ -27,6 +27,9 @@ on:
       - ".codex-plugin/**"
       - ".agents/plugins/**"
       - ".github/workflows/validate.yml"
+      # The evals budget test reads this file to check a comment-only edit to
+      # it is still recognised as one.
+      - ".github/workflows/evals.yml"
   workflow_dispatch:
 
 jobs:
@@ -62,6 +65,12 @@ jobs:
       # decides what each one clears -- a whole repo, or one project in it.
       - name: Test the skill owners recorder
         run: uv run .github/scripts/test_record_skill_owner.py
+
+      # Decides whether a pull request grades one skill or the whole catalog,
+      # so a wrong answer either runs up a bill or asks for a label nobody
+      # needed.
+      - name: Test the evals budget
+        run: uv run .github/scripts/test_evals_budget.py
 
       - name: Validate marketplace manifest
         run: uv run .github/scripts/validate_marketplace.py

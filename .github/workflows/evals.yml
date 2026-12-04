@@ -27,8 +27,12 @@ name: evals
 #
 # A change to this file, or one that sweeps across many skills, would grade
 # the whole catalog on both platforms -- dozens of paid agent runs for what is
-# usually a rename. Past `BEHAVIORAL_LIMIT` skills, a pull request is graded
-# on routing and structure only until a maintainer adds `BEHAVIORAL_GATE`.
+# usually a rename. An edit that leaves this file's parsed YAML unchanged --
+# its YAML comments, blank lines between keys, quoting -- adds no
+# catalog-wide re-run; a comment or blank line inside a `run:` script is part
+# of the script and still counts. Past
+# `BEHAVIORAL_LIMIT` skills, a pull request is graded on routing and structure
+# only until a maintainer adds `BEHAVIORAL_GATE`.
 
 on:
   pull_request:
@@ -39,8 +43,9 @@ on:
     paths:
       - "skills/**"
       # This file holds the routing room, the runner topology, and the harness
-      # pin, so a change to it can move any result. It is passed as an infra
-      # path below for the same reason.
+      # pin, so a change to it can move any result. For the same reason it is
+      # passed as an infra path below, unless the edit leaves its parsed YAML
+      # unchanged.
       - ".github/workflows/evals.yml"
       # The structural checks resolve every reference our prose makes, so the
       # prose is an input too. Free to check, and cheap to be wrong about.
@@ -85,24 +90,35 @@ jobs:
   # count is deliberately cruder than `skillscope select`: an infra path means
   # every skill with a dataset, otherwise every skill directory the diff
   # touches. Overcounting costs a label; undercounting costs a bill.
+  #
+  # It also decides whether this file is an infra path for this change at all.
+  # An edit that leaves the parsed YAML identical cannot move a result, so it
+  # is passed on as an ordinary file and re-runs nothing. Any other edit,
+  # including one to this job or to a `run:` script's comments, still re-runs
+  # everything.
   budget:
     name: Size the behavioral run
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     outputs:
       mode: ${{ steps.size.outputs.mode }}
+      infra_paths: ${{ steps.size.outputs.infra_paths }}
     steps:
       - name: Check out repository
-        if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      # The logic, and the cases that pin it, are in
+      # .github/scripts/evals_budget.py and its test.
       - name: Count the skills this change would grade
         id: size
-        shell: bash
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -112,26 +128,7 @@ jobs:
           INFRA_PATH: .github/workflows/evals.yml
           BEHAVIORAL_LIMIT: 10
           BEHAVIORAL_GATE: enable_full_evals
-        run: |
-          mode="$REQUESTED"
-          if [ "$EVENT" = pull_request ] && [[ ",$LABELS," != *",$BEHAVIORAL_GATE,"* ]]; then
-            changed=$(git diff --name-only "$BASE...$HEAD")
-            if grep -qxF "$INFRA_PATH" <<<"$changed"; then
-              count=$(ls -d skills/*/evals/evals.json 2>/dev/null | wc -l)
-              why="it changes $INFRA_PATH, which re-runs every skill"
-            else
-              count=$(grep -oE '^skills/[^/]+/' <<<"$changed" | sort -u | wc -l)
-              why="it touches $count skills"
-            fi
-            if [ "$count" -gt "$BEHAVIORAL_LIMIT" ]; then
-              mode=routing
-              msg="Behavioral evals skipped: $why (limit $BEHAVIORAL_LIMIT). Add the '$BEHAVIORAL_GATE' label to run all $count."
-              echo "::warning title=Behavioral evals skipped::$msg"
-              echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-              echo "message=$msg" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+        run: uv run .github/scripts/evals_budget.py
 
       # The annotation above lives on the run page, which nobody opens for a
       # green check. One comment per pull request, edited in place, so pushes
@@ -153,7 +150,7 @@ jobs:
           if [ -n "$MESSAGE" ]; then
             body="$marker"$'\n'"**$MESSAGE**"
           elif [ -n "$id" ]; then
-            body="$marker"$'\n'"Behavioral evals are running in full."
+            body="$marker"$'\n'"Behavioral evals are no longer limited for this pull request."
           else
             exit 0
           fi
@@ -188,8 +185,9 @@ jobs:
 
       # A change to this file is a change to the harness as far as this repo is
       # concerned, so it re-runs every skill rather than whatever the diff
-      # happened to touch.
-      infra_paths: .github/workflows/evals.yml
+      # happened to touch. The `budget` job names it, and names nothing for a
+      # pull request that leaves its parsed YAML unchanged.
+      infra_paths: ${{ needs.budget.outputs.infra_paths }}
 
       # Prose outside the skills whose references are checked too. The skills'
       # own markdown is always checked; this adds the catalog's documentation,
