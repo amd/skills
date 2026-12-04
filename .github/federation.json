@@ -1,6 +1,19 @@
 {
   "sources": [
     {
+      "repo": "AMD-AGI/GEAK",
+      "branch": "ci/skills-checks-skillgauge",
+      "license": "Apache-2.0",
+      "skills": [
+        {
+          "path": "skills/geak-kernel-optimizer"
+        },
+        {
+          "path": "skills/geak-workload-optimizer"
+        }
+      ]
+    },
+    {
       "repo": "AMD-AGI/Hyperloom",
       "license": "MIT",
       "skills": [
