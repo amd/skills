@@ -2,6 +2,7 @@
   "sources": [
     {
       "repo": "AMD-AGI/GEAK",
+      "branch": "ci/skills-checks-skillgauge",
       "license": "Apache-2.0",
       "skills": [
         {

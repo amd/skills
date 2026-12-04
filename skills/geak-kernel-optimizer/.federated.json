@@ -1,10 +1,10 @@
 {
   "source": "amd-agi-geak",
   "repo": "AMD-AGI/GEAK",
-  "ref": "main",
-  "commit": "6ec9083ee90d8aeb313a6cd2ebfcf825d81edac8",
+  "ref": "ci/skills-checks-skillgauge",
+  "commit": "95b2b3200fd791798e1aa28176550faa344e9774",
   "path": "skills/geak-kernel-optimizer",
   "license": "Apache-2.0",
-  "content_hash": "f875d930a0ebf76f82ddb9b2b0e6f4c8a54cd0a42a89c91dc52f2bd223393fc9",
-  "imported_at": "2026-12-04T08:20:46Z"
+  "content_hash": "99f9f9e3d1c49d308171bdbbd2e3142047bc51e58ed7edcbcd84a8e4a39883fc",
+  "imported_at": "2026-12-04T13:32:03Z"
 }
