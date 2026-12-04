@@ -57,9 +57,9 @@ Workflow({
 - `mode: "bakeoff"` takes the extra languages to race in `backends` (for
   example `["triton", "flydsl"]`; empty auto-discovers). It freezes one oracle
   (the original kernel and its tests), always keeps the original as a
-  competitor, and ranks every candidate against
-  that same frozen baseline. A candidate wins only if it passes correctness and
-  beats the baseline; otherwise the original is kept.
+  competitor, and ranks every candidate against that same frozen baseline. A
+  candidate wins only if it passes correctness and beats the baseline;
+  otherwise the original is kept.
 - Keep the Claude Code session open until the workflow returns. Under
   `claude -p`, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` first: otherwise
   print mode kills the background workflow after 600 s and still exits 0.
