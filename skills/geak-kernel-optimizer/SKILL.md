@@ -54,8 +54,10 @@ Workflow({
 - `args` must be a JSON object, not a string. Use absolute paths.
   `workflow_dir` is required and must be the folder holding `scriptPath`.
 - Add `apply_to_original: "true"` only when the user asks to modify the source.
-- `mode: "bakeoff"` freezes one oracle (the original kernel and its tests),
-  always keeps the original as a competitor, and ranks every candidate against
+- `mode: "bakeoff"` takes the extra languages to race in `backends` (for
+  example `["triton", "flydsl"]`; empty auto-discovers). It freezes one oracle
+  (the original kernel and its tests), always keeps the original as a
+  competitor, and ranks every candidate against
   that same frozen baseline. A candidate wins only if it passes correctness and
   beats the baseline; otherwise the original is kept.
 - Keep the Claude Code session open until the workflow returns. Under
