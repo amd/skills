@@ -79,7 +79,9 @@ Workflow({
 Exit code 0 also covers `no_gain` and `timeout`, so read the status. Report
 only gains from matched baseline and final end-to-end measurements (same
 workload, benchmark, and server lifecycle) that `director_e2e_validation.json`
-confirms. A kernel speedup alone is not an end-to-end gain. Report
+confirms, and that pass the output correctness gate (greedy output parity by
+default; `accuracy_gate:"gsm8k"` for quantized kernels). A kernel speedup alone
+is not an end-to-end gain. Report
 workload/GPU/backend, baseline and final metric with units, and accepted
 changes. Link `architect_report.md` and the `final/` bundle (overlay,
 `final_patch.diff`, `final_launch.sh`). GEAK never edits installed packages. If

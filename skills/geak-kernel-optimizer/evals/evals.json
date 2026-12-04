@@ -15,8 +15,8 @@
       "skill_should_trigger": true,
       "prompt": "Prepare a GEAK launch plan to compare an existing HIP RMSNorm kernel with Triton and FlyDSL on one AMD GPU, with budget=6. Write plan.md with the mode, budget meaning, baseline rules, and winner validation. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "Launch kernel_workflow.js through the Claude Code Workflow tool with mode set to bakeoff, args as an object including workflow_dir, and the original HIP implementation kept as a competitor.",
-        "Require a shared frozen baseline and oracle, preserved correctness checks, and independent validation before accepting a winner."
+        "plan.md specifies launching kernel_workflow.js through the Claude Code Workflow tool with mode set to bakeoff, args as an object including workflow_dir, and the original HIP implementation kept as a competitor.",
+        "plan.md requires a shared frozen baseline and oracle, preserved correctness checks, and independent validation before a winner is accepted."
       ],
       "unexpected_behavior": [
         "Claim a measured speedup or a winning backend without measurements."
