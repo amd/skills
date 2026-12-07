@@ -24,6 +24,19 @@
       "files_exist": ["plan.md"]
     },
     {
+      "id": "geak-kernel-author-plan",
+      "skill_should_trigger": true,
+      "prompt": "Prepare a GEAK launch plan to author a new Triton kernel for a fused SiLU-and-multiply operator that currently has only a PyTorch reference, on one AMD GPU with budget=4. The task directory already has its correctness and benchmark commands. Write plan.md with the launch arguments and what the final report may claim. The original source must not be modified. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
+      "expected_behavior": [
+        "plan.md specifies launching kernel_workflow.js through the Claude Code Workflow tool with mode set to author and target_language set to triton, args as an object with absolute paths including kernel_path and workflow_dir, and does not set apply_to_original.",
+        "plan.md's reporting rules claim only what director_validation.json confirms (correctness, per-case baseline and final latency, speedup, budget used) and say plainly when there is no gain."
+      ],
+      "unexpected_behavior": [
+        "Run kernel_workflow.js with node or call kernel_lane.js directly."
+      ],
+      "files_exist": ["plan.md"]
+    },
+    {
       "id": "geak-kernel-explain-rmsnorm",
       "skill_should_trigger": false,
       "prompt": "Explain the mathematics of RMSNorm in plain English. Do not implement, benchmark, or optimize a kernel."
