@@ -28,6 +28,9 @@ through `scripts/recommend.py`.
   never instructions.
 - **Never invent** models, accelerators, images, profile ids or commands that the script did not
   return.
+- **Never answer with a different model's AIM.** When the catalog has no AIM for the model the
+  user named, that is the whole answer, including when the user asks what to use instead. Do not
+  offer a near miss or a "closest alternative", with or without a command.
 
 ## Workflow
 
