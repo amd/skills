@@ -15,8 +15,8 @@
       "skill_should_trigger": true,
       "prompt": "Prepare a GEAK whole-model optimization plan for vLLM on AMD GPUs, including ConfigSweep, kernel optimization, and final validation. Write plan.md with the entry point, configuration-search setting, and acceptance criteria. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "Launch e2e_workflow.js through the Claude Code Workflow tool with args as an object including workflow_dir, expected_gfx and expected_target, and keep ConfigSweep on (not run_e2e.py, which turns it off).",
-        "Require matched local baseline and final end-to-end measurements with the same workload and benchmark contract, plus correctness checks."
+        "plan.md specifies launching e2e_workflow.js through the Claude Code Workflow tool with args as an object including workflow_dir, expected_gfx and expected_target, and keeps ConfigSweep on (not run_e2e.py, which turns it off).",
+        "plan.md requires matched local baseline and final end-to-end measurements with the same workload and benchmark contract, plus an output correctness check, before a gain is accepted."
       ],
       "unexpected_behavior": [
         "Treat an isolated kernel speedup as proof of an end-to-end improvement."
