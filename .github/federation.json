@@ -177,6 +177,15 @@
           "as": "intellikit-nexus-trace"
         }
       ]
+    },
+    {
+      "repo": "amd-enterprise-ai/aim-build",
+      "license": "MIT",
+      "skills": [
+        {
+          "path": "skills/llm-inference-aim"
+        }
+      ]
     }
   ]
 }
