@@ -54,6 +54,10 @@ Workflow({
 - `args` must be a JSON object, not a string. Use absolute paths.
   `workflow_dir` is required and must be the folder holding `scriptPath`.
 - Add `apply_to_original: "true"` only when the user asks to modify the source.
+- `mode: "bakeoff"` freezes one oracle (the original kernel and its tests),
+  always keeps the original as a competitor, and ranks every candidate against
+  that same frozen baseline. A candidate wins only if it passes correctness and
+  beats the baseline; otherwise the original is kept.
 - Keep the Claude Code session open until the workflow returns. Under
   `claude -p`, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` first: otherwise
   print mode kills the background workflow after 600 s and still exits 0.
