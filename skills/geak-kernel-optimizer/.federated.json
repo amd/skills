@@ -1,10 +1,10 @@
 {
   "source": "amd-agi-geak",
   "repo": "AMD-AGI/GEAK",
-  "ref": "docs/geak-optimizer-evals-acceptance",
-  "commit": "6da9d9982b2e0b8ab087751325312e90c7f34c4d",
+  "ref": "main",
+  "commit": "6ec9083ee90d8aeb313a6cd2ebfcf825d81edac8",
   "path": "skills/geak-kernel-optimizer",
   "license": "Apache-2.0",
   "content_hash": "f875d930a0ebf76f82ddb9b2b0e6f4c8a54cd0a42a89c91dc52f2bd223393fc9",
-  "imported_at": "2026-12-04T07:53:12Z"
+  "imported_at": "2026-12-04T08:20:46Z"
 }
