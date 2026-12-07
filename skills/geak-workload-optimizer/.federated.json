@@ -1,10 +1,10 @@
 {
   "source": "amd-agi-geak",
   "repo": "AMD-AGI/GEAK",
-  "ref": "docs/geak-optimizer-evals-plan-wording",
-  "commit": "ae9a25ff34aa02ba60fb5c42df3df725614e86a2",
+  "ref": "main",
+  "commit": "26959364392c958ce4c25facdac3a511fe0fd89b",
   "path": "skills/geak-workload-optimizer",
   "license": "Apache-2.0",
   "content_hash": "6fa7ea97c83649fb7c2b58b51ba6c14b86e4b761f3b2b99355bba04c2f99056b",
-  "imported_at": "2026-12-04T06:43:46Z"
+  "imported_at": "2026-12-04T07:47:18Z"
 }
