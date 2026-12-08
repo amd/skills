@@ -28,17 +28,27 @@ amd-smi list
 
 If either command fails, ROCm is not installed or no GPU is visible. Stop and
 point the user to "Install the ROCm Core SDK" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
+[install guide](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
 alone does not help.
 
 Check the GPU against
-[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
-The table lists product families, so match the `Marketing Name` that `rocminfo`
-prints, and use the `gfx` name to confirm. If the GPU is not supported, stop and
-tell the user.
+[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+Match its gfx ID (for example `gfx1201`), which
+`rocminfo | grep -E 'Name:\s+gfx'` prints. If the GPU is not supported, stop
+and tell the user.
+If the table marks the GPU as experimental, add `--experimental` to every
+`rocprof-compute profile` and `rocprof-compute analyze` command.
+
+On gfx115x and gfx120x GPUs, counters can read zero while the performance level
+is `AUTO` (see the [FAQ](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/reference/faq.rst)). Check the level with
+`amd-smi metric --perf-level`. If it reads `AUTO`, ask the user to run
+`sudo amd-smi set --perf-level STABLE_STD` before profiling, and
+`sudo amd-smi set --perf-level AUTO` when done. Without `--gpu`, these commands
+apply to every GPU. On a machine with several GPUs, add `--gpu <id>` (from
+`amd-smi list`) to change only the GPU you profile.
 
 Then follow "Install the analyze mode dependencies" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
+[install guide](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
 rocprof-compute in a virtual environment of its own. Use the nightly index so the
 version matches these skills. Activate that environment with
 `source <venv>/bin/activate` before you run rocprof-compute, and confirm with
@@ -60,7 +70,7 @@ annotate a compiled binary. The collector is a generic prebuilt
 `torch_trace_collector.so` and needs no PyTorch or Python development packages
 to build. The workload still needs Python-compatible `roctx` bindings. The
 full requirement list is in the Torch trace section of
-[profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
+[profile mode](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
 
 ## 2. Collect
 
@@ -98,7 +108,7 @@ Tracing adds overhead on top of the usual counter replay. Profile a few
 iterations of a steady-state model rather than a full training run, and skip
 warmup. `ROCPROFCOMPUTE_ROCTX_DEEP_TENSOR_WRAPS=0` reduces instrumentation
 overhead by dropping the device and layout wraps; see
-[profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for what that costs you.
+[profile mode](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for what that costs you.
 
 Tracing cannot be combined with attaching to a running process, and cannot be
 combined with a PC-sampling-only profile.
@@ -125,7 +135,7 @@ also runs the roofline benchmarks.
   kernel with the same launch parameters, so it only helps when each profiled
   kernel runs many times with the same launch parameters. Pair it with `-k`.
   See Iteration multiplexing in
-  [profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
+  [profile mode](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
 - Tell the user which analysis panels the narrower profile leaves empty.
 
 ## 3. List the captured operators
@@ -146,6 +156,7 @@ This prints the operators as a call tree sorted by GPU duration, with
 launch statistics, so it also shows which operators are worth opening.
 
 The Triton equivalent is `--list-operators triton`.
+Each Triton node also shows kernel operands (`args=...`).
 
 `--list-operators user` lists each user ROCTx region with everything that
 ran inside it.
@@ -172,7 +183,7 @@ everything inside them. Other patterns in the same command add operators.
 They never remove anything from a selected region.
 
 Worked examples are in the PyTorch operator analysis section of
-[the analyze CLI guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst).
+[the analyze CLI guide](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst).
 
 ## 5. Read the result
 
