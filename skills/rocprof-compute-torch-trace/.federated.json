@@ -2,9 +2,9 @@
   "source": "rocm-rocm-systems",
   "repo": "ROCm/rocm-systems",
   "ref": "develop",
-  "commit": "d46f9b4416abca78eede7cbe8ed8c567010333c6",
+  "commit": "19556598e68c24caf4f071f6fe68fc86a260dbf4",
   "path": "projects/rocprofiler-compute/skills/rocprof-compute-torch-trace",
   "license": "MIT",
-  "content_hash": "db417fd0308a02736e594c92ba894c2c15fbcd145f5a0a66275e4d07c1520723",
-  "imported_at": "2026-11-19T14:25:06Z"
+  "content_hash": "af0a46f4061fb90a4a2fac20fb5aad831c081dbdbe6bf69511589fa0fdf0bba4",
+  "imported_at": "2026-12-08T06:33:15Z"
 }
