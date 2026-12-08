@@ -2,9 +2,9 @@
   "source": "rocm-rocm-systems",
   "repo": "ROCm/rocm-systems",
   "ref": "develop",
-  "commit": "d46f9b4416abca78eede7cbe8ed8c567010333c6",
+  "commit": "19556598e68c24caf4f071f6fe68fc86a260dbf4",
   "path": "projects/rocprofiler-compute/skills/rocprof-compute-roofline",
   "license": "MIT",
-  "content_hash": "7996e341088fd6cdbb55aa921fe57748a1abcc35343c52ade9db403500e06f4a",
-  "imported_at": "2026-11-19T14:25:06Z"
+  "content_hash": "83fb66897bf5f507f7db7197e0fdc34f439b52364550b2b07c6a3add36af9b23",
+  "imported_at": "2026-12-08T06:33:06Z"
 }
