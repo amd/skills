@@ -2,9 +2,9 @@
   "source": "rocm-rocm-systems",
   "repo": "ROCm/rocm-systems",
   "ref": "develop",
-  "commit": "d46f9b4416abca78eede7cbe8ed8c567010333c6",
+  "commit": "19556598e68c24caf4f071f6fe68fc86a260dbf4",
   "path": "projects/rocprofiler-compute/skills/rocprof-compute-speed-of-light",
   "license": "MIT",
-  "content_hash": "b30d18e67342995b6e27c64560cbf9e6532c210b24690289b578536bfeafd446",
-  "imported_at": "2026-11-19T14:25:06Z"
+  "content_hash": "eda8916f6c074b6ff68272bbe500c57bf87d2394c5b6f39798e34d091f701a47",
+  "imported_at": "2026-12-08T06:33:05Z"
 }
