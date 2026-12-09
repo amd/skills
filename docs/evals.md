@@ -144,7 +144,7 @@ adds the manifest checks, so it is the same bar CI holds you to. Everything
 else needs the `claude` CLI authenticated, plus whatever your own cases need.
 `skillscope --help` is the reference for the rest of the flags.
 
-In CI, routing runs when a change can move a routing decision (a published description or any dataset), and behavioral cases run for the skills a change touches. A pull request that would grade more than 10 skills behaviorally — including any change to `.github/workflows/evals.yml`, which re-runs the whole catalog — gets routing and structural checks only, until a maintainer adds the `enable_full_evals` label. `skillscope select` is what makes the per-skill call, so you can ask it what a change will cost before you push:
+In CI, routing runs when a change can move a routing decision (a published description or any dataset), and behavioral cases run for the skills a change touches. A pull request that would grade more than 10 skills behaviorally — including any change to `.github/workflows/evals.yml`, which re-runs the whole catalog unless its parsed YAML is unchanged (a YAML comment or a blank line between keys is not a change; a comment or blank line inside a `run:` script is) — gets routing and structural checks only, until a maintainer adds the `enable_full_evals` label. `skillscope select` is what makes the per-skill call, so you can ask it what a change will cost before you push:
 
 ```bash
 git diff --name-only main HEAD | skillscope select --changed --skills-dir 'skills/*'
