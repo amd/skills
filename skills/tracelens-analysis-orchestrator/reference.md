@@ -110,7 +110,7 @@ The prompt selects the input mode:
 
 5. **Environment Setup**
    - Ask: "Are you running locally or on a cluster?"
-     - If **local**: No further environment questions,prefix is blank (commands run directly).
+     - If **local**: Ask "Are you working in a containerized environment (e.g. Docker)?" → if yes, ask for container name → `<container>`. No other environment questions.
      - If **cluster**:
        - Ask "Which node should we use?" → `<node>`
        - Ask "Are you working in a containerized environment (e.g. Docker)?" → if yes, ask for container name → `<container>`
@@ -137,7 +137,7 @@ After collecting inputs, build a command template. Create the directory with `mk
 
 The template uses `{CMD}` as a placeholder for the actual command.
 
-**Local:** When `<venv_path>` is set, use `source <venv_path>/bin/activate && cd <tracelens_dir> && {CMD}`. When `<venv_path>` is empty, use `cd <tracelens_dir> && {CMD}` if `<tracelens_dir>` is known; otherwise run `{CMD}` directly.
+**Local:** When `<container>` is set, use `docker exec -i <container> bash -c 'cd <tracelens_dir> && {CMD}'`; if `<tracelens_dir>` is not known, find it with the container command under **Cluster** without the `ssh <node> "..."` wrapper. Otherwise, when `<venv_path>` is set, use `source <venv_path>/bin/activate && cd <tracelens_dir> && {CMD}`. When neither is set, use `cd <tracelens_dir> && {CMD}` if `<tracelens_dir>` is known; otherwise run `{CMD}` directly.
 
 **Cluster:** Before building the prefix, locate the TraceLens project root on the remote environment.
 
@@ -161,7 +161,7 @@ Build the cluster prefix using this lookup:
 | Yes | No | `ssh <node> "docker exec -i <container> bash -c 'cd <tracelens_dir> && {CMD}'"` |
 | No | Yes | `ssh <node> "bash -c 'source <venv_path>/bin/activate && cd <tracelens_dir> && {CMD}'"` |
 
-Write the resolved template to `<output_dir>/cache/cmd_prefix.txt`. Then validate that TraceLens is importable in the target environment through the prefix:
+**Local and Cluster:** Write the resolved template to `<output_dir>/cache/cmd_prefix.txt`. Then validate that TraceLens is importable in the target environment through the prefix:
 
 ```bash
 <prefix> python3 -c "import TraceLens; print('PREFIX_OK')"
