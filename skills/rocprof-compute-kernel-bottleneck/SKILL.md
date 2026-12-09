@@ -42,17 +42,27 @@ amd-smi list
 
 If either command fails, ROCm is not installed or no GPU is visible. Stop and
 point the user to "Install the ROCm Core SDK" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
 alone does not help.
 
 Check the GPU against
-[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
-The table lists product families, so match the `Marketing Name` that `rocminfo`
-prints, and use the `gfx` name to confirm. If the GPU is not supported, stop and
-tell the user.
+[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+Match its gfx ID (for example `gfx1201`), which
+`rocminfo | grep -E 'Name:\s+gfx'` prints. If the GPU is not supported, stop
+and tell the user.
+If the table marks the GPU as experimental, add `--experimental` to every
+`rocprof-compute profile` and `rocprof-compute analyze` command.
+
+On gfx115x and gfx120x GPUs, counters can read zero while the performance level
+is `AUTO` (see the [FAQ](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/faq.rst)). Check the level with
+`amd-smi metric --perf-level`. If it reads `AUTO`, ask the user to run
+`sudo amd-smi set --perf-level STABLE_STD` before profiling, and
+`sudo amd-smi set --perf-level AUTO` when done. Without `--gpu`, these commands
+apply to every GPU. On a machine with several GPUs, add `--gpu <id>` (from
+`amd-smi list`) to change only the GPU you profile.
 
 Then follow "Install the analyze mode dependencies" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
 rocprof-compute in a virtual environment of its own. Use the nightly index so the
 version matches these skills. Activate that environment with
 `source <venv>/bin/activate` before you run rocprof-compute, and confirm with
@@ -107,10 +117,10 @@ To restrict which GPU the application uses, set `HIP_VISIBLE_DEVICES`. Under
 Slurm, derive it from `ROCR_VISIBLE_DEVICES`, not from `SLURM_STEP_GPUS`; the
 indices differ.
 
-See [profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for output layout,
+See [profile mode](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for output layout,
 filtering, and the full option list. To profile a process that is already
 running, see
-[live attach and detach](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/live_attach_detach.rst).
+[live attach and detach](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/live_attach_detach.rst).
 
 ### Collect only what the question needs
 
@@ -131,7 +141,7 @@ also runs the roofline benchmarks.
   kernel with the same launch parameters, so it only helps when each profiled
   kernel runs many times with the same launch parameters. Pair it with `-k`.
   See Iteration multiplexing in
-  [profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
+  [profile mode](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
 - Tell the user which analysis panels the narrower profile leaves empty.
 
 ## 4. Find the hot kernel
@@ -200,7 +210,7 @@ table. When theoretical occupancy is itself low, the limit is VGPR, SGPR, or
 LDS allocation. Scratch traffic points at register spilling. Low occupancy is
 not a defect when the kernel already saturates its limiting resource. Worked
 examples are in
-[occupancy-limiters-example.rst](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/tutorial/includes/occupancy-limiters-example.rst).
+[occupancy-limiters-example.rst](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/tutorial/includes/occupancy-limiters-example.rst).
 
 ### Scheduler and pipeline limits
 
@@ -216,7 +226,7 @@ There is no single stall panel. Stall counters sit in the block that owns the
 hardware: LDS stalls in `lds`, cache stalls in `vl1d` and `l2`, fabric stalls
 in `l2_per_channel`. Open the block the Speed-of-Light result points at, and
 read what each counter means in the
-[performance model](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/performance-model.rst). Ground every
+[performance model](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/conceptual/performance-model.rst). Ground every
 recommendation in a number you read from the report.
 
 ## 6. Normalization
@@ -253,7 +263,7 @@ settings without stating that those differ.
 Terminal output is the default. Only choose a format when the user asks to save
 or export. `--output-format` takes `txt`, `csv`, or `db`, each of which
 disables terminal output, and `--output-name` sets the file name. See
-[analysis output format](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst).
+[analysis output format](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst).
 
 ## 9. When something looks wrong
 
@@ -266,4 +276,4 @@ disables terminal output, and `--output-name` sets the file name. See
 | Roofline missing | not collected, or unsupported on this architecture |
 
 Stop and report permission, firmware, and ROCm version failures instead of
-working around them. More in the [FAQ](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/faq.rst).
+working around them. More in the [FAQ](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/faq.rst).
