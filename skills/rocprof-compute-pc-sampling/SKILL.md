@@ -28,17 +28,27 @@ amd-smi list
 
 If either command fails, ROCm is not installed or no GPU is visible. Stop and
 point the user to "Install the ROCm Core SDK" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
 alone does not help.
 
 Check the GPU against
-[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
-The table lists product families, so match the `Marketing Name` that `rocminfo`
-prints, and use the `gfx` name to confirm. If the GPU is not supported, stop and
-tell the user.
+[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+Match its gfx ID (for example `gfx1201`), which
+`rocminfo | grep -E 'Name:\s+gfx'` prints. If the GPU is not supported, stop
+and tell the user.
+If the table marks the GPU as experimental, add `--experimental` to every
+`rocprof-compute profile` and `rocprof-compute analyze` command.
+
+On gfx115x and gfx120x GPUs, counters can read zero while the performance level
+is `AUTO` (see the [FAQ](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/faq.rst)). Check the level with
+`amd-smi metric --perf-level`. If it reads `AUTO`, ask the user to run
+`sudo amd-smi set --perf-level STABLE_STD` before profiling, and
+`sudo amd-smi set --perf-level AUTO` when done. Without `--gpu`, these commands
+apply to every GPU. On a machine with several GPUs, add `--gpu <id>` (from
+`amd-smi list`) to change only the GPU you profile.
 
 Then follow "Install the analyze mode dependencies" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
 rocprof-compute in a virtual environment of its own. Use the nightly index so the
 version matches these skills. Activate that environment with
 `source <venv>/bin/activate` before you run rocprof-compute, and confirm with
@@ -120,7 +130,7 @@ there, and the fix is usually coalescing, prefetching, or more independent work
 between the load and its use.
 
 Stall reasons and what each one implies are listed in
-[pc_sampling.rst](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/pc_sampling.rst). Do not interpret a stall
+[pc_sampling.rst](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/pc_sampling.rst). Do not interpret a stall
 reason from host-trap data; it does not record one.
 
 ## 5. Export annotated disassembly
@@ -149,4 +159,4 @@ For multi-process workloads, the PC sampling table combines each kernel's
 samples from all processes, so use it only to pick the kernel. The per-kernel
 ISA files keep each process and code object separate; read the instructions
 there. See the multi-process sections of
-[pc_sampling.rst](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/pc_sampling.rst).
+[pc_sampling.rst](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/pc_sampling.rst).

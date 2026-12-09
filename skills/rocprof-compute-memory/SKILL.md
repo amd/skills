@@ -25,17 +25,27 @@ amd-smi list
 
 If either command fails, ROCm is not installed or no GPU is visible. Stop and
 point the user to "Install the ROCm Core SDK" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
 alone does not help.
 
 Check the GPU against
-[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
-The table lists product families, so match the `Marketing Name` that `rocminfo`
-prints, and use the `gfx` name to confirm. If the GPU is not supported, stop and
-tell the user.
+[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+Match its gfx ID (for example `gfx1201`), which
+`rocminfo | grep -E 'Name:\s+gfx'` prints. If the GPU is not supported, stop
+and tell the user.
+If the table marks the GPU as experimental, add `--experimental` to every
+`rocprof-compute profile` and `rocprof-compute analyze` command.
+
+On gfx115x and gfx120x GPUs, counters can read zero while the performance level
+is `AUTO` (see the [FAQ](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/reference/faq.rst)). Check the level with
+`amd-smi metric --perf-level`. If it reads `AUTO`, ask the user to run
+`sudo amd-smi set --perf-level STABLE_STD` before profiling, and
+`sudo amd-smi set --perf-level AUTO` when done. Without `--gpu`, these commands
+apply to every GPU. On a machine with several GPUs, add `--gpu <id>` (from
+`amd-smi list`) to change only the GPU you profile.
 
 Then follow "Install the analyze mode dependencies" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
+[install guide](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
 rocprof-compute in a virtual environment of its own. Use the nightly index so the
 version matches these skills. Activate that environment with
 `source <venv>/bin/activate` before you run rocprof-compute, and confirm with
@@ -86,7 +96,7 @@ also runs the roofline benchmarks.
   kernel with the same launch parameters, so it only helps when each profiled
   kernel runs many times with the same launch parameters. Pair it with `-k`.
   See Iteration multiplexing in
-  [profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
+  [profile mode](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
 - Tell the user which analysis panels the narrower profile leaves empty.
 
 ## 2. Open the level the chart points at
@@ -119,15 +129,15 @@ workload actually has with `--list-metrics`.
 Each level has its own reference, with the counters, the formulas, and what
 they mean:
 
-- [Vector L1 cache](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/cdna/vector-l1-cache.rst)
-- [L2 cache](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/cdna/l2-cache.rst)
-- [Local Data Share](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/cdna/local-data-share.rst)
-- [Infinity Fabric transactions](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/tutorial/includes/infinity-fabric-transactions.rst)
-- [Vector memory operation counting](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/tutorial/includes/vector-memory-operation-counting.rst)
-- [LDS examples](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/tutorial/includes/lds-examples.rst)
+- [Vector L1 cache](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/conceptual/cdna/vector-l1-cache.rst)
+- [L2 cache](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/conceptual/cdna/l2-cache.rst)
+- [Local Data Share](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/conceptual/cdna/local-data-share.rst)
+- [Infinity Fabric transactions](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/tutorial/includes/infinity-fabric-transactions.rst)
+- [Vector memory operation counting](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/tutorial/includes/vector-memory-operation-counting.rst)
+- [LDS examples](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/tutorial/includes/lds-examples.rst)
 
 Client APUs use a different hierarchy; see the
-[RDNA performance model](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/rdna/rdna-performance-model.rst)
+[RDNA performance model](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/conceptual/rdna/rdna-performance-model.rst)
 for GL0, GL1, and GL2.
 
 Read hit rates and utilizations against the `Percent of Peak` and `Peak`
@@ -150,7 +160,7 @@ What usually follows from what:
 
 A guided breakdown that walks the bandwidth tree and names the limiting level.
 It is experimental and currently shipped for gfx950 only; see
-[memory bandwidth analysis](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/membw_analysis.rst). It needs
+[memory bandwidth analysis](https://github.com/ROCm/rocm-systems/blob/295a25d5b8660e2016273d8fc0e6af6fb59b7338/projects/rocprofiler-compute/docs/how-to/membw_analysis.rst). It needs
 only the memory chart (block 3) and block 30, so profile only those two blocks:
 
 ```bash

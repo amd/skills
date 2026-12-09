@@ -172,7 +172,7 @@ All endpoints require `Authorization: Bearer {key}` when
 | `POST /api/v1/audio/transcriptions` | OpenAI Whisper-style transcription |
 | `POST /api/v1/audio/speech` | OpenAI TTS |
 | `POST /api/v1/images/generations` | OpenAI image generation |
-| `POST /api/v1/messages` | Anthropic Messages API |
+| `POST /v1/messages` | Anthropic Messages API |
 
 ### Lifecycle (use these from the launcher / supervisor)
 

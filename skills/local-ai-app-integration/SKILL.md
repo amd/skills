@@ -15,11 +15,11 @@ description: >-
 Add a local AI mode to an existing app that already talks to a cloud AI API
 (OpenAI, Anthropic, or Ollama-compatible). The app launches `lemond`, the
 Embeddable Lemonade binary, as a private subprocess and the existing client
-talks to it on `http://localhost:PORT/api/v1`. The user gets local, private,
+talks to it on a local port. The user gets local, private,
 hardware-optimized inference (CPU, AMD iGPU/dGPU, XDNA2 NPU) with no separate
 install.
 
-**What you'll end up with:** one new launcher module (~30 lines), three mandatory changes to the existing HTTP client (`base_url`, `api_key`, and a 120-second HTTP timeout), one vendored binary under `vendor/lemonade/`.
+**What you'll end up with:** one new launcher module (~30 lines), three mandatory changes to the existing HTTP client (base URL, key, and a 120-second HTTP timeout), one vendored binary under `vendor/lemonade/`.
 
 ## When this skill is the right tool
 
@@ -45,7 +45,7 @@ This skill follows one fixed sequence. Do not deviate without a stated reason.
 [ ] 2. Pick a model + backend profile
 [ ] 3. Place Embeddable Lemonade in the app's tree (full package, not just the binary)
 [ ] 4. Add a `lemond` launcher (subprocess + API key + port + per-stage logging)
-[ ] 5. Re-point the existing client at lemond (base_url, api_key, 120s timeout — all three required)
+[ ] 5. Re-point the existing client at lemond (base URL, key, 120s timeout — all three required)
 [ ] 6. Wait for /api/v1/health, install backend, then PULL the model before first use
 [ ] 7. Wire shutdown and error recovery
 ```
@@ -67,7 +67,8 @@ Find every place the app currently calls a cloud AI API. Search the repo for:
 
 - `openai`, `OpenAI(`, `chat.completions`, `responses.create`
 - `anthropic`, `Anthropic(`, `messages.create`
-- `api.openai.com`, `api.anthropic.com`, `localhost:11434` (Ollama)
+- `ollama`, `ollama.Client(`, `OLLAMA_HOST`, `localhost:11434`
+- `api.openai.com`, `api.anthropic.com`
 - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`
 
 Record three things before continuing:
@@ -76,9 +77,9 @@ Record three things before continuing:
    `@anthropic-ai/sdk`, `go-openai`, raw `fetch`).
 2. **Modalities used:** text chat, tool calling, embeddings, image gen,
    transcription, TTS. This drives the model + backend choice in Step 2.
-3. **One single place** where the base URL and API key are constructed. If
-   there isn't one, refactor to one before going further. Local-mode toggling
-   must flip exactly one config object.
+3. **One single place per client** where its base URL and API key are
+   constructed. If there isn't one, refactor to one before going further.
+   Local-mode toggling must flip exactly one config object per client.
 4. **Any API-key gating** that blocks the app before a key is entered
    (onboarding walls, validators that reject empty keys, startup checks that
    disable AI until a key exists). Note each one — Step 5 bypasses them in
@@ -295,8 +296,13 @@ hit that `/api/v1/health` path.
 Make **three** changes to the app's existing client construction — all three
 are required, not optional:
 
-1. Set `base_url` to `http://127.0.0.1:{port}/api/v1`
-2. Set `api_key` to the launcher key
+1. Set the base URL by the API the call speaks. OpenAI-compatible calls use
+   `http://127.0.0.1:{port}/api/v1`. Anthropic Messages and Ollama-native calls
+   use the origin `http://127.0.0.1:{port}`: `lemond` serves those routes only
+   there, and Anthropic clients append `/v1/messages` themselves.
+2. Send the launcher key as `Authorization: Bearer {key}` on every HTTP call;
+   `lemond` reads no other header there. A WebSocket client that cannot set
+   headers (a browser on `/v1/realtime`) passes `?api_key={key}` instead.
 3. **Set the HTTP timeout to 120 seconds** — this is mandatory, not optional
 
 The 120-second timeout is not a tuning suggestion. The default on most HTTP
@@ -318,15 +324,15 @@ client = OpenAI(
 )
 ```
 
-For other clients:
+For any other client, confirm that it sends `Authorization: Bearer` with the key
+and uses the origin for Anthropic Messages and Ollama-native calls. How these
+clients take the key and the timeout:
 
-| Existing client | New `base_url` | New auth | Timeout |
-|---|---|---|---|
-| `openai-python` | `http://127.0.0.1:{port}/api/v1` | `api_key=key` | `httpx.Client(timeout=120)` |
-| `openai-node` | `http://127.0.0.1:{port}/api/v1` | `apiKey: key` | `timeout: 120000` |
-| `@anthropic-ai/sdk` | `http://127.0.0.1:{port}/api/v1` | `apiKey: key` | `timeout: 120000` |
-| Raw `fetch` / `requests` | same | `Authorization: Bearer {key}` | set per-request |
-| Ollama-compatible code | `http://127.0.0.1:{port}/api/v0` | pass key anyway | 120s |
+| Existing client | Key | Timeout |
+|---|---|---|
+| `openai-node` | `apiKey: key` | `timeout: 120000` |
+| `anthropic` (Python) | `auth_token=key` in place of any `api_key=`: some releases send `api_key` as `X-Api-Key`, which `lemond` does not read, and on 2.x passing both raises `ValueError` | `timeout=120` |
+| `ollama` (Python) | `headers={"Authorization": f"Bearer {key}"}` on `Client(host=...)`: it sends no key of its own, only `OLLAMA_API_KEY` where set, and an explicit header replaces that | `timeout=120` |
 
 The model identifier on requests stays a Lemonade model name (e.g.
 `Qwen3-4B-GGUF`), not the cloud name.
