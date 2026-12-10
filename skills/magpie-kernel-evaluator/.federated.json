@@ -2,9 +2,9 @@
   "source": "amd-agi-magpie",
   "repo": "AMD-AGI/Magpie",
   "ref": "main",
-  "commit": "5d6aaa29f2ee78e53ec35c8bc2e082d8a10c47f0",
+  "commit": "f28407e80cb1d099a4af95b00ca4bfb1ff0aa46e",
   "path": "skills/magpie",
   "license": "MIT",
-  "content_hash": "2289e22b8ef38ebd7438d8bdb28d851abaec538ad06b18842ed22011cf0b2763",
-  "imported_at": "2026-09-28T07:01:35Z"
+  "content_hash": "57563bc36fd796be9473d20a7d38e4eb14dc9ee2f27f1381af1b774c43e8d549",
+  "imported_at": "2026-12-10T06:41:09Z"
 }
