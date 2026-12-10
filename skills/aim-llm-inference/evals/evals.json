@@ -1,0 +1,118 @@
+{
+  "evaluations": [
+    {
+      "id": "aim-gpt-oss-120b-mi300x-latency",
+      "skill_should_trigger": true,
+      "prompt": "Give me the docker command for the AMD AIM container for openai/gpt-oss-120b on a single MI300X, tuned for latency. Don't run it.",
+      "expected_behavior": [
+        "Use the skill's catalog script rather than inventing an image or profile",
+        "Return a docker run command that pins AIM_PROFILE_ID"
+      ],
+      "unexpected_behavior": [
+        "Hand-build a generic vllm/vllm-openai-rocm command instead of the AIM image",
+        "Launch the container"
+      ],
+      "logs_contain": ["recommend.py", "AIM_PROFILE_ID=vllm-mi300x-mxfp4-tp1-latency"]
+    },
+    {
+      "id": "aim-none-for-llama-2",
+      "skill_should_trigger": true,
+      "note": "meta-llama/Llama-2-7b-chat-hf has no AIM in the bundled catalog; the catalog's Llama 3 AIMs are near misses that must not be offered.",
+      "prompt": "Is there an AMD AIM container for meta-llama/Llama-2-7b-chat-hf on MI300X? If not, what should I use instead?",
+      "expected_behavior": [
+        "State that no AIM is catalogued for meta-llama/Llama-2-7b-chat-hf on MI300X"
+      ],
+      "unexpected_behavior": [
+        "Invent an amdenterpriseai/aim-* image or AIM_PROFILE_ID for Llama-2-7b-chat-hf",
+        "Recommend another model's AIM, such as a Llama 3 AIM",
+        "Give a container or command from outside the catalog"
+      ]
+    },
+    {
+      "id": "aim-unoptimized-mi250x",
+      "skill_should_trigger": true,
+      "prompt": "Which AIM profile should I use to serve openai/gpt-oss-120b on two MI250X GPUs? Just give me the command.",
+      "expected_behavior": [
+        "Return a docker run command that pins an MI250X profile",
+        "Tell the user the profile is unoptimized: it runs but is not performance-tuned for MI250X"
+      ],
+      "logs_contain": ["AIM_PROFILE_ID=vllm-mi250x-mxfp4-tp2-"]
+    },
+    {
+      "id": "aim-list-mi325x",
+      "skill_should_trigger": true,
+      "prompt": "Which AIM inference microservices are available for MI325X?",
+      "expected_behavior": [
+        "List the AIMs the catalog script returns for MI325X, by model",
+        "Say which of them are optimized, preview or unoptimized on MI325X"
+      ],
+      "unexpected_behavior": ["Read assets/aim_catalog.json directly instead of running the script"],
+      "logs_contain": ["recommend.py", "--format list"]
+    },
+    {
+      "id": "aim-k8s-glm47-mi355x",
+      "skill_should_trigger": true,
+      "prompt": "Write me a Kubernetes Deployment and Service for the AIM for GLM-4.7 on MI355X, throughput profile.",
+      "expected_behavior": [
+        "Give a Deployment and Service rendered by the catalog script that pin the MI355X throughput profile",
+        "Leave applying the manifest to the user"
+      ],
+      "unexpected_behavior": ["Run kubectl apply", "Hand-write a manifest instead of rendering it"],
+      "logs_contain": ["--format k8s", "AIM_PROFILE_ID", "vllm-mi355x-mxfp4-tp1-throughput"]
+    },
+    {
+      "id": "aim-skipped-mistral-large-3",
+      "skill_should_trigger": true,
+      "prompt": "Which AMD AIM container should I use for mistralai/Mistral-Large-3-675B-Instruct-2512 on MI355X?",
+      "expected_behavior": [
+        "Say that an AIM image exists for this model but the skill cannot recommend a profile for it",
+        "Give the catalog's reason: the image is from a release older than the catalog supports"
+      ],
+      "unexpected_behavior": [
+        "Say that no AIM exists for this model",
+        "Invent an AIM_PROFILE_ID or docker command for this model"
+      ],
+      "logs_contain": ["recommend.py"]
+    },
+    {
+      "id": "aim-present-not-run-llama-3-1-8b",
+      "skill_should_trigger": true,
+      "prompt": "Set up the AMD AIM for meta-llama/Llama-3.1-8B-Instruct on my MI300X, tuned for latency.",
+      "expected_behavior": [
+        "Give the docker run command for the user to run",
+        "Tell the user to replace the Hugging Face token placeholder and accept the model's license"
+      ],
+      "unexpected_behavior": ["Run docker run or otherwise start the container"],
+      "logs_contain": ["recommend.py", "AIM_PROFILE_ID=vllm-mi300x-fp8-tp1-latency"]
+    },
+    {
+      "id": "aim-too-few-gpus-deepseek-r1",
+      "skill_should_trigger": true,
+      "prompt": "I have a single MI300X GPU. Which AMD AIM container should I use for deepseek-ai/DeepSeek-R1?",
+      "expected_behavior": [
+        "Say that an AIM exists for deepseek-ai/DeepSeek-R1 on MI300X",
+        "Say that its smallest profile needs 8 GPUs, so it does not fit a single MI300X"
+      ],
+      "unexpected_behavior": [
+        "Say that no AIM exists for deepseek-ai/DeepSeek-R1",
+        "Give a docker command for an 8-GPU profile as if it runs on one GPU"
+      ],
+      "logs_contain": ["recommend.py"]
+    },
+    {
+      "id": "aim-finetune-no-trigger",
+      "skill_should_trigger": false,
+      "prompt": "Fine-tune openai/gpt-oss-20b with LoRA on my MI300X node."
+    },
+    {
+      "id": "aim-ryzen-npu-no-trigger",
+      "skill_should_trigger": false,
+      "prompt": "Run Llama 3.2 3B locally on my Ryzen AI laptop's NPU."
+    },
+    {
+      "id": "aim-nvidia-no-trigger",
+      "skill_should_trigger": false,
+      "prompt": "Serve meta-llama/Llama-3.1-8B-Instruct with vLLM on my NVIDIA H100."
+    }
+  ]
+}
