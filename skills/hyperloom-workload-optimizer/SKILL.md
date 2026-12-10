@@ -50,9 +50,8 @@ runtime, so they always match the installed version.
 - LLM credentials: Anthropic API access, or the AMD LLM gateway.
 - A dedicated empty directory, opened in the agent as the workspace.
 
-Confirm the shell you are in is on the GPU host before installing. Setup may later
-point Docker at a different target host; until it does, everything here runs where
-the agent is.
+Confirm the shell you are in is on the GPU host before installing: everything here
+runs where the agent is.
 
 ## Step 1: Confirm the workspace
 
@@ -81,8 +80,7 @@ The wheel installs `hyperloom-setup` into the agent's skill directories
 ```
 
 It is interactive and owns credentials, `USER_DATA_PATH`, the run mode
-(`docker` recommended, or `baremetal`), the Docker target host, and the bare-metal
-framework install. It writes `.env` and stops before any optimization. Run it once
+(`docker` recommended, or `baremetal`), and the bare-metal framework install. It writes `.env` and stops before any optimization. Run it once
 per workspace; the run skills reuse those values.
 
 Let setup ask its own questions. Do not preempt them, do not restate its option
