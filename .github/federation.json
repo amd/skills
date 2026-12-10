@@ -187,6 +187,21 @@
           "as": "aim-llm-inference"
         }
       ]
+    },
+    {
+      "repo": "ROCm/MAD",
+      "license": "MIT",
+      "branch": "develop",
+      "skills": [
+        {
+          "path": "tools/numeric-doctor/skills/debug-numeric",
+          "as": "mad-debug-numeric"
+        },
+        {
+          "path": "tools/numeric-doctor/skills/validate-examples",
+          "as": "mad-validate-examples"
+        }
+      ]
     }
   ]
 }
