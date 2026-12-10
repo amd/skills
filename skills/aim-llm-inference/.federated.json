@@ -1,0 +1,10 @@
+{
+  "source": "amd-enterprise-ai-aim-build",
+  "repo": "amd-enterprise-ai/aim-build",
+  "ref": "main",
+  "commit": "d65967e71c9d447e283a85c9b6552ff6f52635e3",
+  "path": "skills/llm-inference-aim",
+  "license": "MIT",
+  "content_hash": "5fc321f1c4472bfb97012a37897b3228ee0dc6b105d24a673bb9ba3f86cbb7f7",
+  "imported_at": "2026-12-10T08:38:58Z"
+}
