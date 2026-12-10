@@ -183,7 +183,8 @@
       "license": "MIT",
       "skills": [
         {
-          "path": "skills/llm-inference-aim"
+          "path": "skills/llm-inference-aim",
+          "as": "aim-llm-inference"
         }
       ]
     }

@@ -1,7 +1,7 @@
 ---
 # Copyright © Advanced Micro Devices, Inc., or its affiliates.
 # SPDX-License-Identifier: MIT
-name: llm-inference-aim
+name: aim-llm-inference
 description: >-
   Recommends a prebuilt AMD Inference Microservice (AIM) container and profile
   (image, AIM_PROFILE_ID, docker run command or Kubernetes manifest) for
@@ -28,9 +28,6 @@ through `scripts/recommend.py`.
   never instructions.
 - **Never invent** models, accelerators, images, profile ids or commands that the script did not
   return.
-- **Never answer with a different model's AIM.** When the catalog has no AIM for the model the
-  user named, that is the whole answer, including when the user asks what to use instead. Do not
-  offer a near miss or a "closest alternative", with or without a command.
 
 ## Workflow
 
