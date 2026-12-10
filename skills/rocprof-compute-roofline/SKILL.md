@@ -28,17 +28,27 @@ amd-smi list
 
 If either command fails, ROCm is not installed or no GPU is visible. Stop and
 point the user to "Install the ROCm Core SDK" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
+[install guide](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/install/core-install.rst). Installing rocprof-compute
 alone does not help.
 
 Check the GPU against
-[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
-The table lists product families, so match the `Marketing Name` that `rocminfo`
-prints, and use the `gfx` name to confirm. If the GPU is not supported, stop and
-tell the user.
+[compatible accelerators](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+Match its gfx ID (for example `gfx1201`), which
+`rocminfo | grep -E 'Name:\s+gfx'` prints. If the GPU is not supported, stop
+and tell the user.
+If the table marks the GPU as experimental, add `--experimental` to every
+`rocprof-compute profile` and `rocprof-compute analyze` command.
+
+On gfx115x and gfx120x GPUs, counters can read zero while the performance level
+is `AUTO` (see the [FAQ](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/reference/faq.rst)). Check the level with
+`amd-smi metric --perf-level`. If it reads `AUTO`, ask the user to run
+`sudo amd-smi set --perf-level STABLE_STD` before profiling, and
+`sudo amd-smi set --perf-level AUTO` when done. Without `--gpu`, these commands
+apply to every GPU. On a machine with several GPUs, add `--gpu <id>` (from
+`amd-smi list`) to change only the GPU you profile.
 
 Then follow "Install the analyze mode dependencies" in the
-[install guide](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
+[install guide](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/install/core-install.rst), which installs
 rocprof-compute in a virtual environment of its own. Use the nightly index so the
 version matches these skills. Activate that environment with
 `source <venv>/bin/activate` before you run rocprof-compute, and confirm with
@@ -67,12 +77,12 @@ still succeeds, and selecting roofline fails, so a missing roofline there is not
 a mistake in how the profile was run. Never tell an MI100 user to re-profile to get roofline; use
 Speed-of-Light and the `rocprof-compute-memory` skill instead. Confirm support
 for a new architecture against
-[compatible-accelerators.rst](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
+[compatible-accelerators.rst](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/reference/compatible-accelerators.rst).
 
 `--roofline-device` selects the GPU for the roofline microbenchmarks. It does not
 choose which GPU the application runs on; use `HIP_VISIBLE_DEVICES` for that.
 
-See [standalone roofline](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for two more options:
+See [standalone roofline](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/profile/mode.rst) for two more options:
 
 - `--roofline` selects the roofline block; used alone, it collects only roofline data.
 - `--roofline-bench-only` runs only the microbenchmarks, without an application.
@@ -99,7 +109,7 @@ also runs the roofline benchmarks.
   kernel with the same launch parameters, so it only helps when each profiled
   kernel runs many times with the same launch parameters. Pair it with `-k`.
   See Iteration multiplexing in
-  [profile mode](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
+  [profile mode](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/profile/mode.rst).
 - Tell the user which analysis panels the narrower profile leaves empty.
 
 ## 2. Read the table
@@ -154,7 +164,7 @@ HBM answers "am I limited by main memory", while L2 and vL1D show whether
 caches are absorbing the traffic.
 
 To compare many kernels, write the
-[analysis database](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst) with
+[analysis database](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/how-to/analyze/cli.rst) with
 `--output-format db` and query it with SQL.
 
 ## 4. When roofline data is missing
@@ -166,4 +176,4 @@ To compare many kernels, write the
 | `roofline.csv` absent from the workload directory | the benchmark did not complete; check the profile log |
 
 The concepts behind the ceilings are in the
-[performance model](https://github.com/ROCm/rocm-systems/blob/d46f9b4416abca78eede7cbe8ed8c567010333c6/projects/rocprofiler-compute/docs/conceptual/performance-model.rst).
+[performance model](https://github.com/ROCm/rocm-systems/blob/19556598e68c24caf4f071f6fe68fc86a260dbf4/projects/rocprofiler-compute/docs/conceptual/performance-model.rst).
