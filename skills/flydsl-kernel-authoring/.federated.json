@@ -2,9 +2,9 @@
   "source": "rocm-flydsl",
   "repo": "ROCm/FlyDSL",
   "ref": "main",
-  "commit": "47d04a1282dd2db774f04cbd43a5036f52b2d0d7",
+  "commit": "fb3664a827d080e073b252e5779abeaec278c30a",
   "path": ".claude/skills/flydsl-kernel-authoring",
   "license": "Apache-2.0",
-  "content_hash": "edf20bd774664c799de165a0c550434888f5435e418680162f279ddca9c793d0",
-  "imported_at": "2026-11-25T06:34:42Z"
+  "content_hash": "00cf5dacbe6fadab5516393dd248810938b755337478b40ebcf1d3bd93861e92",
+  "imported_at": "2026-12-10T06:41:09Z"
 }
