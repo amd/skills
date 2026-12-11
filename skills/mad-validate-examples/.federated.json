@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "a68cde7441ab723e4dd8df0784e60324a5ad56f8",
+  "path": "tools/numeric-doctor/skills/validate-examples",
+  "license": "MIT",
+  "content_hash": "91b8ce10d8c75f93e7855ef4de259d7a2d9cc421e26e2c9d71ef16e78e58b4ac",
+  "imported_at": "2026-12-11T16:14:33Z"
+}
