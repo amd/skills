@@ -93,6 +93,7 @@ jobs:
       pull-requests: write
     outputs:
       mode: ${{ steps.size.outputs.mode }}
+      infra_paths: ${{ steps.size.outputs.infra_paths }}
     steps:
       - name: Check out repository
         if: github.event_name == 'pull_request'
@@ -114,9 +115,16 @@ jobs:
           BEHAVIORAL_GATE: enable_full_evals
         run: |
           mode="$REQUESTED"
+          infra="$INFRA_PATH"
+          # Comment and blank lines configure nothing, so an edit to this file
+          # that touches only those is not a harness change.
+          if [ "$EVENT" = pull_request ] &&
+            git diff --quiet -G '^[[:space:]]*[^#[:space:]]' "$BASE...$HEAD" -- "$INFRA_PATH"; then
+            infra=
+          fi
           if [ "$EVENT" = pull_request ] && [[ ",$LABELS," != *",$BEHAVIORAL_GATE,"* ]]; then
             changed=$(git diff --name-only "$BASE...$HEAD")
-            if grep -qxF "$INFRA_PATH" <<<"$changed"; then
+            if [ -n "$infra" ]; then
               count=$(ls -d skills/*/evals/evals.json 2>/dev/null | wc -l)
               why="it changes $INFRA_PATH, which re-runs every skill"
             else
@@ -132,6 +140,7 @@ jobs:
             fi
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "infra_paths=$infra" >> "$GITHUB_OUTPUT"
 
       # The annotation above lives on the run page, which nobody opens for a
       # green check. One comment per pull request, edited in place, so pushes
@@ -188,8 +197,8 @@ jobs:
 
       # A change to this file is a change to the harness as far as this repo is
       # concerned, so it re-runs every skill rather than whatever the diff
-      # happened to touch.
-      infra_paths: .github/workflows/evals.yml
+      # happened to touch. `budget` drops it when only comments changed.
+      infra_paths: ${{ needs.budget.outputs.infra_paths }}
 
       # Prose outside the skills whose references are checked too. The skills'
       # own markdown is always checked; this adds the catalog's documentation,
