@@ -1,0 +1,10 @@
+{
+  "source": "amdresearch-intellikit",
+  "repo": "AMDResearch/intellikit",
+  "ref": "main",
+  "commit": "e4982f0c61dc9d9c4f4c27bb8d8457453cee9c95",
+  "path": "omniprobe/skills/omniprobe-memory-access",
+  "license": "MIT",
+  "content_hash": "3e89f39b7c0a238f9a959774756eb4cb9f7c205dd49e6f321be25e18cffdb67a",
+  "imported_at": "2026-12-09T19:35:07Z"
+}

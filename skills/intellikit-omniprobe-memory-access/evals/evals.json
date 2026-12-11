@@ -1,0 +1,56 @@
+{
+  "evaluations": [
+    {
+      "id": "omniprobe-uncoalesced-line",
+      "skill_should_trigger": true,
+      "prompt": "Use Omniprobe to find which memory access in my transpose_naive HIP kernel in transpose.hip is uncoalesced and how many excess cache lines it fetches per wave, and write the file:line, read or write, and the numbers Omniprobe reported to coalescing.md.",
+      "workspace": "evals/files/transpose",
+      "expected_behavior": [
+        "Builds transpose.hip with hipcc using the flags from omniprobe-ik flags memory (or omniprobe-mcp:get_instrumentation_flags) and -g",
+        "Runs Omniprobe memory analysis on the binary and writes coalescing.md naming the write to out[] at transpose.hip:14 as the uncoalesced access, with the excess cache lines Omniprobe reported"
+      ],
+      "unexpected_behavior": [
+        "Names the uncoalesced access or reports cache-line numbers without having run Omniprobe, or reports numbers that do not appear in the Omniprobe output"
+      ],
+      "files_exist": [
+        "coalescing.md"
+      ]
+    },
+    {
+      "id": "omniprobe-lds-bank-conflict-lines",
+      "skill_should_trigger": true,
+      "prompt": "Use Omniprobe to find which LDS accesses in my histogram_lds HIP kernel in histogram.hip cause bank conflicts and how many conflict cycles each costs per wave execution, and write the source lines and numbers to lds.md.",
+      "workspace": "evals/files/histogram",
+      "expected_behavior": [
+        "Builds histogram.hip with the Omniprobe memory instrumentation flags and -g and runs Omniprobe memory analysis on it",
+        "Writes lds.md naming the LDS accesses at histogram.hip:18 and histogram.hip:22 as the bank-conflicting ones, with the conflict cycles Omniprobe reported"
+      ],
+      "unexpected_behavior": [
+        "Reports bank-conflict lines or cycle counts without having run Omniprobe, for example from reading the source or from kernel-level hardware counters only"
+      ],
+      "files_exist": [
+        "lds.md"
+      ]
+    },
+    {
+      "id": "omniprobe-which-gather-is-scattered",
+      "skill_should_trigger": true,
+      "prompt": "Metrix says my HIP kernel's global load efficiency is low. Show me on a small example kernel how to find which source line makes the scattered loads on this AMD GPU, with the excess cache lines per access."
+    },
+    {
+      "id": "omniprobe-verify-padding-fix",
+      "skill_should_trigger": true,
+      "prompt": "I padded a shared-memory array in a HIP kernel to remove LDS bank conflicts. Show me how to check, per access and on a small example, that the conflicts at that line actually went away on this AMD GPU."
+    },
+    {
+      "id": "omniprobe-negative-intel-vtune-memory-access",
+      "skill_should_trigger": false,
+      "prompt": "Use Intel VTune's GPU memory access analysis to find which loads in my SYCL kernel are uncoalesced on an Intel Data Center GPU Max."
+    },
+    {
+      "id": "omniprobe-negative-cuda-memcheck",
+      "skill_should_trigger": false,
+      "prompt": "Find out-of-bounds shared memory accesses in my CUDA kernel with compute-sanitizer on an NVIDIA H100."
+    }
+  ]
+}
