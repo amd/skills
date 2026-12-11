@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "a68cde7441ab723e4dd8df0784e60324a5ad56f8",
+  "path": "tools/numeric-doctor/skills/debug-numeric",
+  "license": "MIT",
+  "content_hash": "3b1d1e08d1c4a4b4b438400dbecabc2a420f636d41202792d59e5d300da21097",
+  "imported_at": "2026-12-11T16:14:33Z"
+}

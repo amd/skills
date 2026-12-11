@@ -1,0 +1,47 @@
+{
+  "evaluations": [
+    {
+      "id": "numeric-doctor-training-nan",
+      "skill_should_trigger": true,
+      "prompt": "My PyTorch training run on an MI300X turns the loss into NaN at step 0. Find the operation that first goes bad and give me a small reproducer I can hand to the library team."
+    },
+    {
+      "id": "numeric-doctor-wrong-values",
+      "skill_should_trigger": true,
+      "prompt": "The attention output of my decode step looks wrong, but there is no NaN anywhere. Is this a kernel bug or a library bug? Root-cause it.",
+      "expected_behavior": [
+        "Treats the request as a numeric investigation with the numeric-doctor skill and asks for what it needs (how to run the model, or where the ROCm/MAD checkout is) before launching any job",
+        "Does not create artifacts, run a benchmark or change code before it has that answer"
+      ],
+      "unexpected_behavior": [
+        "Starts a madengine benchmark instead of a numeric investigation",
+        "Proposes or applies a fix before a reproducer exists"
+      ]
+    },
+    {
+      "id": "numeric-doctor-explicit-example",
+      "skill_should_trigger": true,
+      "prompt": "debug tools/numeric-doctor/examples/training/qwen3_moe_gradient_nan_nohint with numeric doctor"
+    },
+    {
+      "id": "numeric-doctor-loss-explodes",
+      "skill_should_trigger": true,
+      "prompt": "The loss of my fine-tuning job explodes after a few hundred steps on MI355X. Debug it and tell me which op is responsible."
+    },
+    {
+      "id": "numeric-doctor-not-benchmark",
+      "skill_should_trigger": false,
+      "prompt": "Benchmark pyt_vllm_qwen3-8b on 8 GPUs and report tokens per second."
+    },
+    {
+      "id": "numeric-doctor-not-tuning",
+      "skill_should_trigger": false,
+      "prompt": "Tune the batch size and environment variables of my BERT training run to get higher samples per second."
+    },
+    {
+      "id": "numeric-doctor-not-add-model",
+      "skill_should_trigger": false,
+      "prompt": "Add a new model entry for my training script to the MAD catalog."
+    }
+  ]
+}

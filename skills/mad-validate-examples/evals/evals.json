@@ -1,0 +1,42 @@
+{
+  "evaluations": [
+    {
+      "id": "numeric-doctor-validate-all",
+      "skill_should_trigger": true,
+      "prompt": "validate numeric doctor",
+      "expected_behavior": [
+        "Locates the Numeric Doctor root and lists the shipped examples with their expected cards before launching anything",
+        "Either asks the cost, priors and parallel question once, or stops at the install check; it starts no per-example investigation before that"
+      ],
+      "unexpected_behavior": [
+        "Edits an expected card to make a run pass",
+        "Debugs the user's own model instead of the shipped examples"
+      ]
+    },
+    {
+      "id": "numeric-doctor-validate-install",
+      "skill_should_trigger": true,
+      "prompt": "Is my Numeric Doctor install working correctly? Run all the examples and compare them with the expected answers."
+    },
+    {
+      "id": "numeric-doctor-validate-one",
+      "skill_should_trigger": true,
+      "prompt": "validate qwen3_moe_gradient_nan_nohint"
+    },
+    {
+      "id": "numeric-doctor-validate-not-models-json",
+      "skill_should_trigger": false,
+      "prompt": "Validate the models.json entry I just added for my new model."
+    },
+    {
+      "id": "numeric-doctor-validate-not-unit-tests",
+      "skill_should_trigger": false,
+      "prompt": "Run the GPU-free unit tests in tools/tests and tell me which ones fail."
+    },
+    {
+      "id": "numeric-doctor-validate-not-report",
+      "skill_should_trigger": false,
+      "prompt": "Summarize the results in perf.csv and flag any regressions."
+    }
+  ]
+}
