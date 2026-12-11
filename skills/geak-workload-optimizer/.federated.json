@@ -1,0 +1,10 @@
+{
+  "source": "amd-agi-geak",
+  "repo": "AMD-AGI/GEAK",
+  "ref": "main",
+  "commit": "6f25ecc22c2dacf3af36c34a715a2639a2df5e2a",
+  "path": "skills/geak-workload-optimizer",
+  "license": "Apache-2.0",
+  "content_hash": "d0f6825c7014fe7c3a32b22a11d3e4a2c0d3815e8edc7e3f76594f43334af865",
+  "imported_at": "2026-12-10T01:29:52Z"
+}
