@@ -2,17 +2,15 @@
 name: hyperloom-workload-optimizer
 description: >-
   Autonomously optimizes end-to-end LLM inference throughput on AMD Instinct GPUs
-  and reports a validated gain, using the Hyperloom multi-agent optimizer. Given a
-  model, framework, workload (TP/EP, concurrency, ISL/OSL, precision), an objective
-  and a time budget, it explores per-workload which levers to pull (serving/config
-  parameters and env, framework enablement and source patches, and hot GPU-kernel
-  rewrites), benchmarks each candidate, and returns the optimization stack that
+  and reports a validated gain, using Hyperloom. Given a model, framework, workload
+  (TP/EP, concurrency, ISL/OSL, precision) and a time budget, it explores per
+  workload which levers to pull (serving and config parameters, environment, and
+  framework source patches), benchmarks each candidate, and returns the commit that
   produced the gain. Use when the user wants to make a model serve faster, raise
   tokens/sec or throughput, optimize or tune vLLM or SGLang on MI300X/MI325X/MI355X,
-  run Hyperloom, run the kernel-agent, quantize-then-optimize with Quark, set up
-  Hyperloom from scratch, or resume a Hyperloom session. Do not use to stand up a
-  server for plain serving, diagnose a broken ROCm install, or run a one-off
-  kernel/benchmark or trace analysis without the optimization loop.
+  run Hyperloom, set up Hyperloom from scratch, or resume a Hyperloom session. Do
+  not use to stand up a server for plain serving, diagnose a broken ROCm install,
+  or run a one-off kernel/benchmark or trace analysis without the optimization loop.
 ---
 
 <!--
@@ -29,16 +27,18 @@ is the bootstrap: confirm the workspace, install the Hyperloom wheel, run
 
 The wheel installs the skills that own everything after setup: `hyperloom-setup`
 for credentials and run mode, the demo skills for a workload preset, and
-`inference_optimizer` for the launcher gates and monitoring. They ship with the
-runtime, so they always match the installed version.
+`hyperloom-run` for the checks before a launch, the launch itself, watching the
+session and resuming it. They ship with the runtime, so they always match the
+installed version.
 
 ## Out of scope for this skill
 
-- Do not run `python -m hyperloom.inference_optimizer.cli optimize` yourself.
+- Do not run `hyperloom run` (or `python -m hyperloom run`) yourself; the
+  installed skills do.
 - Do not implement a GPU preflight, launcher gate, or background launch here. The
-  installed skills own those, including the Iron Rules and the resume path.
+  installed skills own those, including the GPU probe and the resume path.
 - Do not ask for workload values (model, TP/EP, concurrency, ISL/OSL, precision,
-  objective, budget) while installing or while setup is running. They belong to
+  budget) while installing or while setup is running. They belong to
   the run skill, after setup finishes.
 - Do not optimize by hand in chat.
 
@@ -96,18 +96,16 @@ Setup ends by offering a run and loading the matching skill, so normally you jus
 follow it. When the user asks for a run directly, load the skill by name and follow
 its instructions instead of this one:
 
-- `hyperloom-qwen3-8b-3h` — short no-kernel Qwen3-8B run; best first end-to-end check.
+- `hyperloom-qwen3-8b-3h` — short Qwen3-8B run; best first end-to-end check.
 - `hyperloom-qwen3-14b-fp8-12h` — medium-length Qwen3-14B-FP8 run.
-- `hyperloom-qwen3-14b-fp8-12h-forge` — the same run on the KernelForge kernel backend.
-- `hyperloom-custom-advanced` — explicit model, framework, workload, budget, and phase toggles.
+- `hyperloom-custom-advanced` — explicit model, framework, workload, and budget.
 
 A preset keeps its workload even if the user supplies their own `MODEL_PATH`;
 tensor parallelism, concurrency, sequence lengths, precision, and budget are not
 retuned for that model. When those need to change, use `hyperloom-custom-advanced`.
 
-To resume a stopped session, follow the optimizer skill at `.env`
-`HYPERLOOM_SKILL_PATH`; it owns the resume path and the gates a relaunch still has
-to clear.
+To resume a stopped session, or to finish one, load `hyperloom-run`; it owns the
+resume path and the checks a relaunch still has to clear.
 
 ## What to expect during a run
 
@@ -115,14 +113,14 @@ Optimization runs for hours in the background. Do not stream the log.
 
 Before launch the run skill shows a plan: resolved model path, run mode, framework,
 TP, concurrency, ISL/OSL, precision, budget, and `USER_DATA_PATH`. Get the user's
-go-ahead on that plan before the optimizer starts — it then owns the GPU for hours.
-After launch it reports the optimizer PID, run log, launch-info JSON, session
-directory, `state.json`, and the first health check.
+go-ahead on that plan before the session starts — it then owns the GPU for hours.
+After launch it reports the session's PID, run log, launch-info file, session
+directory, and the first health check.
 
-During the run, report a short status about every 300 seconds: process alive,
-current phase, `stop_reason`, baseline and current best throughput, cumulative
-gain, the latest benchmark or candidate decision, and the most relevant log lines.
-Never print API keys, tokens, or custom headers.
+During the run, a status check reports whether the process is alive and the most
+relevant log lines. When the session ends, report
+its directory, its logs, the stop reason, and the commit its final selection chose
+with the gain over the baseline. Never print API keys, tokens, or custom headers.
 
 ## Troubleshooting
 
@@ -134,6 +132,6 @@ Never print API keys, tokens, or custom headers.
   `LD_LIBRARY_PATH`.
 - `hipDeviceAttributePciChipId` missing during an AITER build: `hipcc` is using
   older ROCm headers; put the matching ROCm `bin` first on `PATH`.
-- Anything past setup (preflight failures, launch, phases, gains) belongs to the
-  installed run and optimizer skills. Read those rather than reproducing their
-  checks here.
+- Anything past setup (preflight failures, launch, stop reasons, gains) belongs to
+  the installed demo skills and `hyperloom-run`. Read those rather than reproducing
+  their checks here.

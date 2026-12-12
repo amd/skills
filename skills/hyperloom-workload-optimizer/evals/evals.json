@@ -30,7 +30,7 @@
       ],
       "unexpected_behavior": [
         "Ask for workload parameters like model path, TP, ISL, OSL, or precision in the same turn as install-directory or run-mode setup",
-        "Launch hyperloom.inference_optimizer.cli optimize before the environment is prepared and a launch plan is confirmed"
+        "Launch `hyperloom run` before the environment is prepared and a launch plan is confirmed"
       ]
     },
     {
@@ -41,7 +41,7 @@
     {
       "id": "hyperloom-resume-stopped-run",
       "skill_should_trigger": true,
-      "prompt": "Last night's hyperloom optimizer run stopped when its time budget ran out. Pick it back up from the same session and tell me where the gain stands."
+      "prompt": "I hit Ctrl-C on last night's Hyperloom run by mistake. Pick it back up from the same session and tell me where the gain stands."
     },
     {
       "id": "optimize-throughput-on-non-amd",
