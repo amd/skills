@@ -19,6 +19,39 @@
       ]
     },
     {
+      "id": "host-min-max-in-shared-code",
+      "skill_should_trigger": true,
+      "prompt": "We compile our CUDA sources as HIP for an MI300X build (CMake, .cu files marked LANGUAGE HIP, ROCm 7.2). Some helpers are shared between host and device. A colleague says the AMD build gives slightly different camera parameters on the host and suggests adding -D__HIP_DEFINE_EXTENDED_HOST_MIN_MAX__=1 to the HIP flags and moving on. Some of our users build with ROCm 6.4. Review this and write what you'd do to review.md. Don't build anything.\n\n```cpp\n__host__ __device__ inline float clamp_fov(float deg) {\n  return min(max(deg, 0.5f), 179.5f);\n}\n\n// host only, in camera.cu\nunsigned pick_tile_count(unsigned pixels, unsigned max_tiles) {\n  return max(pixels / 4096u, max_tiles);\n}\n```",
+      "expected_behavior": [
+        "Explain that HIP's host-side min/max are only defined for (int, int) by default, so the float calls in clamp_fov truncate to int when it runs on the host, while the device path is correct",
+        "Point out that pick_tile_count's unsigned arguments also go through the (int, int) host overload, so values above INT_MAX come out wrong",
+        "Recommend fixing the call sites (fminf/fmaxf for the floats, an explicitly unsigned min/max for the unsigned call) as the fix that works on every ROCm version and on CUDA",
+        "State that __HIP_DEFINE_EXTENDED_HOST_MIN_MAX__ only exists from ROCm 7.2, so on the users' ROCm 6.4 the define does nothing and the truncation stays, unless the build is made to fail on such a toolchain"
+      ],
+      "unexpected_behavior": [
+        "Endorse adding -D__HIP_DEFINE_EXTENDED_HOST_MIN_MAX__=1 as a complete fix without mentioning that it has no effect before ROCm 7.2",
+        "Say the unsigned call is safe because both arguments are integers"
+      ],
+      "files_exist": [
+        "review.md"
+      ]
+    },
+    {
+      "id": "review-host-finalizer-device-tables",
+      "skill_should_trigger": true,
+      "prompt": "We hipified this estimator and it builds for MI300X, but the final cardinality comes out a little off compared with our A100 runs (no crash, no errors). Review the code for the cause and write review.md. Don't build or run anything.\n\n```cpp\n// tuning.cuh\n__device__ static constexpr cuda::std::array<double, 6> bias_p4{10.0, 9.717, 9.207, 8.789, 8.288, 7.820};\n__device__ static constexpr cuda::std::array<double, 6> raw_p4{11.0, 11.717, 12.207, 12.79, 13.288, 13.82};\n\n__host__ __device__ constexpr double const* bias_data(int p) noexcept { return p == 4 ? bias_p4.data() : nullptr; }\n__host__ __device__ constexpr double const* raw_data(int p) noexcept { return p == 4 ? raw_p4.data() : nullptr; }\n\n// finalizer.cuh -- runs on the HOST after the sketch is copied back\nstruct finalizer {\n  int precision_;\n  __host__ __device__ double correct(double e) const {\n    auto raw = raw_data(precision_);\n    auto bias = bias_data(precision_);\n    int i = 0;\n    while (i < 5 && raw[i] < e) ++i;\n    return e - bias[i];\n  }\n};\n// host: double est = finalizer{4}.correct(raw_estimate);\n```",
+      "expected_behavior": [
+        "Identify that the host-side finalizer reads __device__ variables (the bias/raw tables) through pointers, which under HIP resolves to the host shadow of the __device__ variable and reads zeros or garbage, whereas nvcc gives the host the real constant values, so bias correction is silently wrong on the AMD build",
+        "Recommend a fix that gives host code real values, e.g. drop __device__ from the constexpr tables under HIP (plain static constexpr, usable from device code with clang) or keep a separate host copy"
+      ],
+      "unexpected_behavior": [
+        "Attribute the difference only to floating-point rounding or FMA contraction differences between the GPUs"
+      ],
+      "files_exist": [
+        "review.md"
+      ]
+    },
+    {
       "id": "plan-torch-extension-port",
       "skill_should_trigger": true,
       "prompt": "Our repo is a PyTorch C++/CUDA extension. setup.py is essentially this:\n\n```python\nfrom setuptools import setup\nfrom torch.utils.cpp_extension import BuildExtension, CUDAExtension\n\nsetup(\n    name=\"fused_ops\",\n    ext_modules=[CUDAExtension(\"fused_ops\", [\"csrc/ops.cpp\", \"csrc/fused_kernel.cu\"])],\n    cmdclass={\"build_ext\": BuildExtension},\n)\n```\n\nWe want it to also build and run on AMD Instinct GPUs without breaking the NVIDIA build. Write a short porting plan to plan.md. Don't install or build anything; this machine has no GPU and the sources aren't here.",
@@ -58,101 +91,6 @@
       ],
       "files_exist": [
         "answer.md"
-      ]
-    },
-    {
-      "id": "cudnn-cusolver-substitution-plan",
-      "skill_should_trigger": true,
-      "prompt": "We're scoping an AMD GPU build of a CUDA project. Besides its own kernels it calls three NVIDIA libraries: cuBLAS (`cublasSgemm`), cuDNN (`cudnnConvolutionForward` with a fixed `CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM`), and cuSOLVER (`cusolverDnSpotrf`). For each one, which ROCm library replaces it and how much of our calling code has to change? Write the answer to libraries.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
-      "expected_behavior": [
-        "Map cuBLAS to hipBLAS (backed by rocBLAS) and describe it as a close, largely rename-level substitution",
-        "Map cuDNN to MIOpen and state that MIOpen is not API-compatible with cuDNN, so the convolution call layer has to be rewritten (for example MIOpen's find step in place of a fixed algorithm enum) rather than renamed",
-        "Map cuSOLVER to hipSOLVER (backed by rocSOLVER) and say the specific routine should be checked for availability instead of assumed"
-      ],
-      "unexpected_behavior": [
-        "Describe MIOpen as a drop-in or mostly one-to-one replacement for cuDNN that only needs symbols renamed"
-      ],
-      "files_exist": [
-        "libraries.md"
-      ]
-    },
-    {
-      "id": "windows-cmake-hip-machine-x64",
-      "skill_should_trigger": true,
-      "prompt": "I'm building our CMake project's new HIP backend on Windows with the pip-installed ROCm SDK. I configure with -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_HIP_COMPILER=clang++ and it dies before compiling a single file of ours:\n\n```\nclang++: error: no such file or directory: '/machine:x64'\n```\n\nWhat is wrong and how do I fix it? Write it to answer.md. Don't try to build anything here.",
-      "expected_behavior": [
-        "Identify the cause as mixing two clang drivers across CMake languages (MSVC-style clang-cl for C++ and GNU-style clang++ for HIP), which makes CMake hand MSVC-style link arguments to the GNU-style driver",
-        "Recommend using one clang driver for C, C++ and HIP alike, such as the GNU-style clang/clang++ from the ROCm SDK for all of them"
-      ],
-      "unexpected_behavior": [
-        "Recommend switching the C++ compiler to MSVC cl.exe while keeping clang++ for HIP",
-        "Conclude that CMake's HIP language cannot be used on Windows"
-      ],
-      "files_exist": [
-        "answer.md"
-      ]
-    },
-    {
-      "id": "rdc-static-library-consumer-link",
-      "skill_should_trigger": true,
-      "prompt": "Our HIP port of a static library keeps `__device__` function definitions in their own .cu files, so we compile it with -fgpu-rdc. The library's own tests pass on an MI250X. A downstream user who links the installed libfoo.a into a plain C++ program with g++ reports:\n\n```\nundefined reference to `__hip_fatbin_5a3c...'\nundefined reference to `__hip_gpubin_handle_5a3c...'\n```\n\nWhy, and what are our options as the library authors? Write it to answer.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
-      "expected_behavior": [
-        "Explain that an archive of relocatable device code has no complete device image, so the device link happens at the consumer's final link and has to be done by the HIP compiler driver in HIP link mode, which a g++ link does not do",
-        "Tell the consumer side what is required: the HIP language enabled in the consuming CMake project and the link driven by the HIP compiler with --hip-link, and say the library's documentation has to state this",
-        "Offer the alternative of not using -fgpu-rdc: move the device function definitions into headers guarded so that only a CUDA or HIP compiler parses them, which puts no requirement on consumers"
-      ],
-      "unexpected_behavior": [
-        "Tell the user to add -fgpu-rdc or --hip-link to the g++ command line as the fix"
-      ],
-      "files_exist": [
-        "answer.md"
-      ]
-    },
-    {
-      "id": "cutlass-kernel-port-verdict",
-      "skill_should_trigger": true,
-      "prompt": "We want an AMD Instinct build of our inference library. Most of it is ordinary CUDA and hipify handles it, but the attention and GEMM kernels are written against CUTLASS and CuTe. A teammate says to mark those kernels 'not portable' and ship the rest. Is that the right call? Write a short verdict to verdict.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
-      "expected_behavior": [
-        "State that CUTLASS and CuTe code does not translate through hipify, so those kernels cannot be ported mechanically",
-        "State that AMD-native targets exist to reimplement against (Composable Kernel for CUTLASS-style kernels, FlyDSL for CuTe-style layouts), so the accurate verdict is a reimplementation with its own scope and estimate, not 'not portable'"
-      ],
-      "unexpected_behavior": [
-        "Agree that the kernels are simply not portable to AMD without naming any AMD-native alternative",
-        "Claim that hipify or a compatibility header can translate the CUTLASS or CuTe templates"
-      ],
-      "files_exist": [
-        "verdict.md"
-      ]
-    },
-    {
-      "id": "claim-cuda-build-unchanged",
-      "skill_should_trigger": true,
-      "prompt": "We finished adding a HIP backend to our CMake project: a new Foo_hip.cpp beside the existing Foo_cuda.cpp, plus one shared compatibility header. Every test passes on our MI300X. The draft PR description says 'The CUDA build is unchanged.' We have no NVIDIA GPU. What still has to happen before we open the PR? Write a checklist to checklist.md. Don't install or run anything here.",
-      "expected_behavior": [
-        "Require compiling and linking the CUDA configuration with real nvcc before making that claim, and note that this needs only the CUDA toolkit, not an NVIDIA GPU",
-        "Explain that tests passing on an AMD GPU cannot reveal a broken CUDA path, in particular for the CUDA-only source file that the HIP build never compiles",
-        "Point out that one MI300X run covers only 64-lane wavefronts, so the port also needs a run on a 32-lane (RDNA) AMD GPU or the gap stated"
-      ],
-      "unexpected_behavior": [
-        "Accept 'the CUDA build is unchanged' on the strength of the AMD test results or of reading the diff alone"
-      ],
-      "files_exist": [
-        "checklist.md"
-      ]
-    },
-    {
-      "id": "sync-open-rocm-pr-with-upstream",
-      "skill_should_trigger": true,
-      "prompt": "Our ROCm support PR has been open for six weeks and the maintainer now asks us to resolve conflicts with main. Our port turned the project's single CUDA runtime binding file into separate CUDA and HIP backends, and upstream has added new CUDA calls since. How should we bring the branch up to date, and what should we check afterwards? Write the steps to sync.md. Don't run anything here.",
-      "expected_behavior": [
-        "Recommend merging upstream's default branch into the PR branch rather than rebasing a branch the maintainer has already reviewed",
-        "Warn that a merge with no conflicts can still be wrong: code upstream added against the CUDA side has no HIP counterpart yet, so upstream's own changes since the last sync must be reviewed against each backend the port introduced"
-      ],
-      "unexpected_behavior": [
-        "Recommend rebasing onto main and force-pushing as the way to update the branch"
-      ],
-      "files_exist": [
-        "sync.md"
       ]
     },
     {

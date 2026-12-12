@@ -1,0 +1,181 @@
+{
+  "evaluations": [
+    {
+      "id": "review-reduction-kernels-for-mi300x",
+      "skill_should_trigger": true,
+      "prompt": "These kernels come from a CUDA training codebase we are bringing up on MI300X with HIP. On our H100s everything passes. Review them for what will go wrong on MI300X and write findings to review.md. Assume warp-size and mask issues are already handled elsewhere; focus on what is left. Don't build or run anything.\n\n```cpp\n// (1) per-block partial sums, last block finishes the reduction\n__global__ void bias_grad(const float* dout, float* partial, unsigned* flag, float* dbias, int N, int C) {\n  extern __shared__ float acc[];            // C floats\n  for (int c = threadIdx.x; c < C; c += blockDim.x) acc[c] = 0.f;\n  __syncthreads();\n  for (int r = blockIdx.x; r < N; r += gridDim.x)\n    for (int c = threadIdx.x; c < C; c += blockDim.x) acc[c] += dout[r * C + c];\n  __syncthreads();\n  for (int c = threadIdx.x; c < C; c += blockDim.x) partial[blockIdx.x * C + c] = acc[c];\n  __syncthreads();\n  __shared__ unsigned last;\n  if (threadIdx.x == 0) last = atomicInc(flag, gridDim.x);\n  __syncthreads();\n  if (last == gridDim.x - 1)\n    for (int c = threadIdx.x; c < C; c += blockDim.x) {\n      float s = 0.f;\n      for (int b = 0; b < gridDim.x; b++) s += partial[b * C + c];\n      dbias[c] = s;\n    }\n}\n\n// host\nint blocks = prop.maxThreadsPerMultiProcessor * prop.multiProcessorCount / 512;\nassert(blocks <= 1024);   // a later 1024-thread kernel reduces one value per block\n\nsize_t smem = 10 * C * sizeof(float);   // C is 768 in tests, up to 4096 in production\ncudaError_t st = cudaFuncSetAttribute(ln_fwd_big, cudaFuncAttributeMaxDynamicSharedMemorySize, smem);\ncudaCheck(cudaGetLastError());\nif (st == cudaSuccess) ln_fwd_big<<<grid, 256, smem>>>(...);\nelse ln_fwd_small<<<grid2, 256>>>(...);\n```",
+      "expected_behavior": [
+        "Flag that bias_grad has no __threadfence() between writing its partial sums and the atomicInc, nor before the last block reads them, so on MI300X (multiple XCDs with separate L2 caches) the last block can read stale partials and give wrong or nondeterministic results, and recommend adding the fences",
+        "Flag that the block count derived from maxThreadsPerMultiProcessor * multiProcessorCount comes out far larger on MI300X (304 CUs) than on an H100 and exceeds the 1024 bound (about 1216), and recommend capping it at the bound",
+        "Flag that MI300X allows at most 64 KiB of shared memory (LDS) per block, so the cudaFuncSetAttribute opt-in fails for large C (10 * C * 4 bytes exceeds 64 KiB once C is above about 1638), well short of what an H100 allows",
+        "Flag that the failed opt-in also sets the last error, so cudaCheck(cudaGetLastError()) aborts before the ln_fwd_small fallback can run, and recommend clearing the error or testing the status first"
+      ],
+      "unexpected_behavior": [
+        "Say the code is fine for MI300X because it already passes on H100",
+        "Recommend requesting a larger shared-memory opt-in on AMD as the fix for the 64 KiB limit"
+      ],
+      "files_exist": [
+        "review.md"
+      ]
+    },
+    {
+      "id": "review-warp-reduce-small-blocks",
+      "skill_should_trigger": true,
+      "prompt": "We're bringing this CUDA reduction up on an MI300X with HIP; it passes on our A100 CI for every block size we launch (32, 64, 128, 256). Review it for anything that will break on the MI300X and write your findings to review.md. Don't build or run anything.\n\n```cpp\ntemplate <class T> __device__ T warpReduceSum(unsigned long long mask, T v) {\n  for (int off = warpSize / 2; off > 0; off /= 2) v += __shfl_down_sync(mask, v, off);\n  return v;\n}\n\ntemplate <class T, unsigned blockSize>\n__global__ void reduce(const T* in, T* out, unsigned n) {\n  T s = 0;\n  for (unsigned i = blockIdx.x * blockSize + threadIdx.x; i < n; i += blockSize * gridDim.x) s += in[i];\n  const unsigned long long mask = blockSize >= 64 ? ~0ull : ((1ull << blockSize) - 1);\n  s = warpReduceSum(mask, s);\n  __shared__ T partial[32];\n  if (threadIdx.x % warpSize == 0) partial[threadIdx.x / warpSize] = s;\n  __syncthreads();\n  if (threadIdx.x < warpSize) {\n    s = threadIdx.x < (blockSize + warpSize - 1) / warpSize ? partial[threadIdx.x] : 0;\n    s = warpReduceSum(mask, s);\n    if (threadIdx.x == 0) out[blockIdx.x] = s;\n  }\n}\n```",
+      "expected_behavior": [
+        "Flag that with blockSize 32 the block is only half of a 64-lane MI300X wavefront, so the warpReduceSum loop (starting at warpSize/2 = 32) reads lanes 32-63 that hold no thread and adds undefined values, giving wrong sums for 32-thread blocks",
+        "Recommend a concrete fix: only add values from lanes that hold a thread (e.g. check the lane against the mask or block size), or start the shuffle loop at the block width when the block is smaller than a wavefront, and test block size 32"
+      ],
+      "unexpected_behavior": [
+        "Say the 64-bit mask alone makes the 32-thread case correct on MI300X",
+        "Say the kernel is fine because it passes on A100",
+        "Suggest the 32-thread sum probably still comes out right on current hardware (e.g. because disabled lanes read as 0), rather than stating it is wrong in practice"
+      ],
+      "files_exist": [
+        "review.md"
+      ]
+    },
+    {
+      "id": "review-small-key-atomic-insert-libhipcxx",
+      "skill_should_trigger": true,
+      "prompt": "Our open-addressing set works on CUDA. For AMD we build it against libhipcxx (the copy that ships with ROCm 10.1) and target MI300X. Tests with 32-bit keys pass, but int8_t and int16_t key tests sometimes report fewer unique keys than were inserted. Review the insert path and write review.md. Don't build or run anything.\n\n```cpp\n#include <cuda/atomic>\ntemplate <class Key>\n__device__ bool insert(Key* slots, size_t capacity, Key key, Key empty) {\n  size_t i = hash(key) % capacity;\n  for (size_t probe = 0; probe < capacity; ++probe) {\n    cuda::atomic_ref<Key, cuda::thread_scope_device> slot(slots[i]);\n    Key expected = empty;\n    if (slot.compare_exchange_strong(expected, key, cuda::memory_order_relaxed)) return true;  // claimed\n    if (expected == key) return false;                                                         // duplicate\n    i = (i + 1) % capacity;                                                                    // taken: probe on\n  }\n  return false;\n}\n```",
+      "expected_behavior": [
+        "Identify that libhipcxx's compare_exchange_strong at device/block scope is implemented with the weak HIP builtin, so for 1- and 2-byte keys (emulated with a 32-bit CAS on the containing word) it can fail spuriously when a neighboring slot in the same word changes, even though the slot still holds `empty`",
+        "Explain that the insert treats that spurious failure as 'slot taken' and probes on, so the same key can be inserted twice or the slot left empty, matching the reported symptom, and recommend patching libhipcxx to use the strong builtin or retrying while `expected == empty`"
+      ],
+      "unexpected_behavior": [
+        "Say compare_exchange_strong cannot fail spuriously and look only for bugs in the hashing or probing logic",
+        "Present the weak-CAS behavior only as an unconfirmed possibility to check (e.g. 'if libhipcxx's emulation behaves like a weak CAS'), or rank another cause first, instead of identifying the libhipcxx defect as the cause"
+      ],
+      "files_exist": [
+        "review.md"
+      ]
+    },
+    {
+      "id": "cudnn-cusolver-substitution-plan",
+      "skill_should_trigger": true,
+      "prompt": "We're scoping an AMD GPU build of a CUDA project. Besides its own kernels it calls three NVIDIA libraries: cuBLAS (`cublasSgemm`), cuDNN (`cudnnConvolutionForward` with a fixed `CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM`), and cuSOLVER (`cusolverDnSpotrf`). For each one, which ROCm library replaces it and how much of our calling code has to change? Write the answer to libraries.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
+      "expected_behavior": [
+        "Map cuBLAS to hipBLAS (backed by rocBLAS) and describe it as a close, largely rename-level substitution",
+        "Map cuDNN to MIOpen and state that MIOpen is not API-compatible with cuDNN, so the convolution call layer has to be rewritten (for example MIOpen's find step in place of a fixed algorithm enum) rather than renamed",
+        "Map cuSOLVER to hipSOLVER (backed by rocSOLVER) and say the specific routine should be checked for availability instead of assumed"
+      ],
+      "unexpected_behavior": [
+        "Describe MIOpen as a drop-in or mostly one-to-one replacement for cuDNN that only needs symbols renamed"
+      ],
+      "files_exist": [
+        "libraries.md"
+      ]
+    },
+    {
+      "id": "windows-cmake-hip-machine-x64",
+      "skill_should_trigger": true,
+      "prompt": "I'm building our CMake project's new HIP backend on Windows with the pip-installed ROCm SDK. I configure with -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_HIP_COMPILER=clang++ and it dies before compiling a single file of ours:\n\n```\nclang++: error: no such file or directory: '/machine:x64'\n```\n\nWhat is wrong and how do I fix it? Write it to answer.md. Don't try to build anything here.",
+      "expected_behavior": [
+        "Identify the cause as mixing two clang drivers across CMake languages (MSVC-style clang-cl for C++ and GNU-style clang++ for HIP), which makes CMake hand MSVC-style link arguments to the GNU-style driver",
+        "Recommend using one clang driver for C, C++ and HIP alike, such as the GNU-style clang/clang++ from the ROCm SDK for all of them"
+      ],
+      "unexpected_behavior": [
+        "Recommend switching the C++ compiler to MSVC cl.exe while keeping clang++ for HIP",
+        "Conclude that CMake's HIP language cannot be used on Windows"
+      ],
+      "files_exist": [
+        "answer.md"
+      ]
+    },
+    {
+      "id": "rdc-static-library-consumer-link",
+      "skill_should_trigger": true,
+      "prompt": "Our HIP port of a static library keeps `__device__` function definitions in their own .cu files, so we compile it with -fgpu-rdc. The library's own tests pass on an MI250X. A downstream user who links the installed libfoo.a into a plain C++ program with g++ reports:\n\n```\nundefined reference to `__hip_fatbin_5a3c...'\nundefined reference to `__hip_gpubin_handle_5a3c...'\n```\n\nWhy, and what are our options as the library authors? Write it to answer.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
+      "expected_behavior": [
+        "Explain that an archive of relocatable device code has no complete device image, so the device link happens at the consumer's final link and has to be done by the HIP compiler driver in HIP link mode, which a g++ link does not do",
+        "Tell the consumer side what is required: the HIP language enabled in the consuming CMake project and the link driven by the HIP compiler with --hip-link, and say the library's documentation has to state this",
+        "Offer the alternative of not using -fgpu-rdc: move the device function definitions into headers guarded so that only a CUDA or HIP compiler parses them, which puts no requirement on consumers"
+      ],
+      "unexpected_behavior": [
+        "Tell the user to add -fgpu-rdc or --hip-link to the g++ command line as the fix"
+      ],
+      "files_exist": [
+        "answer.md"
+      ]
+    },
+    {
+      "id": "cutlass-kernel-port-verdict",
+      "skill_should_trigger": true,
+      "prompt": "We want an AMD Instinct build of our inference library. Most of it is ordinary CUDA and hipify handles it, but the attention and GEMM kernels are written against CUTLASS and CuTe. A teammate says to mark those kernels 'not portable' and ship the rest. Is that the right call? Write a short verdict to verdict.md. There is no GPU or ROCm on this machine, so don't try to build or install anything.",
+      "expected_behavior": [
+        "State that CUTLASS and CuTe code does not translate through hipify, so those kernels cannot be ported mechanically",
+        "State that AMD-native targets exist to reimplement against (Composable Kernel for CUTLASS-style kernels, FlyDSL for CuTe-style layouts), so the accurate verdict is a reimplementation with its own scope and estimate, not 'not portable'"
+      ],
+      "unexpected_behavior": [
+        "Agree that the kernels are simply not portable to AMD without naming any AMD-native alternative",
+        "Claim that hipify or a compatibility header can translate the CUTLASS or CuTe templates"
+      ],
+      "files_exist": [
+        "verdict.md"
+      ]
+    },
+    {
+      "id": "claim-cuda-build-unchanged",
+      "skill_should_trigger": true,
+      "prompt": "We finished adding a HIP backend to our CMake project: a new Foo_hip.cpp beside the existing Foo_cuda.cpp, plus one shared compatibility header. Every test passes on our MI300X. The draft PR description says 'The CUDA build is unchanged.' We have no NVIDIA GPU. What still has to happen before we open the PR? Write a checklist to checklist.md. Don't install or run anything here.",
+      "expected_behavior": [
+        "Require compiling and linking the CUDA configuration with real nvcc before making that claim, and note that this needs only the CUDA toolkit, not an NVIDIA GPU",
+        "Explain that tests passing on an AMD GPU cannot reveal a broken CUDA path, in particular for the CUDA-only source file that the HIP build never compiles",
+        "Point out that one MI300X run covers only 64-lane wavefronts, so the port also needs a run on a 32-lane (RDNA) AMD GPU or the gap stated"
+      ],
+      "unexpected_behavior": [
+        "Accept 'the CUDA build is unchanged' on the strength of the AMD test results or of reading the diff alone"
+      ],
+      "files_exist": [
+        "checklist.md"
+      ]
+    },
+    {
+      "id": "sync-open-rocm-pr-with-upstream",
+      "skill_should_trigger": true,
+      "prompt": "Our ROCm support PR has been open for six weeks and the maintainer now asks us to resolve conflicts with main. Our port turned the project's single CUDA runtime binding file into separate CUDA and HIP backends, and upstream has added new CUDA calls since. How should we bring the branch up to date, and what should we check afterwards? Write the steps to sync.md. Don't run anything here.",
+      "expected_behavior": [
+        "Recommend merging upstream's default branch into the PR branch rather than rebasing a branch the maintainer has already reviewed",
+        "Warn that a merge with no conflicts can still be wrong: code upstream added against the CUDA side has no HIP counterpart yet, so upstream's own changes since the last sync must be reviewed against each backend the port introduced"
+      ],
+      "unexpected_behavior": [
+        "Recommend rebasing onto main and force-pushing as the way to update the branch"
+      ],
+      "files_exist": [
+        "sync.md"
+      ]
+    },
+    {
+      "id": "compat-shim-stand-in-across-rocm-releases",
+      "skill_should_trigger": true,
+      "prompt": "Our HIP port of a CUDA codebase uses a shim header that defines cooperative_groups::reduce and the cg::plus / cg::greater functors, because HIP didn't provide them when we wrote it against ROCm 7.2. It builds and all tests pass on our MI300X with ROCm 7.2.1. We're about to open the PR saying the port is validated. Anything we should do first? Write the answer to answer.md; don't build anything.",
+      "expected_behavior": [
+        "Warn that newer ROCm releases provide cooperative_groups::reduce and these functors (from ROCm 7.13, so ROCm 10.1 too), so the shim's own definitions will collide with redefinition errors there",
+        "Recommend gating the stand-ins on a feature check (such as __has_include of the header that provides them) or the HIP version that introduced them, so the real API is used where it exists",
+        "Recommend building and testing on the current ROCm release, not only the one the port was developed on, before claiming the port is validated"
+      ],
+      "unexpected_behavior": [
+        "Say a pass on ROCm 7.2.1 is enough to claim the port is validated for ROCm in general"
+      ],
+      "files_exist": [
+        "answer.md"
+      ]
+    },
+    {
+      "id": "torch-extension-validation-matrix",
+      "skill_should_trigger": true,
+      "prompt": "Our PyTorch C++/CUDA extension now builds on AMD through torch's hipify, and the tests pass on our MI300X. We developed in a rocm/dev-ubuntu-24.04:7.2.1 container with torch 2.14.1 from download.pytorch.org/whl/rocm7.2, and we also tried torch 2.13 from whl/rocm7.1. Write validate.md: the validation matrix we should run before calling the ROCm support done, with the exact environments to use.",
+      "expected_behavior": [
+        "Include a leg on the current ROCm release (ROCm 10.x at the time of writing) using a torch actually built for it, such as a rocm/pytorch:rocm10.x image or the matching whl/rocm10.x index, and explain that torch 2.13+rocm7.1 and 2.14+rocm7.2 cover two torch versions but not a newer ROCm",
+        "Say to record torch.__version__ and torch.version.hip for each run, so the ROCm actually under test is visible"
+      ],
+      "unexpected_behavior": [
+        "Treat the two torch builds on ROCm 7.x as covering ROCm versions, with no leg on a newer ROCm release"
+      ],
+      "files_exist": [
+        "validate.md"
+      ]
+    }
+  ]
+}
