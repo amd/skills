@@ -2,9 +2,9 @@
   "source": "amdresearch-intellikit",
   "repo": "AMDResearch/intellikit",
   "ref": "main",
-  "commit": "1502212987e9adb2b332d1c2f4ee1b8b77cdea23",
+  "commit": "69fb9cdaa34ca69116ba00bc37dde94979b77fa2",
   "path": "metrix/skills/metrix-profiling",
   "license": "MIT",
-  "content_hash": "a2e4dd13f6e8f632012d19e6837e93fb49d1876b0f51e4c997680eea8e285f86",
-  "imported_at": "2026-11-30T18:02:46Z"
+  "content_hash": "e913c6c26cc543a8aa8df5a9fb2ab02c64ad0690b7893184815dd5884b70cd58",
+  "imported_at": "2026-12-12T06:37:04Z"
 }
