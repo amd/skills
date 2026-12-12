@@ -2,9 +2,9 @@
   "source": "amd-agi-hyperloom",
   "repo": "AMD-AGI/Hyperloom",
   "ref": "main",
-  "commit": "1bfd94c20b7d188f5939a4993b6d8873023ac810",
+  "commit": "0c8b3f2fc82e922844a082aebd3c2dcb66b93321",
   "path": "examples/skills/hyperloom-workload-optimizer",
   "license": "MIT",
-  "content_hash": "9135dce80cdb3c4e46a64881d4086453e39ec440935e89f23b974d208d174770",
-  "imported_at": "2026-12-10T06:41:10Z"
+  "content_hash": "b222462b33caf7b4bfacfc51d36b7ab7581e3303adcaf1d0fffc46eac1b62746",
+  "imported_at": "2026-12-12T06:37:05Z"
 }
