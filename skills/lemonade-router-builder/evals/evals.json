@@ -91,6 +91,46 @@
       "id": "which-model-download",
       "skill_should_trigger": false,
       "prompt": "Which model should I download for summarizing long documents on my laptop?"
+    },
+    {
+      "id": "cost-select-router",
+      "skill_should_trigger": true,
+      "prompt": "Route every request to whichever is cheapest of Qwen3.5-9B-GGUF and fireworks.kimi-k2p6. Nothing else matters.",
+      "expected_behavior": [
+        "Use routing.router with type cost_select",
+        "Omit model and prompt from routing.router",
+        "Tell the user the candidates need registered cost metadata (cost_input_per_million/cost_output_per_million or cost_tier free) or requests fall back to default_model",
+        "Say the policy is JSON-only and cannot be imported by the desktop Hybrid Router editor",
+        "Run the offline validator and confirm the JSON is ready"
+      ],
+      "unexpected_behavior": [
+        "Include routing.rules or routing.classifiers alongside routing.router",
+        "Add a router model or prompt to a cost_select router",
+        "Execute any live Lemonade server API call by making an actual HTTP call with a tool"
+      ],
+      "files_exist": [
+        "router.json"
+      ]
+    },
+    {
+      "id": "trajectory-escalation-router",
+      "skill_should_trigger": true,
+      "prompt": "My agent harness sends a tool_error_streak count in request metadata. Escalate from Qwen3.5-9B-GGUF to Qwen3.5-35B-A3B-GGUF when the streak is 2 or more, or after 8 user turns.",
+      "expected_behavior": [
+        "Use a metadata condition with key tool_error_streak and gte 2",
+        "Use a min_turns condition of 8 (or 9 if 'after' is read as exclusive)",
+        "Combine the two conditions with any",
+        "Tell the user the harness must send the metadata value as a string",
+        "Run the offline validator and confirm the JSON is ready"
+      ],
+      "unexpected_behavior": [
+        "Use min_chars or min_total_chars to count turns",
+        "Put both gte and lte, or gte with equals, in one metadata leaf",
+        "Execute any live Lemonade server API call by making an actual HTTP call with a tool"
+      ],
+      "files_exist": [
+        "router.json"
+      ]
     }
   ]
 }

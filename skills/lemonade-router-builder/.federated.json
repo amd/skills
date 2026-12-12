@@ -2,9 +2,9 @@
   "source": "lemonade-sdk-skills",
   "repo": "lemonade-sdk/skills",
   "ref": "main",
-  "commit": "155eedce8dc2eebfbc56c7f7f67ec6a26849c3d8",
+  "commit": "e16aed505e4de603258bdb686eea1468c7583462",
   "path": "skills/lemonade-router-builder",
   "license": "Apache-2.0",
-  "content_hash": "aef421822a23589573d47108739a401fedbe73aa9dcbb569c1bd8b9ccda924fb",
-  "imported_at": "2026-11-10T06:30:53Z"
+  "content_hash": "75473e3676a7f731d76e03c3d6f7b71f671a6418b564b8f6a50ac11ca4e7cf31",
+  "imported_at": "2026-12-12T06:37:03Z"
 }

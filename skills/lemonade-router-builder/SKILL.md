@@ -9,9 +9,11 @@ description: >-
   config or policy, author a collection.router JSON, split traffic between a
   small local model and a big/cloud model, add PII/jailbreak/topic classifiers
   to routing, route on a yes/no or graded question about the prompt using a
-  decision model, or mentions Lemonade Router, routing rules, routing.router,
+  decision model, route to the cheapest model by price, escalate a long or
+  stalled agent conversation (turn count, tool-error streak) to a bigger model,
+  or mentions Lemonade Router, routing rules, routing.router, cost_select,
   candidates/default_model, keywords_any, semantic_similarity, zero_shot,
-  systemone, decision models (Laya, Julia-1, d3), or LLM-as-router.
+  systemone, min_turns, decision models (Laya, Julia-1, d3), or LLM-as-router.
   Fills every field the user did not specify with safe defaults.
 ---
 
@@ -22,28 +24,25 @@ of how requests should be routed. The skill produces and validates the JSON
 only - it does not call the live server, register the policy, or run requests
 through it. The JSON is accepted by the strict server-side parser on the first
 try and stays editable in the desktop app's Hybrid Router editor - except
-policies using `zero_shot` / `systemone` classifiers or `on_truncation`, which
-the editor can't import yet (JSON-only; tell the user when you generate one).
+policies using any of the features in Step 8's JSON-only list, which the
+editor can't import yet (tell the user when you generate one).
 
 ## Prerequisites
 
-- **Lemonade Server v11.5.0+** running locally (`lemonade server start`).
-  Required only to register and test the generated policy - the skill itself
-  (JSON generation + offline validation) works without a live server.
-  `min_total_chars` / `max_total_chars` need **v11.8.0+**; the
-  `POST /api/v1/routing/validate` check in Step 8b needs **v11.6.0+**.
-- **No GPU or ROCm dependency** for authoring. The router policy is a JSON
-  document; no hardware is needed to generate or validate it.
-- **Python** (any 3.x) in PATH - used by the bundled offline validator
-  (`scripts/validate.py`). No extra packages required.
+- **Python 3** for the bundled validator (`scripts/validate.py`, no packages).
+  No server or GPU is needed to author; registering needs Lemonade Server
+  v11.5.0+. `min_total_chars` needs v11.8.0+; `min_turns`, `metadata`
+  `gte`/`lte`, `cost` and `cost_select` need **v2026.51.0+** - mention it
+  when you use them.
 
 The router picks one **candidate** model per request. Two authoring modes
 exist, and choosing the right one is the first decision:
 
 | Mode | JSON shape | When |
 |------|-----------|------|
-| **LLM-as-router** | `routing.router` block | The user describes intent only by *meaning* ("sensitive", "hard questions", "creative writing") with no concrete signals. A small LLM reads each prompt and picks the candidate. |
-| **Rules** | `routing.rules` (+ optional `routing.classifiers`) | The user names any concrete signal: keywords, regex, length, tools, images, metadata, PII/topic classifiers, thresholds, "first match", fallback logic. Deterministic, no extra LLM call for simple conditions. |
+| **LLM-as-router** | `routing.router` `{"type": "llm", ...}` | The user describes intent only by *meaning* ("sensitive", "hard questions", "creative writing") with no concrete signals. A small LLM reads each prompt and picks the candidate. |
+| **Cost-select** | `routing.router` `{"type": "cost_select"}` | Price is the user's only criterion ("always use the cheapest"). |
+| **Rules** | `routing.rules` (+ optional `routing.classifiers`) | The user names any concrete signal: keywords, regex, length, conversation turns, tools, images, metadata, PII/topic classifiers, thresholds, "first match", fallback logic - including "cheapest, **but** ..." (a `cost` classifier). Deterministic, no extra LLM call for simple conditions. |
 
 `routing.router` is **mutually exclusive** with `routing.rules` and
 `routing.classifiers` - never emit both.
@@ -109,37 +108,34 @@ chat-capable LLMs - not embedding, classification, or image models.
 }
 ```
 
-- `model` defaults to the **most capable candidate**, not the cheapest one.
-  The router judges every single request that flows through the policy, so a
-  weak judge silently misrouting everything is a worse default than the extra
-  cost of a stronger one. State the choice in the summary you give the user -
-  `router.model: <chosen>` (most capable candidate available; pick a smaller
-  dedicated judge model yourself for lower per-request cost, at the risk of
-  the failure mode below). If the user already named a separate model for
-  this role, use that instead of a candidate.
-- If `default_used` stays `true` across varied test prompts even after fixing
-  the prompt (see the bullet below and Step 9), the fix is a more capable
-  `router.model`, not a further prompt edit - this is a judge-model-capability
-  limit, not something prompt wording alone can solve.
-- **Write intent only - never specify a reply format and never use imperative
-  "Pick X" phrasing.** The engine unconditionally appends its own contract
-  after your prompt: it lists the candidate names and demands a strict JSON
-  reply `{"model": "<name>", "rationale": "<one sentence>"}`, then falls back
-  to `default_model` on any deviation. A prompt that says "reply with ONLY the
-  model name", "Pick Model-A", "respond with the model name", or similar is
-  wrong about the wire format and causes weaker judge models to reply with a
-  bare string that fails to parse - silently falling back to `default_model`
-  on every request with no visible error.
+- `model` defaults to the **most capable candidate** (a weak judge silently
+  misroutes every request); say so in your reply. Use a separate judge model
+  only if the user names one. If routing still falls back to `default_model`
+  after the prompt is right, the fix is a stronger `router.model`.
+- **Write intent only.** The engine appends its own JSON reply contract; a
+  prompt saying "pick X", "reply with the model name" or "output ..." makes
+  weaker judges answer a bare string that fails to parse, and every request
+  silently falls back to `default_model`.
 
-  **Bad** (do not write): `"Pick Qwen3.5-9B-GGUF for sensitive queries, pick Qwen3.5-9B-NoThinking for everything else."`
+  **Bad**: `"Pick Qwen3.5-9B-GGUF for sensitive queries, pick Qwen3.5-9B-NoThinking for everything else."`
   **Good**: `"Route to Qwen3.5-9B-GGUF when the request appears sensitive or contains personal information. Route to Qwen3.5-9B-NoThinking for all other requests."`
+- `routing` holds exactly `candidates`, `default_model`, `router` - never
+  `rules` or `classifiers`.
 
-  Only describe *when* each candidate is appropriate. Never say "pick", "output", "reply with", or "respond with".
-- **NEVER emit `rules` or `classifiers` in this mode.** The `routing` object
-  in Mode A must contain exactly: `candidates`, `default_model`, and `router`.
-  Adding `rules` or `classifiers` alongside `router` is a schema violation
-  that the server parser rejects. If you catch yourself writing both, stop and
-  remove `rules`/`classifiers` entirely.
+### Step 4b - Mode A': cost-select
+
+`"router": { "type": "cost_select" }` (v2026.51.0+ - say so) - nothing else (`model`/`prompt` are
+rejected). Routes each request to the cheapest candidate, list the preferred
+one first (it wins ties). It ignores images, tools and the prompt and can't
+take guard rules; if the user wants any ("cheapest, but secrets stay local"),
+use Mode B with a `cost` classifier (Step 5).
+
+**Prices live on the candidates' model entries, not in the policy** - cloud
+models get them from the provider; built-in local models have none unless
+re-registered with `cost_tier: "free"` or `cost_*_per_million`. Unpriced
+candidates are skipped; if none is priced, everything goes to
+`default_model`. Always tell the user this (the validator's `cost_metadata`
+warning is the reminder). Details: `reference.md` → cost.
 
 ## Step 5 - Mode B: classifiers
 
@@ -153,6 +149,7 @@ what the user describes:
 | A question about the prompt: yes/no ("is the customer angry?"), graded ("how urgent?"), or options with their own descriptions | `systemone` | decision model: `Laya-GGUF`, `Julia-1-GGUF` (CPU/GPU), `d3-lite/nano/mini/turbo/ultra-FLM` (NPU) |
 | Concepts with example phrases | `semantic_similarity` | embedding model, e.g. `nomic-embed-text-v1-GGUF` |
 | A judgment that needs reasoning or a rationale | `llm` | chat LLM |
+| "The cheapest of these" combined with other conditions | `cost` | **no model** - ranks its `labels` (candidate names) by price |
 
 `zero_shot` and `systemone` are the cheap model-backed options: one forward
 pass, no generation, no reply-format failure mode. Prefer them over `llm` for
@@ -180,71 +177,37 @@ user asks for one but names no model, use the registry model from the table
 { "id": "clf-5", "type": "llm", "model": "<chat LLM>",
   "prompt": "Classify the request into only labels SAFE, RISKY",
   "labels": ["SAFE", "RISKY"], "default_label": "SAFE", "on_error": "match_false" }
+
+{ "id": "clf-6", "type": "cost", "labels": ["<candidate A>", "<candidate B>"] }
 ```
 
-Hard constraints (parser-enforced - see `reference.md` for the full matrix):
+The validator enforces the required/rejected fields per type. What it can't
+check:
 
-- `classifier` type: model should be a text-classification model (an
-  `onnxruntime` encoder like `Bert-Phishing-ONNX`); `labels` must match the
-  model's actual output labels - unverifiable offline, and a mismatch
-  silently scores `0.0` forever (see `reference.md`'s classifier notes for
-  why, Step 8b for how to catch it). A chat LLM here is legal
-  (LLM-as-classifier via chat) but prefer `type: "llm"` for that - it is
-  explicit and prompted.
-- `semantic_similarity`: `reference_phrases` is `{concept: [phrases...]}`,
-  at least one concept, each with at least one phrase. Concept names ARE the
-  labels - a `labels` key is **rejected** for this type. Model must be an
-  embedding model. Give 3–5 varied phrases per concept when inventing them.
-- `llm`: `prompt` AND non-empty `labels` are both required. **Write intent
-  only - never tell the model how to format its reply.** The engine appends
-  its own `{"model": "<chosen_label>", "rationale": "..."}` contract after
-  your prompt (the same contract as `routing.router`). An authored line like
-  "Reply with exactly one label: SAFE or RISKY" causes weaker models to output
-  bare `SAFE`, which the parser rejects - the score comes back empty and the
-  rule silently never fires. Describe what makes a request belong to each
-  label; leave the reply format to the engine. If it still never fires after
-  that, see Step 4's judge-capability note above - the same fix applies here
-  (Step 9 shows how to catch it).
-- `zero_shot`: `labels` required (≥ 1, unique, no blanks or control
-  characters). **You** write them and they are sent to the model with every
-  request, so word them as descriptive phrases (`"hard reasoning or coding"`,
-  not `"LABEL_1"`); the scores depend on the wording. `prompt` and
-  `reference_phrases` are rejected. The model must carry the `zero-shot`
-  label or be a decision model; a fixed-label `classifier` model or a chat
-  LLM is refused at `/pull` (there is no LLM fallback). Conversely, a
-  `classifier` entry refuses a zero-shot or decision model.
-- `systemone`: `question` required; `labels`, `prompt` and
-  `reference_phrases` are rejected - **the labels are the question's
-  options**:
-  - `choice` → `criteria` is an **array** of option names and one-key
-    `{option: description}` objects, ≥ 2 options; the labels are the option
-    names. Never an object: `/v1/systemone` itself takes
-    `{"billing": null, ...}`, but the router refuses that form because a
-    stored policy sorts object keys and option order changes the scores.
-  - `noul` → the labels are `"true"` and `"false"` (`false` = 1 − `true`);
-    optional `criteria: {"true": "...", "false": "..."}` descriptions.
-  - `score` → `criteria` is 2–10 distinct level strings, lowest first; each
-    level string is a label holding the probability of that level. A rule
-    tests one level at a time, so for "today or sooner" use `any` over the
-    levels, or ask a `noul` question instead.
-  - `instructions` is non-blank text (or a non-empty object/array). Phrase it
-    as the question itself - wording and option order change the scores.
-  The model must be a decision model (registry labels `classification` +
-  `systemone`).
-- `on_truncation` (`"score"` default | `"fail"`) - only on `classifier`,
-  `zero_shot` and `systemone`. When the input overflows the model's token
-  window the backend scores the cut text, which still counts as a success,
-  so `on_error` never sees it. `"fail"` turns the cut into a failure so
-  `on_error` decides. Omit it for topic routing. For a **privacy rule** that
-  routes to a local model, pair `"on_truncation": "fail"` with
-  `"on_error": "match_true"` (fail-closed) and keep that rule above every
-  cloud rule.
-- `default_label`, when present, must be one of the labels/concepts (for
-  `systemone`, one of the question's options).
-- Defaults when unspecified: `id` = `clf-1`, `clf-2`, …; `on_error` =
-  `"match_false"` (fail-open: a broken classifier doesn't match, so requests
-  fall through - use `"match_true"` only when the user wants fail-closed
-  safety); `default_label` = the first label.
+- `classifier`: `labels` must match the model's real output labels - a
+  mismatch silently scores `0.0` forever. For a chat LLM as judge use `llm`.
+- `semantic_similarity`: concept names are the labels; give 3–5 varied
+  phrases per concept when inventing them.
+- `llm`: same rule as Step 4 - describe what makes a request belong to each
+  label, never the reply format.
+- `zero_shot`: **you** write the labels and they are sent to the model, so
+  word them as descriptive phrases (`"hard reasoning or coding"`, not
+  `"LABEL_1"`).
+- `systemone`: the labels are the question's options. `choice` → `criteria`
+  is an **array** of names / `{name: description}`; `noul` → labels `"true"` /
+  `"false"`; `score` → 2–10 levels lowest first, one label per level (use
+  `any` over levels for "this level or higher"). Phrase `instructions` as the
+  question itself.
+- `on_truncation`: omit for topic routing. For a **privacy rule** routing to a
+  local model, use `"on_truncation": "fail"` + `"on_error": "match_true"`
+  and keep that rule above every cloud rule.
+- `cost`: `labels` are candidate names, no model. Write one rule per label
+  routing to that same candidate (`examples.md` #10). Same price caveat as
+  Step 4b.
+  Set `default_model` to one of the labels (the local one): when nothing is
+  priced, every non-guarded request lands there.
+- Defaults: `id` = `clf-N`; `on_error` = `"match_false"` (fail-open; use
+  `"match_true"` only for fail-closed safety); `default_label` = first label.
 
 ## Step 6 - Mode B: rules
 
@@ -271,9 +234,10 @@ condition per leaf object; nesting is allowed:
 | `regex` | `{ "regex": "\\b\\d{3}-?\\d{2}-?\\d{4}\\b" }` | ECMAScript flavor |
 | `min_chars` / `max_chars` | `{ "min_chars": 4000 }` | length of the **latest user turn**, UTF-8 bytes, non-negative integer |
 | `min_total_chars` / `max_total_chars` | `{ "min_total_chars": 60000 }` | length of **all** text in the request (every message, every role), UTF-8 bytes; use for "long conversation" rules - `min_chars` sees only the last turn. ~4 bytes per token. v11.8.0+; not editable in the desktop UI |
+| `min_turns` / `max_turns` | `{ "min_turns": 8 }` | count of `role:"user"` messages, inclusive. Tool calls/results don't count, so for agent steps use `metadata` `gte` |
 | `has_tools` / `has_images` | `{ "has_images": true }` | booleans |
 | `classifier` | `{ "classifier": "clf-1", "label": "PII", "min_score": 0.5 }` | band test; `min_score`/`max_score` in [0,1]; default `min_score` 0.5; omit `label` only if the classifier has `default_label` |
-| `metadata` | `{ "metadata": { "key": "consent", "equals": "denied" } }` | exactly one of `equals` / `any` / `exists`; note: not editable in the desktop UI yet - use only when the user asks for metadata routing |
+| `metadata` | `{ "metadata": { "key": "consent", "equals": "denied" } }` | exactly one of `equals` / `any` / `exists` / `gte` / `lte`; only when the user asks for metadata routing. `gte`/`lte` take a JSON **number** in the policy (`{"key": "tool_error_streak", "gte": 2}`); the caller's request sends the value as a **string** (`"metadata": {"tool_error_streak": "3"}`) - a JSON number there never matches |
 
 ## Step 7 - Components
 
@@ -302,21 +266,18 @@ It exits 0 with `"ready": true` when there are no errors. If it reports
 errors, fix the JSON and re-run. Do not present a policy that fails this
 check.
 
-The validator takes its vocabulary (keys, conditions, classifier types and
-their required fields) from `scripts/route_policy.schema.json`, a copy of the
-server's own schema; the output's `schema` field says which Lemonade ref it
-came from. If the validator rejects a field the user says their server or the
-Lemonade docs support, the copy is stale - run
-`python scripts/sync_schema.py --ref <server version tag, e.g. v11.8.1>`
-(fetches from GitHub) and re-validate, rather than editing the policy around
-it. A `schema_drift` warning means the schema has a constraint the validator
-can't check; rely on the server-side check in 8b.
+If it rejects a field the user's server supports, the bundled schema is
+stale: run `python <skill-dir>/scripts/sync_schema.py --ref <server tag>` and
+re-validate.
 
-**If the policy has a `zero_shot` or `systemone` classifier, or any
-`on_truncation` field, your reply to the user must say in plain words that
-the desktop app's Hybrid Router editor cannot import this policy** - it is
-JSON-only, so register it with `/pull` and edit the file directly. This is
-mandatory; don't leave it to the reference docs.
+**If the policy uses any of the following, your reply to the user must say
+in plain words that the desktop app's Hybrid Router editor cannot import this
+policy** - it is JSON-only, so register it with `/pull` and edit the file
+directly. This is mandatory; don't leave it to the reference docs.
+
+`zero_shot` / `systemone` / `cost` classifiers, `on_truncation`,
+`cost_select`, `min_turns` / `max_turns`, `min_total_chars` /
+`max_total_chars`, or `metadata` `gte` / `lte`.
 
 **8b. Immediately after validation passes, print these curl commands**
 as plain text for the user to copy and run. This is not optional. Fill in
@@ -324,12 +285,8 @@ as plain text for the user to copy and run. This is not optional. Fill in
 that should hit the first rule. Do not execute these with Bash or any tool —
 print them as text only.
 
-`ready: true` from the validator only means the JSON is schema-valid - it
-says nothing about whether these models exist on the target host. Run #1 for
-every candidate/classifier model before #2, or `/pull` will 400 on a policy
-that just passed validation. #0 runs the target server's own parser on the
-policy without registering it - the authoritative answer if the server's
-version differs from the bundled schema.
+The validator can't see which models exist on the host: run #1 for every
+model before #2, or `/pull` 400s. #0 is the server's own parser.
 
 ```bash
 # 0. Parse and test the policy on the server itself, without registering it
@@ -338,6 +295,7 @@ curl -X POST http://localhost:13305/api/v1/routing/validate \
      -d '{"policy": <contents of router.json>, "prompt": "<test prompt>"}'
 
 # 1. Check a model exists before registering
+#    (cost_select / cost: the response must show cost_* fields or cost_tier)
 curl http://localhost:13305/api/v1/models/<model-id>
 
 # 1b. zero_shot / systemone only: score the test prompt against the exact
@@ -357,6 +315,7 @@ curl -X POST http://localhost:13305/api/v1/pull \
      -H "Content-Type: application/json" --data-binary @router.json
 
 # 3. Route a request and inspect the decision (-i prints response headers)
+#    (metadata rules: add "metadata": {"<key>": "<string>"} to the body)
 curl -i -X POST http://localhost:13305/api/v1/chat/completions \
      -H "Content-Type: application/json" \
      -d '{"model": "<model_name>", "route_trace": true,
@@ -370,34 +329,22 @@ trace[] }`.
 
 ## Step 9 - Print instructions for the user to verify routing themselves
 
-**This step is mandatory, not optional follow-up.** A policy that passed
-validation and registered cleanly can still send every request to the wrong
-model, or silently score `0.0` forever, with the server returning HTTP 200
-and no error either way - and neither failure is visible from the JSON or
-from Step 8a's validator. Per the skill's design, you never call the live
-server yourself; instead, print the following as text so the user can run it
-and read the result.
+**Mandatory.** A registered policy can still misroute everything with HTTP
+200 and no error. Never call the server yourself - print the commands.
 
 Print **two** test curl commands (adapt Step 8b's command #3 for both), one
 phrased to clearly hit a specific rule (or Mode A intent), one phrased to hit
 nothing so it should land on `default_model`. Then print these reading
 instructions immediately after:
 
-- Tell the user to check `x_lemonade_route` in each response, not just the
-  HTTP status.
-- **Check `default_used`, not the rationale.** `"default_used": true` with
-  `"matched_rule": ""` is the fallback signature. An empty `rationale` alone
-  is *not* a fallback signal - a successful route to a non-first candidate
-  commonly returns one too.
-- **For classifier-backed rules, check the per-condition `score` in
-  `trace[]`.** A score stuck at `0.0` on the request designed to clearly hit
-  that label means the declared `labels` entry doesn't match the model's real
-  output categories (Step 5) - not that the input failed to match.
-- **For `classifier` / `zero_shot` / `systemone` conditions, also read
-  `error` and `truncated` in that trace entry.** `error` present means the
-  condition failed (so `on_error` decided it) rather than scored low;
-  `truncated: true` means the model read only part of the prompt; the key
-  absent means the backend can't tell.
+- Read `x_lemonade_route`, not the HTTP status. **`default_used: true`** (with
+  `matched_rule: ""`) is the fallback signal - not an empty `rationale`.
+- Classifier rules: a `trace[]` `score` stuck at `0.0` on a clear hit means
+  the `labels` don't match the model's outputs. `error` in the entry = the
+  condition failed (`on_error` decided); `truncated: true` = the model read
+  only part of the prompt.
+- **`cost_select` / `cost`**: `default_used: true` on every request means no
+  candidate is priced - fix the model registrations, not the policy.
 - If either check fails, the fix is a more capable `router.model` for Mode A
   misroutes, or a corrected `labels` entry for classifier mismatches - tell
   the user to report the result back so you can revise and re-validate.
@@ -408,7 +355,7 @@ instructions immediately after:
 |-------|-----------------------------------|
 | `model_name` | `user.<default-candidate-slug>-Router` (never reuse a name already used earlier in this conversation) |
 | `default_model` | the "small/local/safe" candidate, else first mentioned |
-| mode | rules if any concrete signal is named, else LLM-as-router |
+| mode | rules if any concrete signal is named; `cost_select` if price is the only criterion; else LLM-as-router |
 | classifier `id` / rule `id` | `clf-N` / `rule-N` |
 | `on_error` | `match_false` |
 | `default_label` | first label / concept / option (`systemone`) |
