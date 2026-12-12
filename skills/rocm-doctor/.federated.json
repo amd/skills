@@ -2,9 +2,9 @@
   "source": "rocm-rocm-cli",
   "repo": "ROCm/rocm-cli",
   "ref": "main",
-  "commit": "0aad1d286ee1c4171c6aab8cf55508605ecb2161",
+  "commit": "1b9446a798104d4082f31a158d1d8603ac8f9b06",
   "path": "skills/rocm-doctor",
   "license": "MIT",
-  "content_hash": "e54b42dd5c9be1cb284b30e99096d3e0c34927c62cf2d931101b5f8c1ff641ec",
-  "imported_at": "2026-11-16T06:48:03Z"
+  "content_hash": "717e193f87457e8dc77411f492338e9ef87babde990c05e1628ea782c4db2027",
+  "imported_at": "2026-12-12T06:37:03Z"
 }
