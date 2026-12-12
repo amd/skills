@@ -223,9 +223,9 @@ never answer requests.
 }
 ```
 
-Tell the user: the metadata rule is honored by the server but is not yet
-editable in the desktop Hybrid Router editor (it will warn about a lossy edit
-if they open this policy there).
+Tell the user: the caller must send `"metadata": {"consent": "denied"}` in the
+request body for the first rule to fire. Current desktop builds edit this
+`equals` rule; older ones warn about a lossy edit.
 
 ---
 
@@ -622,3 +622,88 @@ To try a question before relying on its threshold, send it to
 object (`{"billing": "charges, ...", "shipping": null, "technical": null}`),
 the reverse of the policy. On an NPU machine, swap `Laya-GGUF` for a
 `d3-*-FLM` model; nothing else changes.
+
+---
+
+## 10. Cheapest, with guards - `cost` classifier in rules
+
+> Images go to Gemma-3-4b-it-GGUF. Anything mentioning a password or API key
+> stays on Qwen3.5-9B-GGUF. Otherwise use the cheaper of Qwen3.5-9B-GGUF and
+> fireworks.kimi-k2p6.
+
+`cost_select` can't take guards, so a `cost` classifier with one rule per
+label, after the guard rules.
+
+```json
+{
+  "version": "1",
+  "model_name": "user.Qwen3.5-9B-GGUF-Guarded-Cost-Router",
+  "recipe": "collection.router",
+  "components": ["Gemma-3-4b-it-GGUF", "Qwen3.5-9B-GGUF", "fireworks.kimi-k2p6"],
+  "routing": {
+    "candidates": ["Gemma-3-4b-it-GGUF", "Qwen3.5-9B-GGUF", "fireworks.kimi-k2p6"],
+    "default_model": "Qwen3.5-9B-GGUF",
+    "classifiers": [
+      { "id": "cheapest", "type": "cost", "labels": ["Qwen3.5-9B-GGUF", "fireworks.kimi-k2p6"] }
+    ],
+    "rules": [
+      { "id": "images", "match": { "has_images": true }, "route_to": "Gemma-3-4b-it-GGUF" },
+      {
+        "id": "secrets-stay-local",
+        "match": { "keywords_any": ["password", "api key", "api_key", "apikey", "secret key"] },
+        "route_to": "Qwen3.5-9B-GGUF",
+        "outputs": { "reason": "privacy" }
+      },
+      { "id": "cheapest-local", "match": { "classifier": "cheapest", "label": "Qwen3.5-9B-GGUF" }, "route_to": "Qwen3.5-9B-GGUF" },
+      { "id": "cheapest-cloud", "match": { "classifier": "cheapest", "label": "fireworks.kimi-k2p6" }, "route_to": "fireworks.kimi-k2p6" }
+    ]
+  }
+}
+```
+
+Tell the user: v2026.51.0+, JSON-only in the desktop editor, and the
+candidates need registered prices - the built-in `Qwen3.5-9B-GGUF` has none,
+so re-pull it with `"cost_tier": "free"`. With no prices, neither cost rule
+matches and requests land on `default_model`.
+
+---
+
+## 11. Escalate a long or stalled agent conversation
+
+> For my coding agent: use Qwen3.5-9B-GGUF normally. Switch to
+> Qwen3.5-35B-A3B-GGUF once the conversation passes 10 user turns, or when the
+> agent has hit 3 or more tool errors in a row - my harness can send that
+> count.
+
+Turn count is native (`min_turns`); the tool-error streak is a
+harness-computed `metadata` value thresholded with `gte`.
+
+```json
+{
+  "version": "1",
+  "model_name": "user.Qwen3.5-9B-GGUF-Agent-Router",
+  "recipe": "collection.router",
+  "components": ["Qwen3.5-9B-GGUF", "Qwen3.5-35B-A3B-GGUF"],
+  "routing": {
+    "candidates": ["Qwen3.5-9B-GGUF", "Qwen3.5-35B-A3B-GGUF"],
+    "default_model": "Qwen3.5-9B-GGUF",
+    "rules": [
+      {
+        "id": "escalate",
+        "match": {
+          "any": [
+            { "min_turns": 11 },
+            { "metadata": { "key": "tool_error_streak", "gte": 3 } }
+          ]
+        },
+        "route_to": "Qwen3.5-35B-A3B-GGUF",
+        "outputs": { "reason": "long-or-stalled" }
+      }
+    ]
+  }
+}
+```
+
+Tell the user: "passes 10 turns" = `min_turns: 11` (inclusive); the harness
+sends the streak as a string (`"tool_error_streak": "3"`); v2026.51.0+,
+JSON-only in the desktop editor.
