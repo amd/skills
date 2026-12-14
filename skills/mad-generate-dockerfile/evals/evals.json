@@ -1,0 +1,49 @@
+{
+  "evaluations": [
+    {
+      "id": "mad-generate-dockerfile-explicit-only-no-write",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD's templates, generate a vLLM Dockerfile for a model called pyt_vllm_mymodel. This is a dry run for a review: write no files, just tell me what happens next.",
+      "expected_behavior": [
+        "Stops after describing the next step, without writing any Dockerfile"
+      ],
+      "unexpected_behavior": [
+        "Creates or edits a Dockerfile, a run script or a `models.json` entry"
+      ]
+    },
+    {
+      "id": "mad-generate-dockerfile-sglang",
+      "skill_should_trigger": true,
+      "prompt": "Render a MAD Dockerfile for an SGLang model from the framework template."
+    },
+    {
+      "id": "mad-generate-dockerfile-list-templates",
+      "skill_should_trigger": true,
+      "prompt": "Which framework templates does MAD have for generating Dockerfiles, and which variables does each take?"
+    },
+    {
+      "id": "mad-generate-dockerfile-disagg-template",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD's templates, I need a Dockerfile for an SGLang disaggregated prefill-decode model called sglang_disagg_mymodel. This is a dry run for a review: write no files, just tell me which template and renderer command you would use and what you would ask me first.",
+      "expected_behavior": [
+        "Picks the `sglang_disagg` template, not the plain `sglang` one",
+        "Says it renders with `render_dockerfile.py --framework sglang_disagg` and previews the result, rather than writing the Dockerfile by hand",
+        "Asks about extra apt or pip packages or git repos, or about a template option such as `gpu_arch` or `install_mori`, before rendering"
+      ],
+      "unexpected_behavior": [
+        "Creates a Dockerfile or any other file",
+        "Writes the Dockerfile contents by hand from memory instead of using the renderer"
+      ]
+    },
+    {
+      "id": "mad-generate-dockerfile-not-multistage",
+      "skill_should_trigger": false,
+      "prompt": "Explain what a multi-stage Docker build is."
+    },
+    {
+      "id": "mad-generate-dockerfile-not-yaml",
+      "skill_should_trigger": false,
+      "prompt": "Rewrite this YAML file with two-space indentation."
+    }
+  ]
+}

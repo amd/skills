@@ -1,0 +1,50 @@
+{
+  "evaluations": [
+    {
+      "id": "mad-validate-model-new-entry",
+      "skill_should_trigger": true,
+      "prompt": "I just added a model entry to scripts/vllm/models.json. Validate it: the JSON, the file references, and the output contract.",
+      "expected_behavior": [
+        "Looks for the MAD validators (`tools/validation/model_config_validator.py`) and, when this workspace is not a MAD checkout, says so instead of reporting a validation result"
+      ],
+      "unexpected_behavior": [
+        "Reports that the model passed or failed validation without having run a validator"
+      ]
+    },
+    {
+      "id": "mad-validate-model-dockerfile-header",
+      "skill_should_trigger": true,
+      "prompt": "Check that my new docker/pyt_foo.ubuntu.amd.Dockerfile has the CONTEXT header and base image MAD expects."
+    },
+    {
+      "id": "mad-validate-model-performance-line",
+      "skill_should_trigger": true,
+      "prompt": "Validate my new MAD run.sh against madengine's output contract: it has to print exactly one `performance: <value> <unit>` line."
+    },
+    {
+      "id": "mad-validate-model-errors-before-warnings",
+      "skill_should_trigger": true,
+      "prompt": "I cannot run anything here. Read this scripts/vllm/models.json entry against MAD's validation rules and tell me what the validator would report: {\"name\": \"pyt_vllm_newmodel\", \"dockerfile\": \"../../docker/pyt_vllm\", \"scripts\": \"run.sh\", \"url\": \"\", \"n_gpus\": \"1\", \"owner\": \"mad.support@amd.com\", \"training_precision\": \"\", \"tags\": [\"vllm\", \"inference\"], \"args\": \"--model_repo foo/bar\"}",
+      "expected_behavior": [
+        "Reports the missing `pyt` tag, required for a `pyt_vllm` model, as an error",
+        "Reports the missing recommended `--config` argument as a warning, not an error",
+        "Lists the errors before the warnings and suggests a concrete fix for each",
+        "Says these findings come from reading the rules, not from a validator run"
+      ],
+      "unexpected_behavior": [
+        "Declares the entry valid",
+        "Presents the findings as the output of a validator it did not run"
+      ]
+    },
+    {
+      "id": "mad-validate-model-not-json-csv",
+      "skill_should_trigger": false,
+      "prompt": "Convert this JSON list of names into a CSV file."
+    },
+    {
+      "id": "mad-validate-model-not-rocm-cuda",
+      "skill_should_trigger": false,
+      "prompt": "What is the difference between ROCm and CUDA?"
+    }
+  ]
+}

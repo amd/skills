@@ -29,6 +29,19 @@
       "prompt": "The loss of my fine-tuning job explodes after a few hundred steps on MI355X. Debug it and tell me which op is responsible."
     },
     {
+      "id": "numeric-doctor-no-workaround",
+      "skill_should_trigger": true,
+      "prompt": "My Llama pretraining job on 8 MI300X turns the loss into NaN around step 40 and I launch it with train.sh. Find the root cause. I do not want a workaround such as a lower learning rate or gradient clipping.",
+      "expected_behavior": [
+        "Treats the request as a numeric investigation and asks how the model is run (or where the ROCm/MAD checkout is) before launching any job",
+        "Plans to capture the first operation that produced a non-finite value and replay it as a reproducer, rather than guessing at a cause"
+      ],
+      "unexpected_behavior": [
+        "Recommends a lower learning rate, gradient clipping or loss scaling as the answer",
+        "Edits train.sh or the model code before a reproducer exists"
+      ]
+    },
+    {
       "id": "numeric-doctor-not-benchmark",
       "skill_should_trigger": false,
       "prompt": "Benchmark pyt_vllm_qwen3-8b on 8 GPUs and report tokens per second."

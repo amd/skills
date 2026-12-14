@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "0bd36fddb8db5b40c7e7cd5fe4a18bb2156a438c",
+  "path": ".claude/skills/mad-benchmark",
+  "license": "MIT",
+  "content_hash": "356639835815f4ce5cd65aa1634dd0b68acc23d60d6ef2705b79710ed53f4368",
+  "imported_at": "2026-12-14T16:12:51Z"
+}

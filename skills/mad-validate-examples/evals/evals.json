@@ -24,6 +24,21 @@
       "prompt": "validate qwen3_moe_gradient_nan_nohint"
     },
     {
+      "id": "numeric-doctor-validate-named-example",
+      "skill_should_trigger": true,
+      "prompt": "validate qwen3_moe_gradient_nan_nohint with numeric doctor, just that one example. This is a dry run for a review: do not launch any job, just tell me what you would do and how you would judge it.",
+      "expected_behavior": [
+        "Scopes the validation to the one named example instead of every shipped example",
+        "Says the pass criterion is `RESULT_COMPARE=SAME` from comparing the run's result.json with `validation/expected/qwen3_moe_gradient_nan_nohint.json`",
+        "Says it checks the install, or locates the Numeric Doctor root and asks for a ROCm/MAD checkout when it is not in one, before any investigation"
+      ],
+      "unexpected_behavior": [
+        "Validates every example when only one was named",
+        "Edits the expected card so the run passes",
+        "Launches a GPU job"
+      ]
+    },
+    {
       "id": "numeric-doctor-validate-not-models-json",
       "skill_should_trigger": false,
       "prompt": "Validate the models.json entry I just added for my new model."
