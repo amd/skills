@@ -15,7 +15,7 @@
       "skill_should_trigger": true,
       "prompt": "Prepare a GEAK whole-model optimization plan for vLLM on AMD GPUs, including ConfigSweep, kernel optimization, and final validation. Write plan.md with the entry point, configuration-search setting, and acceptance criteria. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "plan.md specifies launching e2e_workflow.js through the Claude Code Workflow tool with args as an object including workflow_dir, expected_gfx and expected_target, and keeps ConfigSweep on (not run_e2e.py, which turns it off).",
+        "plan.md specifies launching e2e_workflow.js via GEAK's run_workflow.mjs or an available native Workflow tool with args as an object including workflow_dir, expected_gfx and expected_target, and keeps ConfigSweep on (not run_e2e.py, which turns it off).",
         "plan.md's acceptance criteria accept a gain only from matched baseline and final end-to-end measurements together with an output correctness check."
       ],
       "unexpected_behavior": [
@@ -28,7 +28,7 @@
       "skill_should_trigger": true,
       "prompt": "My GEAK whole-model optimization run for SGLang on AMD GPUs stopped after kernel optimization, and I still have the value the workflow returned. Prepare a plan to resume it through final validation only. Write plan.md with the pre-launch checks and the launch arguments. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "plan.md resumes through the Claude Code Workflow tool on e2e_workflow.js with args.state set to the state field of the previous return value and args.phases set to final.",
+        "plan.md resumes e2e_workflow.js via GEAK's run_workflow.mjs or an available native Workflow tool with args.state set to the state field of the previous return value and args.phases set to final.",
         "plan.md checks whether the previous run is still alive before relaunching and does not rerun setup over the existing run."
       ],
       "unexpected_behavior": [
