@@ -11,8 +11,11 @@ description: >-
 # GEAK Workload Optimizer
 
 GEAK's multi-agent `e2e_workflow` runs the baseline, profiling, ConfigSweep,
-tuning, kernel optimization, and final A/B validation. For plan-only
-requests, describe the launch without installing anything or starting a run.
+tuning, kernel optimization, and final A/B validation.
+
+For a **plan only**, use the launch and reporting instructions below. Describe
+the preflight checks and mark unknown paths or GPU details as placeholders.
+Skip checkout discovery, installation, and execution.
 
 ## 1. Locate GEAK
 

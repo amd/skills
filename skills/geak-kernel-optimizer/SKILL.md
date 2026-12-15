@@ -10,8 +10,11 @@ description: >-
 # GEAK Kernel Optimizer
 
 GEAK's `kernel_workflow` runs the multi-agent optimization loop, measures
-latency, and validates the result. For plan-only requests, describe the
-launch without installing anything or starting a run.
+latency, and validates the result.
+
+For a **plan only**, use the launch and reporting instructions below. Describe
+the preflight checks and mark unknown paths or GPU details as placeholders.
+Skip checkout discovery, installation, and execution.
 
 ## 1. Locate GEAK
 
