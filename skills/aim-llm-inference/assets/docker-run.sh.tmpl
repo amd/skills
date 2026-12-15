@@ -1,0 +1,14 @@
+# Copyright © Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# Rendered by scripts/recommend.py as each recommendation's `command`. Comment lines are
+# dropped and the remaining lines are joined into one line; an empty line disappears.
+# The profile is pinned via AIM_PROFILE_ID rather than auto-selected.
+docker run --rm
+  {hf_token_env}
+  -e AIM_PROFILE_ID={profile_id}
+  --device=/dev/kfd --device=/dev/dri
+  --shm-size={shm_size}
+  -p 8000:8000
+  {image}
