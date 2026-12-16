@@ -78,6 +78,12 @@ jobs:
   scan-skill:
     name: Scan skill
     needs: discover-skills
+    # Skip explicitly when nothing changed. An empty matrix array is not
+    # treated as "no work": GitHub gives the job the result `failure`, which
+    # the aggregate below then reports as an infrastructure error. The guard
+    # still fails closed, because a crashed discover step outputs an empty
+    # string rather than `[]`, and that error stays visible.
+    if: needs.discover-skills.outputs.skills != '[]'
     runs-on: ubuntu-latest
     strategy:
       # Don't cancel the other skills when one fails; we want to see every
