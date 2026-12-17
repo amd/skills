@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quant_plan",
+  "type": "object",
+  "required": [
+    "model",
+    "global_scheme",
+    "calibration",
+    "exclude_layers",
+    "layer_quant_config",
+    "execution_mode",
+    "requires_confirmation"
+  ],
+  "properties": {
+    "model": {
+      "type": "object",
+      "required": [
+        "model_type",
+        "analysis_ref"
+      ],
+      "properties": {
+        "model_type": {
+          "type": "string",
+          "description": "Always 'onnx' for this workflow."
+        },
+        "analysis_ref": {
+          "type": "string",
+          "description": "Path to the model_analysis.json this plan is built on."
+        }
+      },
+      "additionalProperties": true
+    },
+    "global_scheme": {
+      "type": "string",
+      "description": "Exact preset name resolvable by the installed get_default_config."
+    },
+    "deployment_target": {
+      "type": "string",
+      "enum": [
+        "cpu",
+        "cuda",
+        "rocm",
+        "npu_cnn",
+        "npu_transformer"
+      ]
+    },
+    "calibration": {
+      "type": "object",
+      "required": [
+        "data_source"
+      ],
+      "properties": {
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Null keeps the preset's own calibration method."
+        },
+        "data_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Absolute path, named dataset, or null when the preset needs no calibration."
+        },
+        "data_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "batch_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "image_dim": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "algorithm": {
+      "type": [
+        "string",
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclude_layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Node names to keep in float."
+    },
+    "layer_quant_config": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Subgraph exclusions and per-layer overrides. Each subgraph entry pairs a start-node list with an end-node list; everything between them stays in float."
+    },
+    "use_external_data_format": {
+      "type": "boolean"
+    },
+    "execution_providers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Providers calibration will actually use. CLI mode is CPUExecutionProvider only."
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "cli",
+        "script"
+      ]
+    },
+    "execution_mode_reason": {
+      "type": "string"
+    },
+    "evaluation_intent": {
+      "type": "string",
+      "enum": [
+        "none",
+        "smoke",
+        "full"
+      ]
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "configs",
+  "description": "Stage-1 enumeration written by scripts/plan_configs.py: every config, its validity, its duplicate group, and its run order. Nothing is quantized to produce it.",
+  "type": "object",
+  "required": [
+    "model_path",
+    "summary",
+    "axes",
+    "finetune",
+    "configs"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "model_path": {
+      "type": "string"
+    },
+    "quark_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "enumerated",
+        "invalid",
+        "duplicates",
+        "to_run",
+        "dedupe_mode"
+      ],
+      "properties": {
+        "enumerated": {
+          "type": "integer"
+        },
+        "invalid": {
+          "type": "integer"
+        },
+        "duplicates": {
+          "type": "integer"
+        },
+        "to_run": {
+          "type": "integer"
+        },
+        "dedupe_mode": {
+          "enum": [
+            "effective",
+            "exact"
+          ]
+        },
+        "dedupe_missing_internals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "axes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "values",
+          "multiplier"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array"
+          },
+          "multiplier": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "estimate": {
+      "type": "object"
+    },
+    "finetune": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "space": {
+          "type": "object"
+        },
+        "n_trials": {
+          "type": "integer"
+        },
+        "continuous_ranges": {
+          "type": "boolean"
+        },
+        "gpu_devices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "configs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "index",
+          "params",
+          "label",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^c[0-9]{3,}$"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "params": {
+            "type": "object"
+          },
+          "label": {
+            "type": "string"
+          },
+          "dtype": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "run",
+              "invalid",
+              "duplicate"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duplicate_of": {
+            "type": "string"
+          },
+          "differs_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "run"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "order"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "duplicate"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "duplicate_of",
+                "differs_in"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "invalid"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

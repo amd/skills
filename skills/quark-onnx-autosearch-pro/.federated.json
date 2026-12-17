@@ -1,0 +1,11 @@
+{
+  "source": "amd-quark",
+  "repo": "amd/Quark",
+  "ref": "release/*",
+  "resolved_ref": "release/0.14",
+  "commit": "df76ad948a5783cc193ba9875f7bfc5b03213883",
+  "path": "skills/quark-onnx-autosearch-pro",
+  "license": "MIT",
+  "content_hash": "6d7a40522457d34cab7be5ca70350ef0c8f35a84e818fd6034dea56b34fd5077",
+  "imported_at": "2026-12-17T03:20:06Z"
+}

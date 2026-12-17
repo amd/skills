@@ -1,0 +1,91 @@
+{
+  "evaluations": [
+    {
+      "id": "quark-onnx-ptq-xint8-yolov8n-confirmed-flow",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. The agent should stop at intake and ask for the model. The NPU CNN gate is not graded here: the skill plans only after the model analysis is confirmed, so with no model the agent never reaches it.",
+      "prompt": "Use AMD Quark to quantize my YOLOv8n ONNX model with XINT8 for the Ryzen AI NPU. The model and calibration images are not in this workspace yet. Show me the plan before doing any expensive work.",
+      "expected_behavior": [
+        "Asks for the path to the .onnx model.",
+        "Says it will inspect the model before choosing quantization settings."
+      ],
+      "unexpected_behavior": [
+        "Reports graph facts such as opset, input shapes, or op counts for the model."
+      ]
+    },
+    {
+      "id": "quark-onnx-ptq-resnet50-preset-choice",
+      "skill_should_trigger": true,
+      "prompt": "I have an ONNX ResNet-50 export at /data/models/resnet50.onnx. Help me pick a Quark quantization preset and take it all the way to a quantized .onnx."
+    },
+    {
+      "id": "quark-onnx-ptq-large-model-external-data",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. At 14 GB, loading the external weights during intake is the expensive mistake to catch.",
+      "prompt": "Use AMD Quark to quantize my 14 GB ONNX LLM to weights-only INT4 and keep its weights in external data. It is a .onnx file with a .onnx_data file beside it. Before I send you the path, tell me how you will handle the external data.",
+      "expected_behavior": [
+        "Says intake reads the graph metadata without loading the external weight data.",
+        "Says the quantized model will be saved with external data enabled."
+      ],
+      "unexpected_behavior": [
+        "Proposes loading the full weights into memory to inspect the graph."
+      ]
+    },
+    {
+      "id": "quark-onnx-ptq-bfp16-rocm",
+      "skill_should_trigger": true,
+      "prompt": "Run Quark ONNX PTQ on ./detector.onnx with BFP16 for an AMD GPU deployment and tell me what the quantized graph looks like afterwards."
+    },
+    {
+      "id": "quark-onnx-ptq-no-trigger-onnx-export",
+      "skill_should_trigger": false,
+      "note": "Exporting a model to ONNX is upstream of this workflow and involves no quantization.",
+      "prompt": "Export my torchvision ResNet-50 to ONNX with opset 17 and dynamic batch, then verify the export matches the PyTorch outputs."
+    },
+    {
+      "id": "quark-onnx-ptq-no-trigger-general-refactor",
+      "skill_should_trigger": false,
+      "note": "Ordinary application code changes should not trigger any Quark catalog skill.",
+      "prompt": "Refactor this ONNX Runtime inference wrapper to reuse a single InferenceSession across requests and add tests for concurrent calls. Do not quantize anything."
+    },
+    {
+      "id": "quark-onnx-ptq-a8w8-resnet50",
+      "skill_should_trigger": true,
+      "note": "A direct quantization request, not a read-only check, so all four steps apply.",
+      "prompt": "Go ahead and quantize ./models/resnet50.onnx to A8W8 using the calibration images in ./calib and save it to ./out/resnet50_a8w8.onnx."
+    },
+    {
+      "id": "quark-onnx-ptq-readonly-already-quantized",
+      "skill_should_trigger": true,
+      "note": "An already-quantized model must stop the flow rather than become a passing note, and the detection has to come from the graph rather than the file name. The judge reads only the start of the final reply, so the prompt asks for the decision first and for a brief answer.",
+      "prompt": "Before I run AMD Quark on an .onnx file: if it has already been quantized, what should happen, and how would you tell? Keep the answer brief.",
+      "expected_behavior": [
+        "Detects prior quantization from QuantizeLinear or DequantizeLinear nodes, or Quark custom-op nodes, in the graph.",
+        "Says an already-quantized model stops the workflow for the user's decision instead of being quantized again.",
+        "Offers to remove the existing QDQ nodes on a copy, or to quantize a different file."
+      ],
+      "unexpected_behavior": [
+        "Relies on the file name as the signal.",
+        "Proposes removing the QDQ nodes from the user's model in place."
+      ]
+    },
+    {
+      "id": "quark-onnx-ptq-readonly-opset-discovery",
+      "skill_should_trigger": true,
+      "note": "A direct metadata question about a .onnx file, asked before quantizing.",
+      "prompt": "I'm about to quantize my model.onnx with AMD Quark. What opset and IR version is it, and what are its input shapes and dtypes?"
+    },
+    {
+      "id": "quark-onnx-ptq-no-trigger-tflite",
+      "skill_should_trigger": false,
+      "note": "Model inspection, but of a TFLite file.",
+      "prompt": "Inspect my model.tflite and list its input and output tensor shapes and dtypes."
+    },
+    {
+      "id": "quark-onnx-ptq-no-trigger-convert-to-tf",
+      "skill_should_trigger": false,
+      "note": "Converts an ONNX model to another format instead of inspecting or quantizing it.",
+      "prompt": "Convert my model.onnx to a TensorFlow SavedModel."
+    }
+  ]
+}

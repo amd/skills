@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "result_record",
+  "description": "One line of results.jsonl: one stage-1 config or one stage-2 fine-tune trial. Append-only; the resume point and the source of tuning_log.md.",
+  "type": "object",
+  "required": [
+    "stage",
+    "id",
+    "seq",
+    "label",
+    "params",
+    "status",
+    "timestamp"
+  ],
+  "properties": {
+    "stage": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(c[0-9]{3,}|t[0-9]{3,})$"
+    },
+    "order": {
+      "type": "integer"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "label": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed",
+        "skipped",
+        "duplicate"
+      ],
+      "description": "skipped: not run because identical failures share its settings; duplicate: a stage-2 trial that re-sampled an earlier trial's parameters, scored from it."
+    },
+    "metric": {
+      "type": "number"
+    },
+    "drop": {
+      "type": "number"
+    },
+    "target_met": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "quantize_seconds": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "eval_seconds": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "quantize",
+        "evaluate"
+      ]
+    },
+    "error": {
+      "type": "string"
+    },
+    "error_type": {
+      "type": "string"
+    },
+    "traceback": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "duplicate_of": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "metric",
+          "drop",
+          "model_path"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error",
+          "error_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "skipped"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "duplicate"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "duplicate_of",
+          "metric",
+          "drop"
+        ]
+      }
+    }
+  ]
+}
