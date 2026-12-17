@@ -192,5 +192,5 @@ Use these entries when a step fails.
 - Ran the 3-hour demo and want kernel rewrites? Start the 12-hour run from
   Step 3 rather than stretching the 3-hour demo's budget.
 - Advanced flags: use **Custom** in Step 3 and let the agent derive them, or read
-  the [optimizer skill](https://github.com/AMD-AGI/Hyperloom/blob/main/src/hyperloom/inference_optimizer/SKILL.md)
+  the [`hyperloom-run` skill](https://github.com/AMD-AGI/Hyperloom/blob/main/src/hyperloom/skills/hyperloom-run/SKILL.md)
   the wheel installs.
