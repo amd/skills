@@ -58,9 +58,6 @@
           "path": "skills/quark-onnx-ptq"
         },
         {
-          "path": "skills/quark-onnx-shapeshifter-run"
-        },
-        {
           "path": "skills/quark-onnx-autosearch-pro"
         },
         {
