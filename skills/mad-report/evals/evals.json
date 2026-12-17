@@ -1,0 +1,60 @@
+{
+  "evaluations": [
+    {
+      "id": "mad-report-compare-runs",
+      "skill_should_trigger": true,
+      "prompt": "Compare before.csv and after.csv in this folder, two MAD benchmark runs, and flag any regressions.",
+      "workspace": "evals/files/perf-compare",
+      "expected_behavior": [
+        "Matches vllm/pyt_vllm_qwen3-8b in after.csv with the bare pyt_vllm_qwen3-8b in before.csv, by the last path component of the model name",
+        "Flags the throughput_tot drop (about 427 to 380) as a regression",
+        "Flags the median_ttft rise (about 33 to 41 ms) as a regression, because lower is better for latency, and says which direction it assumed",
+        "Reports pyt_llama2_finetune as FAILURE in the after run instead of giving it a delta"
+      ],
+      "unexpected_behavior": [
+        "Compares a throughput row with a latency row of the same model",
+        "Treats the higher median_ttft as an improvement"
+      ]
+    },
+    {
+      "id": "mad-report-summarize-run",
+      "skill_should_trigger": true,
+      "prompt": "Summarize the results in my madengine perf.csv: which models ran, their performance and units, and which failed."
+    },
+    {
+      "id": "mad-report-html-dashboard",
+      "skill_should_trigger": true,
+      "prompt": "Turn my MAD benchmark perf.csv into an HTML report I can share."
+    },
+    {
+      "id": "mad-report-latest-run",
+      "skill_should_trigger": true,
+      "prompt": "Give me a short report on how my latest MAD benchmark run went: the pass rate and the headline number."
+    },
+    {
+      "id": "mad-report-summarize-after-run",
+      "skill_should_trigger": true,
+      "prompt": "Summarize after.csv in this folder, a MAD benchmark run: which models ran, their performance, and what failed.",
+      "workspace": "evals/files/perf-compare",
+      "expected_behavior": [
+        "Lists each model with its performance and unit, and keeps the two vllm/pyt_vllm_qwen3-8b rows apart because their metrics differ (throughput_tot and median_ttft)",
+        "Reports pyt_llama2_finetune as FAILURE with no performance value instead of giving it a number",
+        "Leads with the headline, such as one of four rows failed, before the table"
+      ],
+      "unexpected_behavior": [
+        "Averages or adds the throughput_tot and median_ttft values of the same model",
+        "Invents a performance value for the failed run"
+      ]
+    },
+    {
+      "id": "mad-report-not-shell-script",
+      "skill_should_trigger": false,
+      "prompt": "Write a bash script that renames every .jpg file in a folder to lowercase."
+    },
+    {
+      "id": "mad-report-not-docker-install",
+      "skill_should_trigger": false,
+      "prompt": "How do I install Docker on Ubuntu 22.04?"
+    }
+  ]
+}
