@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "best_config",
+  "description": "The deliverable, written to best/best_config.json by scripts/run_tuning.py: the selected config, its accuracy, and where the model and reproduce script are.",
+  "type": "object",
+  "required": [
+    "id",
+    "stage",
+    "params",
+    "metric",
+    "float_metric",
+    "drop",
+    "target",
+    "target_met",
+    "stop",
+    "model_path",
+    "reproduce_script",
+    "log"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "params": {
+      "type": "object"
+    },
+    "metric": {
+      "type": "number"
+    },
+    "float_metric": {
+      "type": "number"
+    },
+    "drop": {
+      "type": "number"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "type"
+      ]
+    },
+    "target_threshold": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "target_met": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "stop": {
+      "type": "object",
+      "properties": {
+        "stage1": {
+          "type": "object",
+          "required": [
+            "stop_reason"
+          ]
+        },
+        "stage2": {
+          "type": "object",
+          "required": [
+            "stop_reason"
+          ]
+        }
+      }
+    },
+    "model_path": {
+      "type": "string"
+    },
+    "source_model_path": {
+      "type": "string"
+    },
+    "reproduce_script": {
+      "type": "string"
+    },
+    "log": {
+      "type": "string"
+    }
+  }
+}

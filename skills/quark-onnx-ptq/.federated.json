@@ -1,0 +1,11 @@
+{
+  "source": "amd-quark",
+  "repo": "amd/Quark",
+  "ref": "release/*",
+  "resolved_ref": "release/0.14",
+  "commit": "df76ad948a5783cc193ba9875f7bfc5b03213883",
+  "path": "skills/quark-onnx-ptq",
+  "license": "MIT",
+  "content_hash": "2512f8708e9c15259c0695be9523839740f3a438036c321e01ff90a3526e7454",
+  "imported_at": "2026-12-17T03:20:06Z"
+}

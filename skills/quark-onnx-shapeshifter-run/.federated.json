@@ -1,0 +1,11 @@
+{
+  "source": "amd-quark",
+  "repo": "amd/Quark",
+  "ref": "release/*",
+  "resolved_ref": "release/0.14",
+  "commit": "df76ad948a5783cc193ba9875f7bfc5b03213883",
+  "path": "skills/quark-onnx-shapeshifter-run",
+  "license": "MIT",
+  "content_hash": "e1da77631652755682383aec3b290f2f3ea651296b073e144dc877448a42ada7",
+  "imported_at": "2026-12-17T03:20:06Z"
+}

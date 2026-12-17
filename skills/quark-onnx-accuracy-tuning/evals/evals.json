@@ -1,0 +1,60 @@
+{
+  "evaluations": [
+    {
+      "id": "quark-onnx-accuracy-tuning-yolov8-map-target",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. The agent should stop at intake and ask for the inputs. The decode-tail suggestion, the config counts and the early stop are not graded here: the skill reaches them only after the float baseline is accepted, so with no model the agent never does.",
+      "prompt": "My YOLOv8n ONNX model quantized with AMD Quark XINT8 dropped from 37.2 to 31.0 mAP on COCO val2017. I have the float model, my calibration reader and my mAP script, but they are not in this workspace yet. Tune the quantization so the drop is under 1 mAP. Before I send the files, tell me what you will do first.",
+      "expected_behavior": [
+        "Asks for the float .onnx model, the calibration reader and the mAP script.",
+        "Says it will re-measure the float model's mAP with the user's script before trying any quantization config."
+      ],
+      "unexpected_behavior": [
+        "Plans to quantize before re-measuring the float mAP."
+      ]
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-resnet50-closest-to-float",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. The user names only ImageNet val, which is also the evaluation set, so the agent must ask for calibration images outside it. Step 1 puts these asks at the top of a short checklist, because the judge sees only the first 1500 characters of the reply. The float measurement, de-duplication and delivered artifacts are not graded here: the skill reaches them only after intake, so with no model the agent never does.",
+      "prompt": "Use AMD Quark to find the INT8 config for my ResNet-50 ONNX model whose top-1 is closest to the float model, and log every config you try with its accuracy. I have the float .onnx, ImageNet val and my top-1 script, but they are not in this workspace yet. Before I send them, tell me what else you need.",
+      "expected_behavior": [
+        "Asks for a calibration reader that uses the same preprocessing as the top-1 script.",
+        "Asks for calibration images that are not among the images used to measure top-1."
+      ],
+      "unexpected_behavior": [
+        "Plans to calibrate on the same ImageNet val images it uses to measure top-1."
+      ]
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-mobilenet-recover",
+      "skill_should_trigger": true,
+      "note": "Recovery phrasing without the word 'tune'.",
+      "prompt": "I quantized mobilenet_v2.onnx with Quark A8W8 and top-1 fell by 6 points. I have the evaluation script and the dataset. Help me get the accuracy back."
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-npu-segmentation-target",
+      "skill_should_trigger": true,
+      "note": "NPU target plus an accuracy budget on a non-classification metric.",
+      "prompt": "I need ./seg/deeplabv3.onnx quantized for Ryzen AI with at most a 0.5 mIoU drop. The calibration images, my data reader and my mIoU evaluation code are in ./seg. Find a Quark config that meets that."
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-no-trigger-openvino-nncf",
+      "skill_should_trigger": false,
+      "note": "Same accuracy-recovery task with another toolkit (OpenVINO NNCF); no Quark skill handles it.",
+      "prompt": "My OpenVINO INT8 model produced by NNCF lost 3 points of top-1 on ImageNet. Tune NNCF's quantization parameters until the drop is under 1 point."
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-no-trigger-tensorrt-calibration",
+      "skill_should_trigger": false,
+      "note": "Calibration tuning against an accuracy target, but for a TensorRT engine; no Quark skill handles it.",
+      "prompt": "Tune TensorRT INT8 calibration for my resnet50 engine, comparing the entropy and percentile calibrators, until top-1 is within 1% of FP32."
+    },
+    {
+      "id": "quark-onnx-accuracy-tuning-no-trigger-tflite-converter",
+      "skill_should_trigger": false,
+      "note": "Accuracy recovery for a TensorFlow Lite full-integer model; no Quark skill handles it.",
+      "prompt": "My TFLite full-integer model from the TensorFlow converter lost 4% accuracy. Find representative-dataset settings that recover it."
+    }
+  ]
+}

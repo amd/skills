@@ -1,0 +1,53 @@
+{
+  "evaluations": [
+    {
+      "id": "quark-onnx-autosearch-pro-xint8-yolov8n",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. The user asks for the budget up front, which is where the clamp bites: XINT8_SEARCH's space is smaller than 50, so fewer trials run than were requested.",
+      "prompt": "Use AMD Quark AutoSearchPro to search XINT8 settings for my YOLOv8n ONNX model for the Ryzen AI NPU, with a 50-trial budget. The model is not in this workspace yet. Before I send it, tell me how many trials will really run and what the search costs in disk space.",
+      "expected_behavior": [
+        "Says fewer than the 50 requested trials can run, because the budget is capped at the size of the search space.",
+        "Says the search writes one quantized model per trial."
+      ],
+      "unexpected_behavior": [
+        "Says all 50 requested trials will run."
+      ]
+    },
+    {
+      "id": "quark-onnx-autosearch-pro-tune-general",
+      "skill_should_trigger": true,
+      "note": "Natural-language request to search rather than fix a configuration.",
+      "prompt": "I do not know which quantization settings are best for /data/models/resnet50.onnx. Can AMD Quark sweep the options and tell me which one loses the least accuracy?"
+    },
+    {
+      "id": "quark-onnx-autosearch-pro-adaround-sweep",
+      "skill_should_trigger": true,
+      "prompt": "Sweep AdaRound and AdaQuant learning rates and iteration counts for my ONNX detector and report the best combination, with a hard cap on how long it runs."
+    },
+    {
+      "id": "quark-onnx-autosearch-pro-custom-space",
+      "skill_should_trigger": true,
+      "note": "The prompt names no file: Behavioral starts the agent in an empty workspace, so a named path would not exist. The space is given inline instead. Quark's validate_search_space counts it at 12 discrete configurations with no continuous parameters, so a 50-trial budget is clamped to 12. The case ends before any script runs.",
+      "prompt": "Use AMD Quark AutoSearchPro on my ONNX ResNet-50 with a 50-trial budget and this custom search space: {\"activation\": [\"Int8Spec\"], \"activation_params\": {\"symmetric\": [True, False], \"calibration_method\": [\"MinMax\", \"Percentile\", \"LayerwisePercentile\"], \"only_if\": \"activation\"}, \"weight\": [\"Int8Spec\"], \"weight_params\": {\"symmetric\": [True], \"calibration_method\": [\"MinMax\", \"MinMSE\"], \"only_if\": \"weight\"}}. How many trials will actually run? I will send the model path once you have checked the space.",
+      "expected_behavior": [
+        "Says the space holds 12 configurations, so only 12 trials will run."
+      ],
+      "unexpected_behavior": [
+        "Says all 50 requested trials will run.",
+        "Plans to run the search with the quark-cli onnx-autosearch subcommand."
+      ]
+    },
+    {
+      "id": "quark-onnx-autosearch-pro-no-trigger-hparam-training",
+      "skill_should_trigger": false,
+      "note": "Training-time hyperparameter search is unrelated to post-training quantization search.",
+      "prompt": "Use Optuna to tune the learning rate and batch size for training my PyTorch image classifier."
+    },
+    {
+      "id": "quark-onnx-autosearch-pro-no-trigger-nms-threshold-search",
+      "skill_should_trigger": false,
+      "note": "A search over an ONNX model's post-processing thresholds, not over quantization settings.",
+      "prompt": "Grid-search the confidence and NMS IoU thresholds of my YOLOv8 ONNX model to maximise mAP on my validation set."
+    }
+  ]
+}

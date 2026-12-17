@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run_manifest",
+  "type": "object",
+  "required": [
+    "workflow",
+    "inputs",
+    "outputs",
+    "search",
+    "steps"
+  ],
+  "properties": {
+    "workflow": {
+      "type": "string",
+      "description": "Always 'quark-onnx-autosearch-pro' for this workflow."
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "At minimum the absolute input .onnx path, its external-data files when present, and the calibration data source."
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "At minimum the absolute output and temp directories and the generated script path. After execution, the files that actually appeared."
+    },
+    "search": {
+      "type": "object",
+      "required": [
+        "space_source",
+        "sampler",
+        "effective_trials"
+      ],
+      "properties": {
+        "space_source": {
+          "type": "string"
+        },
+        "sampler": {
+          "type": "string"
+        },
+        "requested_trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective_trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "two_stage_search": {
+          "type": "boolean"
+        },
+        "metric": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimated_trial_models": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "running",
+        "succeeded",
+        "failed",
+        "partial"
+      ]
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Observed after execution: best parameters, best metric value, trial models counted on disk, and whether the study database and plots were produced."
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "blocked_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "analyze",
+              "plan",
+              "generate",
+              "run",
+              "validate",
+              "summarize"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "description": "The exact command shown at Checkpoint 3. Never rewritten after execution."
+          },
+          "produces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
