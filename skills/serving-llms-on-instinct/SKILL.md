@@ -66,6 +66,8 @@ wait only if the user already approved launching):
   what was asked
 - GPU (`gpu`), tensor parallel (`tp`), max context (`max_model_len`), port (`port`)
 - The `command`, in a code block
+- That the endpoint will be open to the network with no API key, because the
+  port is published on every interface
 - Every warning
 
 ## Step 3: Launch and verify
@@ -109,7 +111,9 @@ wait only if the user already approved launching):
 - **`/dev/kfd` permission denied**: `sudo usermod -aG video,render $USER`, then
   log in again.
 - **Environment problems** (Docker, devices, NUMA): run
-  `python3 scripts/validate.py --auto-fix [--host user@hostname]`.
+  `python3 scripts/validate.py [--host user@hostname]`. Do not disable NUMA
+  balancing unless the user asks: it changes the host's kernel settings. If
+  they ask, rerun `validate.py --auto-fix` with the same `--host`.
 
 ## Reference
 
