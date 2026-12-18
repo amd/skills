@@ -41,7 +41,7 @@ PROBE = "import omniprobe_ik"
 OMNIPROBE_REPO = "https://github.com/AMDResearch/omniprobe.git"
 # The Omniprobe built when none is on PATH: the newest this package is tested with, which
 # writes the run status. The documented minimum stays fb26461 (installing-omniprobe.md).
-OMNIPROBE_COMMIT = "af65b59"
+OMNIPROBE_COMMIT = "d4fe590"
 # What Omniprobe's launcher imports (its requirements.txt), for an omniprobe reused from PATH.
 LAUNCHER_REQUIREMENTS = ["pyfiglet"]
 
