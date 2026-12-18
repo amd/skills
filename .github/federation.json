@@ -196,6 +196,10 @@
         {
           "path": "nexus/skills/nexus-trace",
           "as": "intellikit-nexus-trace"
+        },
+        {
+          "path": "omniprobe/skills/omniprobe-memory-access",
+          "as": "intellikit-omniprobe-memory-access"
         }
       ]
     },
