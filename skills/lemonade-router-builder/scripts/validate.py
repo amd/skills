@@ -32,6 +32,7 @@ JSON to stdout.
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -61,6 +62,16 @@ ANNOTATION_KEYWORDS = {"description", "default", "title", "$comment", "examples"
 # the generic _check_value walk (their schemas use nested object keywords that
 # walk doesn't interpret). Mirrors the server's parse_systemone_question.
 CUSTOM_VALIDATED_FIELDS = {"question"}
+# Parser caps (routing_policy_parser.cpp kMaxCostLabels) and checks the schema
+# can't express: a min bound above its max, numeric metadata comparators.
+MAX_COST_LABELS = 64
+BOUND_PAIRS = (("min_chars", "max_chars"), ("min_total_chars", "max_total_chars"),
+               ("min_turns", "max_turns"))
+METADATA_COMPARATORS = ("equals", "any", "exists", "gte", "lte")
+COST_METADATA_WARNING = (
+    "cost ranking uses each candidate's registered cost_*_per_million or cost_tier; "
+    "built-in models have none and are skipped (none priced = always default_model). "
+    "Tell the user, and check GET /api/v1/models/<id>.")
 SYSTEMONE_QUESTION_KEYS = {"type", "instructions", "criteria"}
 SYSTEMONE_QUESTION_TYPES = ("choice", "noul", "score")
 SCORE_LEVELS_MIN, SCORE_LEVELS_MAX = 2, 10
@@ -114,6 +125,12 @@ def _unenforced_keywords(prop_schemas):
     return found
 
 
+def _router_types(type_schema):
+    if "enum" in type_schema:
+        return type_schema["enum"]
+    return [type_schema["const"]] if "const" in type_schema else []
+
+
 def load_vocab(schema):
     """Derive every key set and enum the validator needs from the schema."""
     defs = schema["$defs"]
@@ -125,6 +142,7 @@ def load_vocab(schema):
         "root_keys": set(schema["properties"]),
         "routing_keys": set(defs["routing"]["properties"]),
         "router_keys": set(defs["router_sugar"]["properties"]),
+        "router_types": set(_router_types(defs["router_sugar"]["properties"]["type"])),
         "classifier_keys": set(clf["properties"]),
         "classifier_types": all_types - RESERVED_CLASSIFIER_TYPES,
         "reserved_classifier_types": all_types & RESERVED_CLASSIFIER_TYPES,
@@ -459,6 +477,11 @@ def validate_match_expr(expr, classifiers, path, issues, depth=0):
                      "pattern contains nested unbounded quantifiers (e.g. (X+)+) which the "
                      "server rejects at load time as a ReDoS safeguard", path)
 
+    for lo, hi in BOUND_PAIRS:
+        a, b = expr.get(lo), expr.get(hi)
+        if all(isinstance(x, int) and not isinstance(x, bool) for x in (a, b)) and a > b:
+            _err(issues, "bounds", f"'{lo}' ({a}) is greater than '{hi}' ({b}) - the server rejects it", path)
+
     if "classifier" in expr:
         cid = expr["classifier"]
         if not isinstance(cid, str) or not cid:
@@ -497,9 +520,11 @@ def validate_match_expr(expr, classifiers, path, issues, depth=0):
             unknown_md = set(md.keys()) - VOCAB["metadata_keys"]
             if unknown_md:
                 _err(issues, "metadata", f"unknown key(s): {', '.join(sorted(unknown_md))}", path)
-            comparators = [c for c in ("equals", "any", "exists") if c in md]
+            comparators = [c for c in METADATA_COMPARATORS if c in md]
             if len(comparators) != 1:
-                _err(issues, "metadata", "must have exactly one of equals/any/exists", path)
+                _err(issues, "metadata",
+                     f"must have exactly one of {'/'.join(METADATA_COMPARATORS)} (a numeric range "
+                     "needs two metadata leaves under 'all', one gte and one lte)", path)
             elif comparators[0] == "equals" and not isinstance(md["equals"], str):
                 _err(issues, "metadata", "'equals' must be a string", path)
             elif comparators[0] == "any" and (
@@ -508,6 +533,10 @@ def validate_match_expr(expr, classifiers, path, issues, depth=0):
                 _err(issues, "metadata", "'any' must be a non-empty array of non-empty strings", path)
             elif comparators[0] == "exists" and not isinstance(md["exists"], bool):
                 _err(issues, "metadata", "'exists' must be a boolean", path)
+            elif comparators[0] in ("gte", "lte"):
+                v = md[comparators[0]]
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                    _err(issues, "metadata", f"'{comparators[0]}' must be a finite number", path)
 
     if not conditions:
         _err(issues, "empty_leaf", "leaf has no recognized condition", path)
@@ -591,22 +620,35 @@ def validate(policy):
             unknown = set(router.keys()) - VOCAB["router_keys"]
             if unknown:
                 _err(issues, "router", f"unknown key(s): {', '.join(sorted(unknown))}")
-            if router.get("type") != "llm":
-                _err(issues, "router", "routing.router.type must be \"llm\"")
-            model = router.get("model")
-            if not isinstance(model, str) or not model:
-                _err(issues, "router", "routing.router.model must be a non-empty string")
-            else:
-                needed_components.add(model)
-            prompt = router.get("prompt")
-            if not isinstance(prompt, str) or not prompt.strip():
-                _err(issues, "router", "routing.router.prompt must be a non-empty string")
-            elif BAD_ROUTER_PROMPT_RE.search(prompt):
-                _warn(issues, "router_prompt_contract",
-                      "prompt tells the model to reply with a bare model name, but the engine "
-                      "always demands a JSON {model, rationale} reply and appends its own "
-                      "instruction saying so - this line is redundant/misleading; author only "
-                      "routing intent and let the engine own the reply format.")
+            rtype = router.get("type")
+            if rtype not in VOCAB["router_types"]:
+                _err(issues, "router",
+                     f"routing.router.type must be one of {sorted(VOCAB['router_types'])}, got {rtype!r}")
+            elif rtype == "cost_select":
+                # Deterministic: ranks candidates by their registered cost
+                # metadata. No helper model, so no model/prompt.
+                for field in ("model", "prompt"):
+                    if field in router:
+                        _err(issues, "router", f"routing.router.type 'cost_select' does not accept '{field}'")
+                if len(candidates) > MAX_COST_LABELS:
+                    _err(issues, "router",
+                         f"cost_select takes at most {MAX_COST_LABELS} candidates, got {len(candidates)}")
+                _warn(issues, "cost_metadata", COST_METADATA_WARNING)
+            else:  # llm
+                model = router.get("model")
+                if not isinstance(model, str) or not model:
+                    _err(issues, "router", "routing.router.model must be a non-empty string")
+                else:
+                    needed_components.add(model)
+                prompt = router.get("prompt")
+                if not isinstance(prompt, str) or not prompt.strip():
+                    _err(issues, "router", "routing.router.prompt must be a non-empty string")
+                elif BAD_ROUTER_PROMPT_RE.search(prompt):
+                    _warn(issues, "router_prompt_contract",
+                          "prompt tells the model to reply with a bare model name, but the engine "
+                          "always demands a JSON {model, rationale} reply and appends its own "
+                          "instruction saying so - this line is redundant/misleading; author only "
+                          "routing intent and let the engine own the reply format.")
 
     if has_classifiers:
         clfs = routing["classifiers"]
@@ -614,6 +656,7 @@ def validate(policy):
             _err(issues, "classifiers", "routing.classifiers must be an array")
             clfs = []
         seen_ids = set()
+        cost_labels_total, cost_warned = 0, False
         for i, clf in enumerate(clfs):
             p = f"routing.classifiers[{i}]"
             if not isinstance(clf, dict):
@@ -682,6 +725,16 @@ def validate(policy):
                           "causes weaker models to output a bare string the parser rejects, "
                           "making the rule silently never fire. Describe classification intent "
                           "only; do not instruct the model how to format its reply.", p)
+            if ctype == "cost" and isinstance(labels, list):
+                # Labels are candidate names, ranked by registered cost metadata.
+                cost_labels_total += len(labels)
+                for label in labels:
+                    if isinstance(label, str) and label and label not in candidates:
+                        _err(issues, "cost_classifier",
+                             f"label '{label}' must be listed in routing.candidates", p)
+                if not cost_warned:
+                    cost_warned = True
+                    _warn(issues, "cost_metadata", COST_METADATA_WARNING, p)
             if ctype == "semantic_similarity":
                 rp = clf.get("reference_phrases")
                 labels = list(rp.keys()) if isinstance(rp, dict) else []
@@ -711,6 +764,10 @@ def validate(policy):
 
             if cid is not None:
                 classifiers_by_id[cid] = (labels, bool(default_label))
+        if cost_labels_total > MAX_COST_LABELS:
+            _err(issues, "cost_classifier",
+                 f"cost classifiers list {cost_labels_total} labels together; the server caps a "
+                 f"policy at {MAX_COST_LABELS}")
 
     if has_rules:
         rules = routing["rules"]

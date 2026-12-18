@@ -49,7 +49,7 @@ Allowed keys: `candidates`, `default_model`, `router`, `classifiers`, `rules`.
 |-----|----------|-----------|
 | `candidates` | yes | non-empty array of unique names; each declared in `components` |
 | `default_model` | yes | must be listed in `candidates` |
-| `router` | either this or `rules` | `{ "type": "llm", "model": <component>, "prompt": <non-empty> }` - no other keys. Mutually exclusive with `rules` AND `classifiers`. Desugars server-side into one llm classifier + identity rules. |
+| `router` | either this or `rules` | `{ "type": "llm", "model": <component>, "prompt": <non-empty> }` or `{ "type": "cost_select" }` (no `model`/`prompt`; ≤ 64 candidates; v2026.51.0+) - no other keys. Mutually exclusive with `rules` AND `classifiers`. Desugars server-side into one `llm` / `cost` classifier (labels = candidates) + identity rules. |
 | `classifiers` | no (rules mode only) | array; every entry must be referenced by some rule ideally |
 | `rules` | either this or `router` | non-empty array; first match wins |
 
@@ -58,17 +58,17 @@ Allowed keys: `candidates`, `default_model`, `router`, `classifiers`, `rules`.
 Allowed keys: `id`, `type`, `model`, `prompt`, `labels`, `default_label`,
 `reference_phrases`, `question`, `on_error`, `on_truncation`.
 
-| Field | `classifier` | `zero_shot` | `systemone` | `semantic_similarity` | `llm` |
-|-------|--------------|-------------|-------------|----------------------|-------|
-| `id` | required, unique | required, unique | required, unique | required, unique | required, unique |
-| `model` | required (fixed-label classifier) | required (zero-shot router or decision model) | required (decision model) | required (embedding model) | required (chat LLM) |
-| `prompt` | - | **rejected** | **rejected** | - | **required**, non-empty |
-| `labels` | optional (must match the model's real output labels) | **required**, ≥ 1; sent to the model per request | **rejected** (the question's options are the labels) | **rejected** (concepts are the labels) | **required**, ≥ 1 entry |
-| `reference_phrases` | - | **rejected** | **rejected** | **required**: `{concept: [phrase, ...]}`, ≥1 concept, ≥1 phrase each | - |
-| `question` | rejected | rejected | **required**, see below | rejected | rejected |
-| `default_label` | optional; must be in `labels`; requires `labels` non-empty | optional; in `labels` | optional; one of the question's options | optional; must be a concept name | optional; must be in `labels` |
-| `on_error` | `"match_false"` (default) or `"match_true"` | same | same | same | same |
-| `on_truncation` | `"score"` (default) or `"fail"` | same | same | **rejected** | **rejected** |
+| Field | `classifier` | `zero_shot` | `systemone` | `semantic_similarity` | `llm` | `cost` |
+|-------|--------------|-------------|-------------|----------------------|-------|--------|
+| `id` | required, unique | required, unique | required, unique | required, unique | required, unique | required, unique |
+| `model` | required (fixed-label classifier) | required (zero-shot router or decision model) | required (decision model) | required (embedding model) | required (chat LLM) | **rejected** (deterministic) |
+| `prompt` | - | **rejected** | **rejected** | - | **required**, non-empty | **rejected** |
+| `labels` | optional (must match the model's real output labels) | **required**, ≥ 1; sent to the model per request | **rejected** (the question's options are the labels) | **rejected** (concepts are the labels) | **required**, ≥ 1 entry | **required**, ≥ 1; each a unique member of `routing.candidates`; ≤ 64 summed over all `cost` classifiers |
+| `reference_phrases` | - | **rejected** | **rejected** | **required**: `{concept: [phrase, ...]}`, ≥1 concept, ≥1 phrase each | - | **rejected** |
+| `question` | rejected | rejected | **required**, see below | rejected | rejected | rejected |
+| `default_label` | optional; must be in `labels`; requires `labels` non-empty | optional; in `labels` | optional; one of the question's options | optional; must be a concept name | optional; must be in `labels` | optional; in `labels` |
+| `on_error` | `"match_false"` (default) or `"match_true"` | same | same | same | same | same |
+| `on_truncation` | `"score"` (default) or `"fail"` | same | same | **rejected** | **rejected** | **rejected** |
 
 Every `labels` list (all types) must be unique, with no blank entries and no
 control characters - the same rules `POST /v1/classify` applies. How many
@@ -102,6 +102,16 @@ Only those three keys. What `criteria` is, and which labels it yields:
   (approximate - each level is tested separately), or ask a `noul` question.
 - Answers depend on the model, the instruction wording, and option order -
   test with `/v1/systemone` before relying on a threshold.
+
+### `cost` classifier and `cost_select` (v2026.51.0+)
+
+Both rank candidates by `cost_input_per_million + cost_output_per_million`
+from each model's entry; the cheapest scores `1.0`, ties go to the
+first-listed. `cost_tier: "free"` ranks cheapest unless the provider prices
+the model. Prices come from the provider (cloud models), or from the cost
+fields passed to `/v1/pull` / written in `user_models.json` (local models).
+Built-in models have none. Unpriced labels are skipped; if none is priced,
+`cost_select` falls to `default_model` and `cost` rules don't match.
 
 ### Truncation (`on_truncation`)
 
@@ -184,11 +194,12 @@ Match-expression grammar:
 | `regex` | non-empty string | ECMAScript regex over the input text |
 | `min_chars` / `max_chars` | integer ≥ 0 | length of the routing input (latest user turn) in **UTF-8 bytes** |
 | `min_total_chars` / `max_total_chars` | integer ≥ 0 | length of **all** text in the request in UTF-8 bytes: every chat message of every role (system/user/assistant/tool), the `/completions` `prompt`, or every Responses `input` item. Images/audio count as 0. Fires on a long history even when the last turn is `"go on"`, which `min_chars` sees as 5 bytes. Estimate ~4 bytes per token when sizing against a context window. Server v11.8.0+ |
+| `min_turns` / `max_turns` | integer ≥ 0, min ≤ max | conversation depth: count of `role:"user"` entries in `messages` / Responses `input`, inclusive. Whole-conversation scope (like `*_total_chars`). Assistant tool calls and `tool` results are not counted, so an agent loop that runs many steps from one user message stays at 1 - for agent steps, have the harness send a count in `metadata` and use `gte`. Server v2026.51.0+ |
 | `has_tools` / `has_images` | boolean | request carries `tools[]` / image parts. `false` is legal and means "must NOT have"; `{"not": {"has_tools": true}}` is the equivalent preferred spelling |
 | `classifier` | classifier id (string) | band test on that classifier's score |
 | `label` | string | only with `classifier`; must exist on that classifier; may be omitted only if the classifier has `default_label` |
 | `min_score` / `max_score` | number in [0,1], min ≤ max | only with `classifier`; omitting both defaults to `min_score: 0.5` |
-| `metadata` | `{ "key": <string>, ... }` | plus exactly one of `equals` (string), `any` (non-empty string array), `exists` (boolean); evaluated over the request's OpenAI `metadata` object. Comparisons are case-sensitive. `any` comma-decodes the metadata value before matching: a caller sending `{"dept": "legal,compliance"}` (scalar) matches `any: ["legal", "compliance"]` - same as if two separate values were in the array. |
+| `metadata` | `{ "key": <string>, ... }` | plus exactly one of `equals` (string), `any` (non-empty string array), `exists` (boolean), `gte` / `lte` (finite number; v2026.51.0+); evaluated over the request's OpenAI `metadata` object. String comparisons are case-sensitive. `any` comma-decodes the metadata value before matching: a caller sending `{"dept": "legal,compliance"}` (scalar) matches `any: ["legal", "compliance"]` - same as if two separate values were in the array. `gte`/`lte` parse the value as a number (surrounding whitespace allowed, otherwise the whole value must be numeric); a missing, empty or non-numeric value never matches. OpenAI metadata values are strings - the caller sends `{"tool_error_streak": "3"}`; a JSON number `3` is ignored. One comparator per leaf: a range is `{"all": [{"metadata": {"key": "k", "gte": 1}}, {"metadata": {"key": "k", "lte": 5}}]}`. |
 
 The routed input text is the last user message (`/chat/completions`), the
 `prompt` (`/completions`), or the `input` (`/responses`). All three endpoints
@@ -201,6 +212,7 @@ Checked at registration time - a mismatch fails the `/pull`:
 | Role | Needs | Typical models |
 |------|-------|----------------|
 | candidate / `router.model` / `llm` classifier | chat-capable LLM | `*-GGUF` chat models, cloud models |
+| `cost` classifier / `cost_select` | no model; its labels are candidates, which need registered cost metadata to rank | - |
 | `semantic_similarity` model | embeddings | `nomic-embed-text-*-GGUF` |
 | `classifier` model | classification output (onnxruntime encoder) - or a chat LLM (LLM-as-classifier via chat; prefer `type: "llm"`). **Refused**: a `zero-shot` model or a decision model | `Bert-Phishing-ONNX`, `Phishing-Email-Detection-ONNX` |
 | `zero_shot` model | registry label `zero-shot` (onnxruntime), or a decision model (labels `classification` + `systemone`). No chat-LLM fallback | `LFM2.5-Encoder-350M-Prompt-Router-ONNX`; any decision model below |
@@ -227,6 +239,8 @@ authoring judgment and aren't (fully) checkable by a script.
 2. `routing` has `candidates` (non-empty, unique) and `default_model` ∈
    `candidates`.
 3. Exactly one of `router` / `rules` present; `classifiers` only with `rules`.
+   `router.type` is `llm` (needs `model` + `prompt`) or `cost_select` (no
+   `model` / `prompt`, ≤ 64 candidates).
 4. `components` ⊇ candidates ∪ classifier models ∪ router model.
 5. Every rule: unique safe `id`, `route_to` ∈ candidates, non-empty `match`.
 6. Every logical node has a single key; every leaf key is in the condition
@@ -239,10 +253,13 @@ authoring judgment and aren't (fully) checkable by a script.
    `prompt`/`reference_phrases`; `systemone` have a valid `question` (choice
    criteria an array of ≥ 2, score 2–10 levels, noul only `true`/`false`) and
    no `labels`/`prompt`/`reference_phrases`; `question` only on `systemone`,
-   `on_truncation` only on `classifier`/`zero_shot`/`systemone`; labels
+   `on_truncation` only on `classifier`/`zero_shot`/`systemone`; `cost` have
+   `labels` ⊆ candidates (≤ 64 over the policy) and no `model`/`prompt`; labels
    unique with no blanks/control characters; `default_label` ∈
    labels/concepts/options.
-9. Scores in [0,1] with min ≤ max; char counts are non-negative integers
+9. Scores in [0,1] with min ≤ max; every `min_*` ≤ its `max_*` in the same
+   leaf; `metadata` has exactly one comparator and `gte`/`lte` are finite
+   numbers; char and turn counts are non-negative integers
    (not a float, not a bool - Python/JSON `true`/`false` are not integers);
    keyword arrays contain only non-empty strings.
 10. Privacy/safety rules are ordered before broader routing rules.
@@ -281,6 +298,13 @@ curl -X POST http://localhost:13305/api/v1/delete \
      -H "Content-Type: application/json" -d '{"model_name": "user.MyHybridRouter"}'
 ```
 
+`/v1/responses` on a router returns 400 `router_response_chain_unsupported`
+for a request that continues an earlier response (`previous_response_id`,
+`conversation`, or an `item_reference` input): the earlier state lives on
+whichever backend answered, and the router may pick another. Clients resend
+the full `input` each turn, or call the candidate named in the earlier
+response's `x_lemonade_route.route_to` directly.
+
 Every routed response carries the `x-lemonade-route` header (matched rule id
 or `default`). With `"route_trace": true` the body also carries
 `x_lemonade_route`: `{ version, route_to, matched_rule, default_used, outputs,
@@ -313,16 +337,18 @@ there:
 - One condition per leaf object. Compound leaves (`{"min_chars": 5,
   "has_tools": true}`) are valid server-side but the editor cannot display
   them and will warn it must drop them on save.
-- `metadata` and `min_total_chars` / `max_total_chars` conditions are
-  JSON-only in released builds - the editor shows a lossy-edit warning for
-  rules containing them. (The editor on Lemonade `main` edits `metadata` but
-  refuses to import `*_total_chars`.) Generate them only when the user's
-  intent needs them, and say so in your reply.
-- `zero_shot` and `systemone` classifiers and the `on_truncation` field are
-  **not importable** in the editor (it refuses the whole policy: "The Lemonade
-  App can safely edit classifier, semantic_similarity, and llm classifiers
-  only"). Policies using them are JSON-only - register with `/pull` and edit
-  the file. Say so in your reply when you generate one.
+- `metadata` with `equals` / `any` / `exists` is editable in current builds
+  (older builds show a lossy-edit warning). `metadata` with `gte` / `lte`,
+  `min_turns` / `max_turns` and `min_total_chars` / `max_total_chars` are
+  **not importable** - the editor refuses the policy ("Unsupported metadata
+  field" / "Unsupported rule condition field"). Generate them only when the
+  user's intent needs them, and say so in your reply.
+- `zero_shot`, `systemone` and `cost` classifiers and the `on_truncation`
+  field are **not importable** in the editor (it refuses the whole policy:
+  "The Lemonade App can safely edit classifier, semantic_similarity, and llm
+  classifiers only"), nor is `routing.router.type: "cost_select"` (it accepts
+  only `"llm"`). Policies using them are JSON-only - register with `/pull`
+  and edit the file. Say so in your reply when you generate one.
 - Everything else in this reference (nested `all`/`any`/`not`, the
   `classifier` / `semantic_similarity` / `llm` types, negated booleans)
   round-trips cleanly.
