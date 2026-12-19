@@ -2,9 +2,9 @@
   "source": "amd-enterprise-ai-amd-eai-apps",
   "repo": "amd-enterprise-ai/amd-eai-apps",
   "ref": "main",
-  "commit": "ef8a6b2172481284cbe1c690425395f102036e9d",
+  "commit": "3c4e997132bcade6018356698eb8bb6440b43c42",
   "path": ".agents/skills/guided-workbench-install",
   "license": "MIT",
-  "content_hash": "811f039757a11c734fcc7e8f6491422e469526081d8a8f179b3c633acae2a519",
-  "imported_at": "2026-11-12T21:09:55Z"
+  "content_hash": "4b1e46f8ccf7620280300fbe2e491010509828c2fe6fa91af1cac5f538743328",
+  "imported_at": "2026-12-19T06:28:32Z"
 }

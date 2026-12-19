@@ -13,7 +13,7 @@
 # --secret-store  ClusterSecretStore configured by both the AIWB app chart
 #                 (openBao.secretStoreRef) and external-secrets chart
 #                 (externalSecretStore). Default: openbao-secret-store.
-# --no-openbao    The install sets openBao.enabled=false (AIWB app chart) and
+# --no-openbao    The install sets apiKeysManagement.enabled=false (AIWB app chart) and
 #                 openbaoToken.enabled=false (external-secrets chart), so there is no
 #                 API-key store to require. The ClusterSecretStore is then needed only for
 #                 bootstrap-secret sync (INSTALL.md Option A), and the check says so.

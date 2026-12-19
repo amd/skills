@@ -103,9 +103,9 @@ later step:
    `openBao.secretStoreRef` (AIWB app chart; default `openbao-secret-store`). When using
    the external-secrets chart, set its `externalSecretStore` to the same name. Carry a
    custom name through preflight (`--secret-store`) and those chart values. An installation
-   that does not need API keys can set `openBao.enabled: false` (AIWB app chart) and
+   that does not need API keys can set `apiKeysManagement.enabled: false` (AIWB app chart) and
    `openbaoToken.enabled: false` (aiwb-external-secrets chart) instead. The UI then hides
-   the API-key page, the API refuses to create, rebind or delete keys, and no
+   the API-key page, the API serves no API-key endpoints, and no
    `aiwb-openbao-token` Secret is needed. A Ready `ClusterSecretStore` is then required only
    for Option A, which still syncs the other bootstrap Secrets through it; Option B with
    OpenBao disabled needs no `ClusterSecretStore` at all. Carry both choices into preflight:
@@ -126,11 +126,11 @@ bash .agents/skills/guided-workbench-install/scripts/preflight-check.sh
 # Custom ClusterSecretStore selected in Step 1
 bash .agents/skills/guided-workbench-install/scripts/preflight-check.sh --secret-store <name>
 
-# openBao.enabled: false selected in Step 1 (no API-key store; Option A still syncs
+# apiKeysManagement.enabled: false selected in Step 1 (no API-key store; Option A still syncs
 # the bootstrap Secrets through the ClusterSecretStore)
 bash .agents/skills/guided-workbench-install/scripts/preflight-check.sh --no-openbao
 
-# openBao.enabled: false and Option B (no ClusterSecretStore role left, check skipped)
+# apiKeysManagement.enabled: false and Option B (no ClusterSecretStore role left, check skipped)
 bash .agents/skills/guided-workbench-install/scripts/preflight-check.sh --no-openbao --manual-bootstrap-secrets
 ```
 
@@ -181,7 +181,7 @@ Follow `helm/INSTALL.md` for the exact commands. The required order is:
 2. **Bootstrap secrets** (Step 2) — sync through ESO (Option A) or create manually
    (Option B). With OpenBao enabled (the default), ESO/OpenBao remains required at runtime
    for AIWB API-key creation in either option; Option B only replaces bootstrap-secret
-   synchronization, not the API-key store. When Step 1 chose `openBao.enabled: false`,
+   synchronization, not the API-key store. When Step 1 chose `apiKeysManagement.enabled: false`,
    there is no API-key store to require, and Option B then needs no `ClusterSecretStore`.
 3. **Infrastructure charts** (Step 3) — install CNPG PostgreSQL only for chart-managed
    CNPG mode; skip the operator and `*-cnpg` charts for external PostgreSQL and create the
@@ -294,7 +294,7 @@ repo root (the working directory the skill's other commands use); it also runs f
 `tests/` directory if you prefer:
 
 ```bash
-bash .agents/skills/guided-workbench-install/tests/run-tests.sh
+bash .agents/tests/guided-workbench-install/run-tests.sh
 ```
 
 The suite stubs `kubectl`, requires no cluster, and pins the false-health regressions these
