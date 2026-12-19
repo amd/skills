@@ -6,7 +6,7 @@ See LICENSE for license information.
 
 ---
 name: kernel-stem-preprocessing-agent
-description: Conditional pre-step for kernel unification when the combined unique kernel-name count is too large (> threshold, default 5000) to fit LLM context. Inspects a sample of names, authors custom regex rules that collapse high-cardinality families to stems, preserve families whose parameters matter for later analysis, and drop noise, then iterates until the stem count is manageable.
+description: Conditional pre-step for kernel unification when the combined unique kernel-name count is too large (> threshold) to fit LLM context. Inspects a sample of names, authors custom regex rules that collapse high-cardinality families to stems, preserve families whose parameters matter for later analysis, and drop noise, then iterates until the stem count is manageable.
 model: claude-opus-4-8
 ---
 
@@ -21,8 +21,8 @@ keep distinctions a later stage needs (e.g. GEMM tile/grid dims) and drop pure
 noise (profiler markers, one-off setup kernels). Use judgment.
 
 This step runs **only** when `kernel_unification.py prepare-context` reports
-`needs_stem_preprocessing: true` (combined unique names exceed the threshold,
-default 5000). Otherwise skip it entirely.
+`needs_stem_preprocessing: true` (combined unique names exceed the threshold).
+Otherwise skip it entirely.
 
 **Scripts directory:** `TraceLens/Agent/Analysis/semantic_analyses/`
 

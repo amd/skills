@@ -80,7 +80,7 @@ in `only_in_<name_b>` when you are **certain** they are the same operation.
 
 ## Output file: `kernel_unification_decisions.json`
 
-Write to the output directory. Reference candidates by `id`:
+Write to `<output_dir>/work/kernel_unification_decisions.json`. Reference candidates by `id`:
 
 ```json
 {
@@ -110,25 +110,10 @@ otherwise clearly serving distinct per-layer roles should stay separate pairs.
 
 ## Apply + verify
 
-The orchestrator validates your decisions, expands the ids back to names, then
-applies the resulting map:
-
-```bash
-# 1. Validate (retry gate) -- validate_kernel_unification_map(decisions, context).
-#    On failure the orchestrator returns the errors for you to fix and re-emit.
-# 2. Expand ids -> names:
-<prefix> python3 TraceLens/Agent/Analysis/semantic_analyses/kernel_unification.py expand-map \
-    --decisions <output_dir>/work/kernel_unification_decisions.json \
-    --context <output_dir>/work/kernel_unification_context.json \
-    -o <output_dir>/work/kernel_unification_map.json
-# 3. Apply:
-<prefix> python3 TraceLens/Agent/Analysis/semantic_analyses/kernel_unification.py apply-map \
-    --labels-a <dir_a>/semantic_labels.json \
-    --labels-b <dir_b>/semantic_labels.json \
-    --name-a <name_a> --name-b <name_b> \
-    --map <output_dir>/work/kernel_unification_map.json \
-    [--raw-to-stem <output_dir>/work/raw_to_stem.json]   # only if stem preprocessing was used
-```
+The orchestrator validates your decisions, expands the ids back to names
+(`kernel_unification.py expand-map`), then applies the resulting map
+(`apply-map`). On a validation failure it returns the errors for you to fix and
+re-emit.
 
 Apply writes the unified name into each kernel's `semantic_block` field (default
 = raw name / stem when no pair covers it) and prints the resulting shared /
