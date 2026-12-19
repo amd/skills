@@ -1,0 +1,47 @@
+{
+  "model": {
+    "model_type": "llama",
+    "analysis_ref": "model_analysis.json"
+  },
+  "quant_flow": "standard",
+  "quant_flow_reason": "The fp8 scheme uses static per-tensor activation quantizers, whose scales are calibrated; file2file runs no calibration.",
+  "global_scheme": "fp8",
+  "kv_cache_scheme": "fp8",
+  "exclude_layers": [
+    "lm_head"
+  ],
+  "exclude_layers_source": "llama template defaults; the command keeps them by omitting the exclude-layers flag",
+  "layer_quant_config": {},
+  "algorithm": null,
+  "calibration": {
+    "dataset": "pileval",
+    "num_calib_data": 512,
+    "seq_len": 512,
+    "batch_size": 1
+  },
+  "output_format": "hf_format",
+  "evaluation_intent": "none",
+  "trust_remote_code": false,
+  "device_strategy": "single accelerator",
+  "command_form": {
+    "form": "recipe",
+    "recipe": "torch-llm-ptq llama",
+    "reason": "A llama model, and fp8 with an fp8 KV cache needs no per-layer overrides or other algorithms.",
+    "environment": "managed",
+    "check": {
+      "schema_version": 1,
+      "kind": "check",
+      "data": {
+        "ok": true,
+        "requested": {
+          "quant_scheme": "fp8",
+          "algo": null,
+          "kv_cache_dtype": "fp8"
+        },
+        "near_matches": [],
+        "message": "Supported: quant_scheme='fp8', algo=None, kv_cache_dtype='fp8'"
+      }
+    }
+  },
+  "requires_confirmation": false
+}

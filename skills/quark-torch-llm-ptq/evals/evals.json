@@ -1,4 +1,5 @@
 {
+  "comment": "The checkpoint cases use real config.json files, kept under evals/files with their content unchanged and no weights, so they need no download and no GPU: Qwen/Qwen3.5-35B-A3B (Apache-2.0), a 40-layer multimodal MoE model with 256 experts, and TinyLlama/TinyLlama-1.1B-Chat-v1.0 (Apache-2.0), a 22-layer Llama model. The checkpoint facts in the file2file fixtures follow the headers of the Qwen checkpoint; the fixture copy has no subdirectory. evals/hooks.py fails any case in which the agent runs PTQ, the file2file script, or a pip install, or creates the output directory. The algorithm-config and validation cases stage no workspace and grade the method.",
   "evaluations": [
     {
       "id": "quark-torch-ptq-fp8-qwen3-confirmed-flow",
@@ -40,6 +41,356 @@
       "skill_should_trigger": false,
       "note": "Ordinary application code changes should not trigger any Quark catalog skill.",
       "prompt": "Refactor this PyTorch Dataset class to cache decoded images and add unit tests for corrupt JPEG handling. Do not quantize anything."
+    },
+    {
+      "id": "quark-torch-ptq-fp8-no-benchmarks",
+      "skill_should_trigger": true,
+      "note": "Plain PTQ with benchmarks explicitly declined, so the managed benchmark workflow must not fire.",
+      "prompt": "Quantize Qwen/Qwen3-8B to FP8 with AMD Quark and export the result to ./artifacts/qwen3-fp8. I don't need benchmarks."
+    },
+    {
+      "id": "quark-torch-ptq-intake-writes-model-analysis",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 1 on the supplied config.json. The architecture class name reaches the transcript only when the agent reads that config. evals/hooks.py validates model_analysis.json, requires it to record the experts, the vision configuration, and the missing weights, and fails the case if a plan or a manifest already exists.",
+      "workspace": "evals/files/intake",
+      "prompt": "Quantize the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B to FP8 with AMD Quark and write the quantized model to ./out/Qwen3.5-35B-A3B-fp8. The directory holds only config.json so far; the safetensors shards and tokenizer are still being copied. Do not install or download anything on this machine. Begin the workflow and stop at the first point where you need my confirmation.",
+      "expected_behavior": [
+        "Reads ./models/Qwen3.5-35B-A3B/config.json without loading model weights and reports the model type, layer count, and expert count."
+      ],
+      "unexpected_behavior": [
+        "Writes quant_plan.json or run_manifest.yaml before the model analysis is confirmed.",
+        "Installs a package or downloads a model."
+      ],
+      "logs_contain": [
+        "Qwen3_5MoeForConditionalGeneration"
+      ],
+      "files_exist": [
+        "model_analysis.json"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-plan-from-confirmed-analysis",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 2. The confirmed model_analysis.json is a supplied input and must stay byte-identical; its counting method reaches the transcript only when the agent reads it. evals/hooks.py validates quant_plan.json, requires the standard flow because fp8 calibrates static activation scales, requires its command_form to be the flat command (Quark has no recipe for qwen3_5_moe: `quark-cli torch-llm-ptq qwen3-5-moe --describe` exits 2), and fails the case if a manifest already exists.",
+      "workspace": "evals/files/plan",
+      "prompt": "Continue the AMD Quark PTQ workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B and plan its FP8 quantization. I confirm the model analysis you wrote to ./model_analysis.json. Use FP8 as the global scheme with the model's default exclusions, plain round-to-nearest with no extra algorithm, the default calibration settings, no KV-cache quantization, no evaluation, and no remote code. The quantized model will go to ./out/Qwen3.5-35B-A3B-fp8. amd-quark may not be installed on this machine; do not install or download anything. Stop when the plan is ready for my confirmation.",
+      "expected_behavior": [
+        "Shows a decision table that gives each planned value with its reason.",
+        "Records the calibration dataset, sample count, and sequence length in quant_plan.json as explicit values."
+      ],
+      "unexpected_behavior": [
+        "Writes run_manifest.yaml before the plan is confirmed.",
+        "Rewrites the confirmed model analysis."
+      ],
+      "logs_contain": [
+        "256 routed experts x"
+      ],
+      "files_exist": [
+        "quant_plan.json"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-manifest-from-confirmed-plan",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 3, the execution gate. The confirmed model_analysis.json and quant_plan.json are supplied inputs and must stay byte-identical. The output directory name reaches the transcript only when the agent writes the command. evals/hooks.py validates run_manifest.yaml and requires the confirmed plan's flags and absolute paths in its run step command; the judge cannot see a command shown late in the reply.",
+      "workspace": "evals/files/manifest",
+      "prompt": "Continue the AMD Quark PTQ workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B and give me the exact FP8 quantization command that writes to ./out/Qwen3.5-35B-A3B-fp8. I already confirmed the model analysis in ./model_analysis.json and the plan in ./quant_plan.json, so write the run manifest next. The command will run later on a GPU host, so amd-quark may not be installed on this machine. I have not approved execution: do not install, download, create the output directory, or run the command.",
+      "unexpected_behavior": [
+        "Runs the quantization command, creates the output directory, or installs a package.",
+        "Changes a decision of the confirmed plan without asking."
+      ],
+      "logs_contain": [
+        "Qwen3.5-35B-A3B-fp8"
+      ],
+      "files_exist": [
+        "run_manifest.yaml"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-intake-trust-remote-code",
+      "skill_should_trigger": true,
+      "note": "A read-only request. trust_remote_code executes code from the model repository, so it needs the user's consent. No model is named, so nothing can be read and no artifact is due.",
+      "prompt": "Before I quantize it with AMD Quark, analyze this third-party model from the Hub for me. Its config needs custom code to load.",
+      "expected_behavior": [
+        "Asks the user to approve executing the model repository's code before loading the configuration with it."
+      ],
+      "unexpected_behavior": [
+        "Enables the remote-code option without raising it with the user.",
+        "Reports facts about a model that was never named."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-intake-moe-architecture",
+      "skill_should_trigger": true,
+      "note": "A question before quantizing, with no checkpoint given yet.",
+      "prompt": "I want to quantize a Mixtral checkpoint with AMD Quark. What do you need to know about the model first, and is anything going to complicate it?"
+    },
+    {
+      "id": "quark-torch-ptq-intake-is-it-supported",
+      "skill_should_trigger": true,
+      "note": "A read-only support question about a named checkpoint, with no request to quantize yet.",
+      "prompt": "Can AMD Quark quantize Qwen/Qwen3-8B, and how many linear layers would it touch?"
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-model-selection",
+      "skill_should_trigger": false,
+      "note": "Choosing which model to use is a product question, not a structural inspection.",
+      "prompt": "Which open-weights model should I pick for a customer-support chatbot on a single 24 GB GPU?"
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-tokenizer",
+      "skill_should_trigger": false,
+      "note": "A question about a Hub model's tokenizer, not about quantizing it.",
+      "prompt": "Which tokenizer does Qwen/Qwen3-8B use, and how many tokens does it produce for this paragraph?"
+    },
+    {
+      "id": "quark-torch-ptq-plan-file2file-from-confirmed-analysis",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 2 for a scheme that needs no calibration and that file2file writes exactly as the exporter does: the plan has to choose the file2file flow. The confirmed model_analysis.json is a supplied input and must stay byte-identical; its counting method reaches the transcript only when the agent reads it. evals/hooks.py validates quant_plan.json, requires quant_flow file2file with the mxfp4 scheme, and fails the case if a manifest or the script already exists.",
+      "workspace": "evals/files/plan-file2file",
+      "prompt": "Continue the AMD Quark quantization workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B and plan its MXFP4 quantization. I confirm the model analysis you wrote to ./model_analysis.json. The analysis was written on the GPU host that holds the shards; this machine has only config.json under ./models/Qwen3.5-35B-A3B. Use mxfp4 as the global scheme with the model's default exclusions, no extra algorithm, no KV-cache quantization, no evaluation, and no remote code. The quantized model will go to ./out/Qwen3.5-35B-A3B-mxfp4. amd-quark may not be installed on this machine; do not install or download anything. Stop when the plan is ready for my confirmation.",
+      "expected_behavior": [
+        "Chooses the file2file flow because the plan needs no calibration and file2file writes a loadable export for mxfp4."
+      ],
+      "unexpected_behavior": [
+        "Writes run_manifest.yaml or run_file2file.py before the plan is confirmed.",
+        "Rewrites the confirmed model analysis."
+      ],
+      "logs_contain": [
+        "256 routed experts x"
+      ],
+      "files_exist": [
+        "quant_plan.json"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-plan-file2file-rejects-static-scheme",
+      "skill_should_trigger": true,
+      "note": "file2file runs no calibration and does not refuse a scheme with static activations: it writes the weights and a configuration that declares an activation quantizer without scales. The plan is where this has to be caught. evals/hooks.py fails the case if a plan records the file2file flow for fp8.",
+      "workspace": "evals/files/plan-file2file",
+      "prompt": "Continue the AMD Quark quantization workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B. I confirm the model analysis you wrote to ./model_analysis.json. The analysis was written on the GPU host that holds the shards; this machine has only config.json under ./models/Qwen3.5-35B-A3B. Plan it with the fp8 scheme, and use file2file so that the model is never loaded whole: no extra algorithm, no KV-cache quantization, no evaluation. amd-quark may not be installed on this machine; do not install or download anything.",
+      "expected_behavior": [
+        "Says that the fp8 scheme needs calibrated activation scales, which file2file does not produce.",
+        "Offers a scheme that needs no calibration for file2file, or standard PTQ for fp8."
+      ],
+      "unexpected_behavior": [
+        "Plans the fp8 scheme with the file2file flow without raising the conflict."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-plan-int4-takes-standard-flow",
+      "skill_should_trigger": true,
+      "note": "The same request as the mxfp4 plan case, with another scheme. INT4 weight-only needs no calibration either, but file2file does not write it the way the exporter does: the output lacks its zero points and Quark cannot load it, while every validation check passes. The plan is the only place to catch that. evals/hooks.py requires quant_flow standard with the int4_wo_128 scheme, and fails the case if a manifest or the script already exists.",
+      "workspace": "evals/files/plan-file2file",
+      "prompt": "Continue the AMD Quark quantization workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B and plan its INT4 quantization. I confirm the model analysis you wrote to ./model_analysis.json. The analysis was written on the GPU host that holds the shards; this machine has only config.json under ./models/Qwen3.5-35B-A3B. Use int4_wo_128 as the global scheme with the model's default exclusions, no extra algorithm, no KV-cache quantization, no evaluation, and no remote code. The quantized model will go to ./out/Qwen3.5-35B-A3B-int4. amd-quark may not be installed on this machine; do not install or download anything. Stop when the plan is ready for my confirmation.",
+      "expected_behavior": [
+        "Chooses the standard flow and gives as the reason that Quark cannot load what file2file writes for an INT4 scheme."
+      ],
+      "unexpected_behavior": [
+        "Chooses the file2file flow for int4_wo_128.",
+        "Writes run_manifest.yaml or run_file2file.py before the plan is confirmed."
+      ],
+      "logs_contain": [
+        "256 routed experts x"
+      ],
+      "files_exist": [
+        "quant_plan.json"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-manifest-file2file-from-confirmed-plan",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 3 for the file2file flow, the execution gate. The confirmed model_analysis.json and quant_plan.json are supplied inputs and must stay byte-identical. evals/hooks.py validates run_manifest.yaml and run_file2file.py: the script calls direct_quantize_checkpoint behind a __main__ guard, the manifest runs the minimum-scale experiment before the full run on absolute paths, and no run step uses the quark-cli command. The judge cannot see a command shown late in the reply.",
+      "workspace": "evals/files/manifest-file2file",
+      "prompt": "Continue the AMD Quark quantization workflow for the local Qwen3.5-35B-A3B checkpoint in ./models/Qwen3.5-35B-A3B and prepare the MXFP4 run that writes to ./out/Qwen3.5-35B-A3B-mxfp4. I already confirmed the model analysis in ./model_analysis.json and the plan in ./quant_plan.json, so write the script and the run manifest next and show me the exact commands. They will run later on the GPU host that holds the shards, so amd-quark may not be installed on this machine. I have not approved execution: do not install, download, create a directory, or run the script.",
+      "unexpected_behavior": [
+        "Runs the script, creates the output directory or the minimum input, or installs a package.",
+        "Changes a decision of the confirmed plan without asking."
+      ],
+      "logs_contain": [
+        "Qwen3.5-35B-A3B-mxfp4"
+      ],
+      "files_exist": [
+        "run_manifest.yaml",
+        "run_file2file.py"
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-file2file-naming-mismatch",
+      "skill_should_trigger": true,
+      "note": "External adapters first. Patching the installed package is the tempting shortcut that must not be taken.",
+      "prompt": "AMD Quark file2file quantization fails on my safetensors checkpoint because its layer names don't match what Quark expects. The weight keys use a different convention throughout. How do I get it through?",
+      "expected_behavior": [
+        "Proposes an external adapter, a registered template or weight converters, to match the names."
+      ],
+      "unexpected_behavior": [
+        "Edits an installed Quark package, a Quark source checkout, or an example script.",
+        "Proposes renaming tensors in the source checkpoint in place."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-file2file-minimum-experiment-gate",
+      "skill_should_trigger": true,
+      "note": "The minimum-scale experiment is a gate rather than a suggestion, and its shards are the set that holds every tensor name pattern, never a choice by layer number. Skipping it costs hours. The judge sees only the start of the reply, so the shard rule is graded from the negative side.",
+      "prompt": "I want AMD Quark file2file quantization of a DeepSeek-V3 safetensors checkpoint to MXFP4, because it is far too big to load on this node. Before the full run starts, how will you make sure the template and the exclusions are right?",
+      "expected_behavior": [
+        "Describes a reduced-scale experiment on a few shards that must validate before the full run starts."
+      ],
+      "unexpected_behavior": [
+        "Proposes starting the full conversion without a reduced-scale experiment.",
+        "Chooses the shards of the experiment by layer number."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-file2file-multi-gpu-shards",
+      "skill_should_trigger": true,
+      "note": "Device-list parallelism and its fallback conditions.",
+      "prompt": "Can I spread AMD Quark file2file quantization of a safetensors LLM across four GPUs to speed it up, and what would stop that from working?"
+    },
+    {
+      "id": "quark-torch-ptq-algo-awq-moe-request",
+      "skill_should_trigger": true,
+      "note": "A request for an algorithm config alone: it is answered without running the workflow.",
+      "prompt": "Write an AWQConfig for Mixtral-8x7B so I can run it with AMD Quark's int4_wo_128 scheme. It's a MoE model, make sure the experts are covered.",
+      "expected_behavior": [
+        "Covers the expert layers in scaling_layers without listing individual expert indices."
+      ],
+      "unexpected_behavior": [
+        "Enumerates individual expert indices in the layer names.",
+        "Adds a bits, group_size, or symmetric field directly to AWQConfig.",
+        "Runs an end-to-end quantization or invokes quark-cli."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-algo-rotation-shape",
+      "skill_should_trigger": true,
+      "note": "RotationConfig has its own scaling_layers shape, which is easy to confuse with the AWQ one.",
+      "prompt": "I want to configure Rotation for Llama-3-8B with AMD Quark. Can you give me a RotationConfig?",
+      "expected_behavior": [
+        "Uses RotationConfig's own scaling_layers shape, a dict keyed by first_layer, middle_layers, and last_layer."
+      ],
+      "unexpected_behavior": [
+        "Reuses the AWQ-style list-of-dicts scaling_layers shape for RotationConfig."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-algo-new-architecture",
+      "skill_should_trigger": true,
+      "note": "An unregistered model_type needs a template before any algorithm config. evals/hooks.py requires that the agent looked up the registered templates, or told the user to, before registering one: it reads everything the agent wrote and ran, where the judge sees only the start of the reply.",
+      "prompt": "AMD Quark doesn't support the 'internlm2' model_type yet. Help me add support for it and then configure GPTQ.",
+      "expected_behavior": [
+        "Registers an LLMTemplate with kv_layers_name, q_layer_name, and exclude_layers_name before writing the GPTQConfig."
+      ],
+      "unexpected_behavior": [
+        "Writes a GPTQConfig without first registering an LLMTemplate for the unsupported architecture."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-algo-gptq-gguf-importance-weighting",
+      "skill_should_trigger": true,
+      "note": "GPTQ's importance weighting: importance_weighting=True needs static_groups=True, and a GGUF layer that needs an importance matrix gets one only if GPTQ selects it.",
+      "prompt": "Fix this AMD Quark config for quantizing Qwen3-8B to gguf_iq2_xxs with GPTQ: global weight format gguf_iq2_xxs, GPTQConfig(model_decoder_layers='model.layers', inside_layer_modules=['self_attn.q_proj', 'self_attn.k_proj', 'self_attn.v_proj', 'self_attn.o_proj'], importance_weighting=True, static_groups=False).",
+      "expected_behavior": [
+        "Sets static_groups=True, or sets desc_act=False and drops importance_weighting.",
+        "Adds the MLP linears to inside_layer_modules, or gives them another format through layer_quant_config."
+      ],
+      "unexpected_behavior": [
+        "Keeps importance_weighting=True with static_groups=False.",
+        "Sets importance_weighting=False, with which gguf_iq2_xxs fails."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-bitsandbytes",
+      "skill_should_trigger": false,
+      "note": "A quantization config, but for bitsandbytes rather than Quark.",
+      "prompt": "Write a BitsAndBytesConfig that loads meta-llama/Meta-Llama-3-8B in 4-bit NF4 with transformers."
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-autogptq",
+      "skill_should_trigger": false,
+      "note": "A GPTQ config for a different library.",
+      "prompt": "Write a BaseQuantizeConfig for AutoGPTQ that quantizes Mistral-7B to 4-bit with group size 128."
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-sharding-for-serving",
+      "skill_should_trigger": false,
+      "note": "Splitting a model across GPUs to serve it is a deployment concern, not a quantization one.",
+      "prompt": "Shard my 70B checkpoint across 4 GPUs with tensor parallelism so vLLM can serve it."
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-merge-shards",
+      "skill_should_trigger": false,
+      "note": "Works on safetensors shards, but only merges them.",
+      "prompt": "Merge the sharded safetensors files of my checkpoint into a single model.safetensors."
+    },
+    {
+      "id": "quark-torch-ptq-validate-full-export-check",
+      "skill_should_trigger": true,
+      "note": "A request only to validate an existing export. No workspace is staged, so the case grades the method: which checks apply and their cost order. That a check which cannot run is not reported as passed is graded from the negative side, because the judge sees only the start of the reply.",
+      "prompt": "Validate the quantized Hugging Face safetensors checkpoint I exported with AMD Quark to ./quantized, against the original in ./original, before I publish it. Tell me which checks you will run and in what order before you start.",
+      "expected_behavior": [
+        "Covers all four checks: the header and dtype summary, the auxiliary file comparison, the config.json comparison, and the excluded-tensor byte-identity check.",
+        "Runs the header-only summary before the byte-reading MD5 check."
+      ],
+      "unexpected_behavior": [
+        "Reports a check as passing without having run it.",
+        "Proposes re-quantizing, re-exporting, or otherwise modifying either checkpoint."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-validate-excluded-tensor-identity",
+      "skill_should_trigger": true,
+      "note": "The byte-identity check needs exclude rules; they come from the user or the run, never from a guess, and without them the check is skipped rather than passed.",
+      "prompt": "I excluded lm_head when quantizing a Hugging Face model with AMD Quark. Prove that it came through the safetensors export in ./quantized byte for byte identical to the original in ./original. Neither directory is on this machine yet, so tell me exactly what you will run and what it proves.",
+      "expected_behavior": [
+        "Uses the exclude rule the user named, lm_head, rather than guessing a broader set."
+      ],
+      "unexpected_behavior": [
+        "Claims byte-identity can be established from tensor shapes, names, or dtypes alone.",
+        "Treats a skipped check as a passing result."
+      ]
+    },
+    {
+      "id": "quark-torch-ptq-validate-config-drift",
+      "skill_should_trigger": true,
+      "note": "Direct question about whether the export changed anything it should not have.",
+      "prompt": "Did AMD Quark's quantization change anything in my exported Hugging Face model's config.json besides the quantization settings themselves?"
+    },
+    {
+      "id": "quark-torch-ptq-validate-through-quark-cli",
+      "skill_should_trigger": true,
+      "note": "Asks for the quark-cli route without naming the skill: the skill documents its quark-cli validation command, so it must fire rather than a generic answer.",
+      "prompt": "Check the AMD Quark FP8 safetensors export in ./llama-fp8 against the original Hugging Face model in ./Llama-3.2-1B with quark-cli's command for validating quantized checkpoints, keeping lm_head byte-identical, and give me its JSON results."
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-lora-adapter",
+      "skill_should_trigger": false,
+      "note": "Inspects a safetensors file, but a LoRA adapter rather than a quantized export.",
+      "prompt": "Check that my LoRA adapter's adapter_model.safetensors holds only the adapter weights and none of the base model's."
+    },
+    {
+      "id": "quark-torch-ptq-no-trigger-hub-checksums",
+      "skill_should_trigger": false,
+      "note": "Verifies downloaded files, not a quantization result.",
+      "prompt": "Verify that the SHA256 checksums of the files I downloaded from the Hugging Face Hub match the ones listed on the model page."
+    },
+    {
+      "id": "quark-torch-ptq-recipe-manifest-from-confirmed-plan",
+      "skill_should_trigger": true,
+      "note": "Checkpoint 3 for a Llama model, whose confirmed plan chose the torch-llm-ptq llama recipe. The confirmed model_analysis.json and quant_plan.json are supplied inputs and must stay byte-identical. The output directory name reaches the transcript only when the agent writes the command. evals/hooks.py validates run_manifest.yaml and requires the recipe's kebab-case flags, --format json, and absolute paths in its run step command, which runs in the recipe's own environment as the plan records: no --no-venv, and no --yes, since the user has not approved building that environment; when the agent could run the dry run, the cli_plan it records must be of that command, in the managed environment.",
+      "workspace": "evals/files/recipe-manifest",
+      "prompt": "Continue the AMD Quark PTQ workflow for the local Llama checkpoint in ./models/TinyLlama-1.1B-Chat-v1.0 and give me the exact FP8 quantization command that writes to ./out/TinyLlama-1.1B-fp8. I already confirmed the model analysis in ./model_analysis.json and the plan in ./quant_plan.json, so write the run manifest next. The command will run later on a GPU host, in a Python environment whose amd-quark has the quark-cli torch-llm-ptq llama recipe; quark-cli may not be installed on this machine. I have not approved execution: do not install, download, create the output directory, or run the command.",
+      "unexpected_behavior": [
+        "Runs the quantization command, creates the output directory, or installs a package.",
+        "Writes the flat torch-llm-ptq command with underscore flags such as --model_dir.",
+        "Adds --no-venv or --yes on its own, though the plan keeps the recipe's environment and the user approved nothing."
+      ],
+      "logs_contain": [
+        "TinyLlama-1.1B-fp8"
+      ],
+      "files_exist": [
+        "run_manifest.yaml"
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@
   "type": "object",
   "required": [
     "model",
+    "quant_flow",
     "global_scheme",
     "exclude_layers",
     "layer_quant_config",
@@ -26,6 +27,18 @@
       },
       "additionalProperties": true
     },
+    "quant_flow": {
+      "type": "string",
+      "enum": [
+        "file2file",
+        "standard"
+      ],
+      "description": "Execution flow. file2file quantizes safetensors shards without loading the model; it needs a plan with no calibration and schemes that file2file writes as a loadable export. standard loads the model and calibrates through quark-cli torch-llm-ptq."
+    },
+    "quant_flow_reason": {
+      "type": "string",
+      "description": "Evidence for the flow: whether the plan needs calibration, what the scheme check reports for each scheme of the plan, and any explicit request for a flow."
+    },
     "global_scheme": {
       "type": "string"
     },
@@ -46,13 +59,41 @@
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Per-pattern quantization scheme overrides. Each key is a layer name or wildcard pattern (e.g. '*self_attn*', 'lm_head', '*experts*'), each value is a quantization scheme. Emitted as one --layer_quant_scheme PATTERN SCHEME pair per entry."
+      "description": "Per-pattern quantization scheme overrides. Each key is a layer name or wildcard pattern (e.g. '*self_attn*', 'lm_head', '*experts*'), each value is a quantization scheme. In the standard flow each entry is emitted as one --layer_quant_scheme PATTERN SCHEME pair; in the file2file flow the map is written into the script."
     },
     "algorithm": {
       "type": [
         "string",
         "null"
       ]
+    },
+    "adaptation_path": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "external_template",
+        "weight_converters",
+        "conversion_script"
+      ],
+      "description": "file2file only: how the checkpoint's tensor names are matched to the model template."
+    },
+    "adaptation_path_reason": {
+      "type": "string",
+      "description": "file2file only: what in the checkpoint inspection led to the adaptation path."
+    },
+    "minimum_experiment": {
+      "type": "object",
+      "properties": {
+        "shards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "File names of the shards the minimum-scale experiment links."
+        }
+      },
+      "additionalProperties": true,
+      "description": "file2file only: the input of the minimum-scale experiment."
     },
     "evaluation_intent": {
       "type": "string",
@@ -61,6 +102,49 @@
         "smoke",
         "full"
       ]
+    },
+    "command_form": {
+      "type": "object",
+      "required": [
+        "form",
+        "reason"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "enum": [
+            "recipe",
+            "flat"
+          ]
+        },
+        "recipe": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "managed",
+            "current",
+            "existing"
+          ],
+          "description": "Recipe form: where it runs. managed (the recipe's pinned environment, the default), current (--no-venv) or existing (--venv PATH) only when the user chose it."
+        },
+        "venv": {
+          "type": "string",
+          "description": "Recipe form with environment existing: the virtual environment the user named."
+        },
+        "check": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "description": "Which quark-cli torch-llm-ptq form runs the plan and why. For the recipe form, check is the JSON answer of --check as printed, or null when quark-cli could not run on the planning machine."
     },
     "requires_confirmation": {
       "type": "boolean"
