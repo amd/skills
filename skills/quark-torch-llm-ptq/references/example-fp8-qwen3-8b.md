@@ -2,7 +2,8 @@
 
 This walkthrough shows `quark-torch-ptq` using its local workflow references
 and the installed `quark-cli`. Values discovered from model configuration are
-shown as run-specific evidence, not universal constants.
+shown as run-specific evidence, not universal constants. FP8 takes the standard
+flow, because the `fp8` scheme calibrates static activation scales.
 
 ```text
 User: "Quantize Qwen/Qwen3-8B with FP8 and write it to
@@ -27,6 +28,7 @@ Step 2 — Quantization plan
 
   | Decision            | Value       | Reason                         |
   |---------------------|-------------|--------------------------------|
+  | quant_flow          | standard    | fp8 activations need calibration|
   | global_scheme       | fp8         | User requested FP8             |
   | kv_cache_scheme     | null        | Not requested                  |
   | exclude_layers      | <template>  | Preserve model-specific default|
@@ -72,8 +74,12 @@ Inspect the actual output instead of assuming filenames, size, or metrics:
   Model files:  <observed safetensors/config/tokenizer files>
   Total size:   <measured value>
   Format:       Hugging Face SafeTensors
+  Validation:   <ok / FAIL / skipped for each of the four checks>
 
-Update run_manifest.yaml with observed results.
+Write validation_report.md and validation_report.json, and update
+run_manifest.yaml with observed results. The source is a Hub repository, so
+the checks that compare against it use the snapshot the run left in the local
+cache, and are reported as skipped when no snapshot is there.
 
 CHECKPOINT 4: "Does this verified output meet your request?"
 ```
@@ -82,3 +88,10 @@ If this model requires custom remote code, stop during intake, explain the
 risk, and omit `--no_trust_remote_code` only after approval. If the user
 changes calibration or requests KV-cache quantization, return to Checkpoint 2
 and regenerate the plan and command.
+
+A request for a scheme that needs no calibration and that file2file writes as
+a loadable export, such as `mxfp4` or `ptpc_fp8`, takes the file2file flow
+instead. Step 2 then records `quant_flow: file2file` with no calibration
+settings, and Step 3 shows `run_file2file.py` and its two commands, the
+minimum-scale experiment and the full run, in place of the CLI command. See
+[`file2file.md`](file2file.md).

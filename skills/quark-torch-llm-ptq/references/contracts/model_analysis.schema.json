@@ -38,6 +38,30 @@
       },
       "additionalProperties": true
     },
+    "checkpoint": {
+      "type": "object",
+      "description": "Facts read from the safetensors headers and the index, without loading tensors. Omit what could not be read.",
+      "properties": {
+        "location": {
+          "type": "string",
+          "enum": [
+            "local",
+            "hub"
+          ]
+        },
+        "safetensors_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "has_index": {
+          "type": "boolean"
+        },
+        "source_format": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "quantization_targets": {
       "type": "object",
       "required": [
@@ -50,7 +74,8 @@
           "minimum": 0
         },
         "has_non_linear_experts": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "True when expert weights are stored fused, as one tensor per layer, rather than as one Linear weight per expert."
         },
         "exclude_defaults": {
           "type": "array",

@@ -1,0 +1,37 @@
+{
+  "model": {
+    "model_type": "qwen3_5_moe",
+    "analysis_ref": "model_analysis.json"
+  },
+  "quant_flow": "file2file",
+  "quant_flow_reason": "mxfp4 quantizes activations dynamically, and the plan has no algorithm and no KV-cache quantization, so nothing needs calibration; the weights are safetensors.",
+  "global_scheme": "mxfp4",
+  "kv_cache_scheme": null,
+  "exclude_layers": [
+    "lm_head",
+    "model.visual.*",
+    "mtp.*",
+    "*mlp.gate",
+    "*shared_expert_gate*",
+    "*.linear_attn.*",
+    "*.self_attn.*",
+    "*.shared_expert.*"
+  ],
+  "exclude_layers_source": "qwen3_5_moe template defaults; the script keeps them by passing exclude_layers=None",
+  "layer_quant_config": {},
+  "algorithm": null,
+  "adaptation_path": "direct",
+  "adaptation_path_reason": "The tensor names match the qwen3_5_moe template, whose f2f_weight_converters split the fused expert tensors.",
+  "minimum_experiment": {
+    "shards": [
+      "model.safetensors-00001-of-00014.safetensors",
+      "model.safetensors-00009-of-00014.safetensors",
+      "model.safetensors-00013-of-00014.safetensors",
+      "model.safetensors-00014-of-00014.safetensors"
+    ]
+  },
+  "output_format": "hf_format",
+  "evaluation_intent": "none",
+  "device_strategy": "single accelerator",
+  "requires_confirmation": false
+}
