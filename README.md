@@ -120,6 +120,7 @@ Run and optimize on AMD Instinct GPUs and EPYC CPUs.
 | [`intellikit-linex-profiling`](https://github.com/amd/skills/blob/main/skills/intellikit-linex-profiling/SKILL.md) | Profile GPU kernels at source-line granularity, with cycle-level timing and stall analysis mapped to each line. | [IntelliKit](https://github.com/AMDResearch/intellikit) |
 | [`intellikit-metrix-profiling`](https://github.com/amd/skills/blob/main/skills/intellikit-metrix-profiling/SKILL.md) | Profile GPU kernels and get human-readable metrics: bandwidth, cache hit rates, coalescing, FLOPS, and timing. | [IntelliKit](https://github.com/AMDResearch/intellikit) |
 | [`intellikit-nexus-trace`](https://github.com/amd/skills/blob/main/skills/intellikit-nexus-trace/SKILL.md) | Intercept HSA packets from a running process to extract each kernel's assembly and HIP source into a structured trace. | [IntelliKit](https://github.com/AMDResearch/intellikit) |
+| [`intellikit-omniprobe-memory-access`](https://github.com/amd/skills/blob/main/skills/intellikit-omniprobe-memory-access/SKILL.md) | Pinpoint the source lines of a GPU kernel with uncoalesced global accesses or LDS bank conflicts, and measure how much each one costs. | [IntelliKit](https://github.com/AMDResearch/intellikit) |
 
 ## What is a skill?
 
