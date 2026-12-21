@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tuning_plan",
+  "description": "The single source of every user decision in an accuracy-tuning run. Written in Step 1, extended in Steps 2-3, and frozen (requires_confirmation=false) at the execution checkpoint.",
+  "type": "object",
+  "required": [
+    "workflow",
+    "model",
+    "user_code",
+    "metric",
+    "target",
+    "deployment_target",
+    "search_space",
+    "run",
+    "requires_confirmation"
+  ],
+  "properties": {
+    "workflow": {
+      "const": "quark-onnx-accuracy-tuning"
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute path of the float .onnx."
+        },
+        "sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "user_code": {
+      "type": "object",
+      "required": [
+        "reader_file",
+        "evaluator_file"
+      ],
+      "properties": {
+        "reader_file": {
+          "type": "string",
+          "description": "Absolute path of the file defining make_calib_reader()."
+        },
+        "reader_factory": {
+          "type": "string",
+          "default": "make_calib_reader"
+        },
+        "evaluator_file": {
+          "type": "string",
+          "description": "Absolute path of the file defining evaluate(model_path) -> float."
+        },
+        "evaluator_function": {
+          "type": "string",
+          "default": "evaluate"
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": [
+        "name",
+        "higher_is_better"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "higher_is_better": {
+          "type": "boolean"
+        },
+        "scale": {
+          "enum": [
+            "percent",
+            "fraction",
+            "other"
+          ],
+          "description": "percent/fraction enable the binomial noise floor."
+        },
+        "eval_samples": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "reference_float": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Published or previously measured float accuracy."
+        },
+        "reference_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_tolerance": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "absolute",
+            "max_drop_abs",
+            "max_drop_rel"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "not": {
+              "const": "none"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "deployment_target": {
+      "enum": [
+        "cpu",
+        "cuda",
+        "rocm",
+        "npu_cnn",
+        "npu_transformer"
+      ]
+    },
+    "user_baseline": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "quantized_model": {
+          "type": "string"
+        },
+        "script": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reported_metric": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "params": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The user's config translated into search-space params, seeded into the space."
+        }
+      }
+    },
+    "dtype_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "activation",
+          "weight"
+        ],
+        "properties": {
+          "activation": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "option",
+          "values",
+          "reason",
+          "accepted"
+        ],
+        "properties": {
+          "option": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "search_space": {
+      "type": "object",
+      "description": "AutoSearchPro search_space format. Top-level lists are dimensions; dicts carrying only_if are conditional groups. algorithms/adaround_params/adaquant_params form the stage-2 block.",
+      "required": [
+        "activation",
+        "weight"
+      ],
+      "additionalProperties": {
+        "type": [
+          "array",
+          "object"
+        ]
+      }
+    },
+    "finetune": {
+      "type": "object",
+      "properties": {
+        "n_trials": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "properties": {
+        "dtype_rank": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "manual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "workdir"
+      ],
+      "properties": {
+        "workdir": {
+          "type": "string"
+        },
+        "keep_models": {
+          "enum": [
+            "best",
+            "all"
+          ],
+          "default": "best"
+        },
+        "allow_options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options to accept even though the source probe found no reader for them. Use only after confirming in the Quark docs that the option exists."
+        },
+        "max_identical_failures": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "After this many configs fail with the same error, skip the remaining configs that share the failing settings; stop if the failing configs share none."
+        }
+      }
+    },
+    "baseline_accepted": {
+      "type": "boolean",
+      "description": "Set at Checkpoint 2 when the user accepts a baseline the script could not fully verify."
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "quark_install_result",
-  "description": "Outcome of quark-install, including the selected compute mode and verification results.",
+  "description": "Outcome of quark-install, including the selected compute mode, the PyTorch or ONNX Runtime change, and verification results.",
   "type": "object",
   "required": [
     "status",
@@ -74,6 +74,33 @@
         },
         "cpu_mode_confirmed": {
           "type": "boolean"
+        },
+        "onnx_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "onnxruntime_package": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "onnxruntime_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "onnxruntime_providers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": true
@@ -82,10 +109,16 @@
       "type": "object",
       "properties": {
         "onnxruntime": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "llm_ptq_deps": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "additionalProperties": true
@@ -121,6 +154,12 @@
           ]
         },
         "pip_check_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "onnxruntime_provider_ok": {
           "type": [
             "boolean",
             "null"

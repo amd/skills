@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "search_plan",
+  "description": "Confirmed AutoSearchPro search plan. Distinct from a single-configuration quantization plan: it records a space to explore, a budget, and a scoring rule rather than one fixed configuration.",
+  "type": "object",
+  "required": [
+    "model",
+    "search_space_source",
+    "sampler",
+    "requested_trials",
+    "effective_trials",
+    "calibration",
+    "output_dir",
+    "requires_confirmation"
+  ],
+  "properties": {
+    "model": {
+      "type": "object",
+      "required": [
+        "model_type",
+        "analysis_ref"
+      ],
+      "properties": {
+        "model_type": {
+          "type": "string",
+          "description": "Always 'onnx' for this workflow."
+        },
+        "analysis_ref": {
+          "type": "string",
+          "description": "Path to the model_analysis.json this plan is built on."
+        }
+      },
+      "additionalProperties": true
+    },
+    "search_space_source": {
+      "type": "string",
+      "description": "A preset name validated against the installed mapping, or 'custom'."
+    },
+    "deployment_target": {
+      "type": "string",
+      "enum": [
+        "cpu",
+        "cuda",
+        "rocm",
+        "npu_cnn",
+        "npu_transformer"
+      ]
+    },
+    "sampler": {
+      "type": "string",
+      "description": "An installed sampler name, or 'Grid' for the separate enumeration path."
+    },
+    "requested_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The budget asked for, before clamping."
+    },
+    "effective_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The budget that will actually run after the discrete-space clamp. Must be shown to the user when it differs from requested_trials."
+    },
+    "clamp_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why effective_trials differs from requested_trials, or null when they match."
+    },
+    "discrete_space_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contains_continuous": {
+      "type": "boolean"
+    },
+    "two_stage_search": {
+      "type": "boolean"
+    },
+    "stage1_grid_trials": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Trials the unbounded calibration grid adds when two_stage_search is enabled; null when it is not."
+    },
+    "estimated_trial_models": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total quantized .onnx files expected on disk."
+    },
+    "estimated_disk_gb": {
+      "type": "number",
+      "minimum": 0
+    },
+    "search_metric": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A built-in metric name, or null when a custom evaluator is used. Null with no evaluator falls back to L2."
+    },
+    "search_evaluator": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Description of the custom evaluator callable and what it returns, or null."
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "minimize",
+        "maximize"
+      ]
+    },
+    "n_jobs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "calibration": {
+      "type": "object",
+      "required": [
+        "data_source"
+      ],
+      "properties": {
+        "data_source": {
+          "type": "string"
+        },
+        "data_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "eval_data_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A separate evaluation slice, or null to reuse the calibration data for scoring."
+    },
+    "devices": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Resolved fast-finetune device placement after gating against the real environment."
+    },
+    "output_dir": {
+      "type": "string"
+    },
+    "temp_dir": {
+      "type": "string"
+    },
+    "study_storage_db": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "load_study_if_exists": {
+      "type": "boolean"
+    },
+    "plot_results": {
+      "type": "boolean"
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

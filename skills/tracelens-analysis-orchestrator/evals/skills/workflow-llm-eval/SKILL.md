@@ -1,9 +1,3 @@
-<!--
-Copyright (c) 2026 Advanced Micro Devices, Inc. All rights reserved.
-
-See LICENSE for license information.
--->
-
 ---
 name: workflow-llm-eval
 description: >-
@@ -12,6 +6,12 @@ description: >-
   Use when the user asks for a workflow LLM eval, eval 11, or Appendix hardware
   reference scoring. Scripted evals 8–10, 12 live in workflow_scripted_evals.py.
 ---
+
+<!--
+Copyright (c) 2026 Advanced Micro Devices, Inc. All rights reserved.
+
+See LICENSE for license information.
+-->
 
 # Workflow LLM eval
 

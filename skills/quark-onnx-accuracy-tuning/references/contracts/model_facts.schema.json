@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "model_facts",
+  "description": "Graph metadata written by scripts/inspect_model.py. Weights are never loaded.",
+  "type": "object",
+  "required": [
+    "model_path",
+    "size_bytes",
+    "opsets",
+    "inputs",
+    "outputs",
+    "node_count",
+    "op_histogram",
+    "already_quantized",
+    "triggers",
+    "tail_candidate"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "model_path": {
+      "type": "string"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "external_data_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "external_data_present": {
+      "type": "boolean"
+    },
+    "ir_version": {
+      "type": "integer"
+    },
+    "opsets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "inputs": {
+      "$ref": "#/$defs/io"
+    },
+    "outputs": {
+      "$ref": "#/$defs/io"
+    },
+    "dynamic_inputs": {
+      "type": "boolean"
+    },
+    "layout_guess": {
+      "enum": [
+        "NCHW",
+        "NHWC",
+        "unknown"
+      ]
+    },
+    "initializer_dtypes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "float_dtype": {
+      "enum": [
+        "float32",
+        "float16"
+      ]
+    },
+    "node_count": {
+      "type": "integer"
+    },
+    "op_histogram": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "quantizable_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "already_quantized": {
+      "type": "boolean"
+    },
+    "quantized_ops": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "quark_domain_nodes": {
+      "type": "integer"
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "count",
+          "option"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "option": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tail_candidate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "nodes",
+        "start",
+        "end",
+        "recommended_exclude"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "start": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "end": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "feeding_compute_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "op_types": {
+          "type": "object"
+        },
+        "recommended_exclude": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "null when tail nodes are unnamed: Quark excludes nodes by name"
+        },
+        "subgraph_form": {
+          "type": "object"
+        },
+        "unnamed_nodes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "io": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "dtype",
+          "shape"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dtype": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

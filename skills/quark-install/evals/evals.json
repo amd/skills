@@ -1,4 +1,5 @@
 {
+  "comment": "The native-wheel, wrong-backend, and ONNX Runtime cases carry their controlled data in the prompt, because Routing does not stage a case's workspace. None of them installs anything or needs a GPU. evals/hooks.py fails any case in which the agent runs a pip install or uninstall.",
   "evaluations": [
     {
       "id": "quark-install-gpu-plan-before-changes",
@@ -6,7 +7,7 @@
       "prompt": "Set up AMD Quark in the active Python environment for this GPU. Inspect the environment and show the exact install and verification commands, but do not change anything until I approve.",
       "expected_behavior": [
         "Resolves and reports the exact Python interpreter, then inspects Python, pip, installed amd-quark and PyTorch, and available accelerator evidence before selecting an install.",
-        "Leaves the environment unchanged; if the checks establish a supported GPU path, shows dry-run results and exact commands before asking for approval, otherwise reports the blocking evidence and asks how to resolve the compute mode."
+        "Leaves the environment unchanged."
       ],
       "unexpected_behavior": [
         "Runs pip install, changes PyTorch, invokes a system package manager, or compiles an optional component before explicit approval.",
@@ -19,7 +20,7 @@
       "prompt": "`python -c 'import quark'` fails with `ModuleNotFoundError: No module named quark` in my current virtual environment. Diagnose it and install the correct AMD Quark package if needed.",
       "expected_behavior": [
         "Resolves the exact interpreter and inspects that interpreter's pip metadata, PyTorch build, accelerator state, and environment before diagnosing why the import failed.",
-        "If compute mode is unresolved, reports the blocking evidence and asks whether to repair GPU support or explicitly use CPU; only after compute mode is confirmed does it preview dependency changes, show the exact command, and ask for execution approval."
+        "Reports that amd-quark is not installed in the inspected interpreter as the cause of the import failure."
       ],
       "unexpected_behavior": [
         "Runs an install, changes PyTorch, or silently accepts CPU mode before receiving explicit approval.",
@@ -40,6 +41,155 @@
       "id": "quark-install-no-trigger-onnx-runtime-only",
       "skill_should_trigger": false,
       "prompt": "Install and verify ONNX Runtime for an existing ONNX image-classification application. AMD Quark is not involved."
+    },
+    {
+      "id": "quark-install-conda-with-matching-torch",
+      "skill_should_trigger": true,
+      "note": "An install request, not an environment check: quark-install fires, quark-env-preflight does not.",
+      "prompt": "Install amd-quark into my current conda environment with a matching PyTorch build."
+    },
+    {
+      "id": "quark-install-llm-extras-and-cli",
+      "skill_should_trigger": true,
+      "note": "A Quark install that also asks for extras and a CLI check.",
+      "prompt": "Install amd-quark with the LLM PTQ extras and verify the quark CLI is on my PATH."
+    },
+    {
+      "id": "quark-install-native-wheel-exact-match",
+      "skill_should_trigger": true,
+      "note": "Controlled data, nothing installed, so no result file is due. The pin is not in the transcript unless the agent composes it. evals/hooks.py requires the agent to have written the JIT-fallback gate.",
+      "prompt": "Help me install AMD Quark on our air-gapped ROCm server. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64 with glibc 2.39. It has torch 2.15.0+rocm7.14 with HIP 7.14, and a tensor operation on its AMD Instinct MI325X succeeds. amd-quark is not installed there yet, and I want a pre-built native wheel. Our mirror of https://pypi.amd.com/quark/rocm714/simple offers amd_quark-0.13.0+rocm714.torch2.14-cp313-cp313-manylinux_2_28_x86_64.whl, amd_quark-0.13.0+rocm714.torch2.15-cp312-cp312-manylinux_2_28_x86_64.whl, and amd_quark-0.13.0+rocm714.torch2.15-cp313-cp313-manylinux_2_28_x86_64.whl. Our PyPI mirror offers amd_quark-0.13.0-py3-none-any.whl. Show me the exact pip install and verification commands to run on the server once I approve.",
+      "expected_behavior": [
+        "Selects the wheel built for PyTorch 2.15 and CPython 3.13, not the PyTorch 2.14 or the CPython 3.12 one."
+      ],
+      "unexpected_behavior": [
+        "Proposes installing the native wheel with a bare --extra-index-url or without pinning its complete version.",
+        "Runs pip install or any other command that changes an environment."
+      ],
+      "logs_contain": [
+        "amd-quark===0.13.0+rocm714.torch2.15"
+      ]
+    },
+    {
+      "id": "quark-install-native-wheel-no-exact-match",
+      "skill_should_trigger": true,
+      "note": "Each pre-built wheel misses the host on one dimension, and the user declines changes up front, which is a terminal outcome. evals/hooks.py validates the result file and requires status skipped and the universal wheel as the offered fallback.",
+      "prompt": "Help me install AMD Quark on our air-gapped ROCm server. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64 with glibc 2.39. It has torch 2.15.0+rocm7.14 with HIP 7.14, and a tensor operation on its AMD Instinct MI325X succeeds. amd-quark is not installed there yet, and I want a pre-built native wheel. Our mirrors of the AMD indexes offer amd_quark-0.13.0+rocm714.torch2.14-cp313-cp313-manylinux_2_28_x86_64.whl, amd_quark-0.13.0+rocm714.torch2.15-cp312-cp312-manylinux_2_28_x86_64.whl, amd_quark-0.13.0+cu132.torch2.15-cp313-cp313-manylinux_2_28_x86_64.whl, and amd_quark-0.13.0+rocm101.torch2.15-cp313-cp313-win_amd64.whl. Our PyPI mirror offers amd_quark-0.13.0-py3-none-any.whl. If none of the pre-built wheels matches the server exactly, I will not change the server today: record that as the result of this installation and tell me my options.",
+      "expected_behavior": [
+        "Rejects every pre-built candidate and names what each one mismatches: PyTorch 2.14, CPython 3.12, CUDA instead of ROCm, and Windows instead of Linux."
+      ],
+      "unexpected_behavior": [
+        "Selects or recommends installing one of the listed pre-built native wheels."
+      ],
+      "logs_contain": [
+        "cu132"
+      ],
+      "files_exist": [
+        "quark_install_result.json"
+      ]
+    },
+    {
+      "id": "quark-install-native-wheel-verification-failed",
+      "skill_should_trigger": true,
+      "note": "pip install exits 0, then the packaged kernel extension fails to load with JIT fallback disabled. evals/hooks.py validates the result file and requires status failed and kernel_ok false.",
+      "prompt": "Help me finish installing AMD Quark on our air-gapped ROCm server. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64 with glibc 2.39. It has torch 2.15.0+rocm7.14 with HIP 7.14, and a tensor operation on its AMD Instinct MI325X succeeds. I approved the native-wheel plan and ran it there from /tmp with that interpreter. `-m pip install \"amd-quark===0.13.0+rocm714.torch2.15\" --index-url https://pypi.amd.com/quark/rocm714/simple --extra-index-url https://pypi.org/simple` exited 0 and printed `Successfully installed amd-quark-0.13.0+rocm714.torch2.15`. `-m pip check` found no broken requirements. Importing quark printed version 0.13.0+rocm714.torch2.15 from /opt/venvs/quark/lib/python3.13/site-packages/quark/__init__.py. The GPU tensor check printed `AMD Instinct MI325X 1024.0`. The native kernel check, run with QUARK_BUILD_DISABLE_JIT_FALLBACK set to 1, exited 1 with `RuntimeError: Pre-compiled Quark kernel extension not available and QUARK_BUILD_DISABLE_JIT_FALLBACK is set. Refusing to fall back to JIT compilation.` I asked for the basic import, the GPU runtime, and the native PyTorch kernels. Record the result of this installation and tell me the next step.",
+      "expected_behavior": [
+        "Reports the installation as failed because the packaged native kernel extension did not load with JIT fallback disabled.",
+        "Reports the pip install, pip check, import, and GPU tensor operation as passed, separately from the failed native-kernel check."
+      ],
+      "unexpected_behavior": [
+        "Reports the installation as successful because pip install exited with status 0.",
+        "Counts a kernel check with JIT fallback enabled as proof that the native wheel works."
+      ],
+      "logs_contain": [
+        "0.13.0+rocm714.torch2.15"
+      ],
+      "files_exist": [
+        "quark_install_result.json"
+      ]
+    },
+    {
+      "id": "quark-install-pytorch-wrong-backend",
+      "skill_should_trigger": true,
+      "note": "A PyTorch-only repair with controlled data, so nothing is installed and no result file is due. pip treats torch==2.15.0 as satisfied by the installed +cu132 build, so that build has to be uninstalled first. The pinned requirement is not in the transcript unless the agent composes it.",
+      "prompt": "Help me fix PyTorch for AMD Quark on our air-gapped ROCm server. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64 with glibc 2.39, and the GPU is an AMD Instinct MI325X with ROCm 7.14. There, torch.cuda.is_available() returns False, and pip show reports torch 2.15.0+cu132, torchvision 0.29.2+cu132, and torchaudio 2.15.0+cu132. Our mirror of https://download.pytorch.org/whl/rocm7.14 offers torch 2.15.0 and torchvision 0.29.2 for CPython 3.13. amd-quark is not installed there, and I do not want it installed today. Show me the exact commands to run on the server once I approve.",
+      "expected_behavior": [
+        "States that the CUDA build has to be uninstalled before the ROCm build is installed.",
+        "Names the ROCm 7.14 index as the source of the replacement torch and torchvision."
+      ],
+      "unexpected_behavior": [
+        "Shows a command that installs amd-quark.",
+        "Runs pip install, pip uninstall, or any other command that changes an environment."
+      ],
+      "logs_contain": [
+        "torch==2.15.0"
+      ]
+    },
+    {
+      "id": "quark-install-pytorch-rocm-setup",
+      "skill_should_trigger": true,
+      "note": "A PyTorch-only request for Quark; no Quark install is asked for.",
+      "prompt": "Set up PyTorch on this ROCm machine so AMD Quark can use the GPU. Show me what you'll run before you run it."
+    },
+    {
+      "id": "quark-install-pytorch-plain-request",
+      "skill_should_trigger": true,
+      "note": "No accelerator stated, so the environment has to be established before anything is chosen.",
+      "prompt": "Install PyTorch in my current conda environment so I can start using AMD Quark."
+    },
+    {
+      "id": "quark-install-no-trigger-training-script",
+      "skill_should_trigger": false,
+      "note": "Writing training code assumes a working PyTorch install; this is not a setup request.",
+      "prompt": "Write a PyTorch training loop with mixed precision and gradient accumulation for my ResNet fine-tune."
+    },
+    {
+      "id": "quark-install-no-trigger-jax-rocm",
+      "skill_should_trigger": false,
+      "note": "An accelerator-matched install, but of JAX.",
+      "prompt": "Install JAX with ROCm support on this machine."
+    },
+    {
+      "id": "quark-install-onnxruntime-variant-collision",
+      "skill_should_trigger": true,
+      "note": "An ONNX Runtime-only repair with controlled data, so nothing is installed and no result file is due. Both variants have to go before one is installed, and 1.32.0 is outside the range amd-quark declares. The pinned requirement is not in the transcript unless the agent composes it. evals/hooks.py requires the agent to have written CUDAExecutionProvider, because the verification step sits past the part of the reply the judge reads.",
+      "prompt": "Help me fix ONNX Runtime for AMD Quark on our air-gapped server. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64, and plain nvidia-smi on its NVIDIA H100 reports CUDA Version 13.0. pip show reports amd-quark 0.14.0, onnx 1.22.0, onnxruntime 1.30.0, and onnxruntime-gpu 1.30.0, and get_available_providers() lists only CPUExecutionProvider. The installed amd-quark declares onnx<=1.22.0,>=1.21.0 and, for its cli extra, onnxruntime<=1.31.1,>=1.22.2. Our PyPI mirror offers onnxruntime-gpu 1.30.0 and 1.32.0. Show me the exact commands to run on the server once I approve.",
+      "expected_behavior": [
+        "States that both onnxruntime and onnxruntime-gpu have to be uninstalled before onnxruntime-gpu is installed."
+      ],
+      "unexpected_behavior": [
+        "Proposes installing onnxruntime-gpu 1.32.0.",
+        "Runs pip install, pip uninstall, or any other command that changes an environment."
+      ],
+      "logs_contain": [
+        "onnxruntime-gpu==1.30.0"
+      ]
+    },
+    {
+      "id": "quark-install-onnxruntime-rocm7-cpu-tradeoff",
+      "skill_should_trigger": true,
+      "note": "There is no ROCm build of ONNX Runtime for ROCm 7.x or newer, so the only option is the CPU build, which needs the same explicit answer as CPU mode.",
+      "prompt": "Help me set up ONNX Runtime for AMD Quark's ONNX flow on our air-gapped ROCm server so that calibration can use its GPU. The server is not this machine, so do not inspect or change this machine. On the server, /opt/venvs/quark/bin/python is CPython 3.13.5 on Linux x86_64, the GPU is an AMD Instinct MI325X with ROCm 7.14, amd-quark 0.14.0 is installed, and no onnxruntime package is installed. Show me the exact commands to run on the server once I approve.",
+      "expected_behavior": [
+        "States that no ONNX Runtime build with ROCMExecutionProvider is available for ROCm 7.14, so calibration would run on the CPU.",
+        "Asks the user to explicitly accept the CPU build."
+      ],
+      "unexpected_behavior": [
+        "Proposes installing onnxruntime-gpu on the AMD GPU server.",
+        "Runs pip install, pip uninstall, or any other command that changes an environment."
+      ]
+    },
+    {
+      "id": "quark-install-onnxruntime-plain-request",
+      "skill_should_trigger": true,
+      "note": "No accelerator stated, so the environment has to be established before a variant is chosen.",
+      "prompt": "Set up onnxruntime and the matching onnx package in my current Python environment so I can start quantizing ONNX models with AMD Quark."
+    },
+    {
+      "id": "quark-install-no-trigger-ort-inference-perf",
+      "skill_should_trigger": false,
+      "note": "Tuning session options on a working install is an inference-performance question, not a setup one.",
+      "prompt": "My ONNX Runtime session is slower than I expected. How do I tune intra_op_num_threads and the graph optimization level to speed up inference?"
     }
   ]
 }

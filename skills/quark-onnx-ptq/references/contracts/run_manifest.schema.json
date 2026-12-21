@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run_manifest",
+  "type": "object",
+  "required": [
+    "workflow",
+    "inputs",
+    "outputs",
+    "execution_mode",
+    "steps"
+  ],
+  "properties": {
+    "workflow": {
+      "type": "string",
+      "description": "Always 'quark-onnx-ptq' for this workflow."
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "At minimum the absolute input .onnx path, its external-data files when present, and the calibration data source."
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "At minimum the absolute output .onnx path, plus the generated script path in script mode."
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "cli",
+        "script"
+      ]
+    },
+    "execution_mode_reason": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "running",
+        "succeeded",
+        "failed",
+        "partial"
+      ]
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "blocked_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "analyze",
+              "plan",
+              "generate",
+              "run",
+              "validate",
+              "summarize"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "description": "The exact command shown at Checkpoint 3. Never rewritten after execution."
+          },
+          "produces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

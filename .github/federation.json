@@ -1,6 +1,18 @@
 {
   "sources": [
     {
+      "repo": "AMD-AGI/GEAK",
+      "license": "Apache-2.0",
+      "skills": [
+        {
+          "path": "skills/geak-kernel-optimizer"
+        },
+        {
+          "path": "skills/geak-workload-optimizer"
+        }
+      ]
+    },
+    {
       "repo": "AMD-AGI/Hyperloom",
       "license": "MIT",
       "skills": [
@@ -41,6 +53,15 @@
         },
         {
           "path": "skills/quark-install"
+        },
+        {
+          "path": "skills/quark-onnx-ptq"
+        },
+        {
+          "path": "skills/quark-onnx-autosearch-pro"
+        },
+        {
+          "path": "skills/quark-onnx-accuracy-tuning"
         }
       ]
     },
@@ -179,6 +200,16 @@
         {
           "path": "omniprobe/skills/omniprobe-memory-access",
           "as": "intellikit-omniprobe-memory-access"
+        }
+      ]
+    },
+    {
+      "repo": "amd-enterprise-ai/aim-build",
+      "license": "MIT",
+      "skills": [
+        {
+          "path": "skills/llm-inference-aim",
+          "as": "aim-llm-inference"
         }
       ]
     }

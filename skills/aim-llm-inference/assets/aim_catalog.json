@@ -1,0 +1,602 @@
+{
+  "schema_version": "2",
+  "source": {
+    "manifest_date": "2026-11-13",
+    "registry": "docker.io",
+    "skipped": [
+      {
+        "image": "amdenterpriseai/aim-mistralai-mistral-large-3-675b-instruct-2512:0.10.0",
+        "aim_id": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+        "reason": "released before 0.11.1, the oldest release the catalog supports"
+      }
+    ]
+  },
+  "aims": [
+    {
+      "aim_id": "CohereLabs/command-a-reasoning-08-2025",
+      "image": "amdenterpriseai/aim-coherelabs-command-a-reasoning-08-2025:0.11.1",
+      "digest": "sha256:6da329641e3ea98e945f43b1df17b7efb3ba0a284dfb123297ace72d4084b4d3",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi250x-fp16-tp8-latency", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI250X", "accelerator_count": 8, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi250x-fp16-tp8-throughput", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI250X", "accelerator_count": 8, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp2-latency", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp2-throughput", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp2-latency", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp2-throughput", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-latency", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-throughput", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-latency", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-throughput", "model_id": "CohereLabs/command-a-reasoning-08-2025", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "deepseek-ai/DeepSeek-R1",
+      "image": "amdenterpriseai/aim-deepseek-ai-deepseek-r1:0.11.1",
+      "digest": "sha256:4bbea192e4c3fd11865652119c584e9bad27b07634d5d56da2ca1bcf1c74473d",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "deepseek-ai/DeepSeek-R1-0528",
+      "image": "amdenterpriseai/aim-deepseek-ai-deepseek-r1-0528:0.11.1",
+      "digest": "sha256:348f6ee92b07bf150b01c7b37adb8365336ffc98a2a6f747ed73754cd41f61bc",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-R1-0528", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "deepseek-ai/DeepSeek-V3.1",
+      "image": "amdenterpriseai/aim-deepseek-ai-deepseek-v3-1:0.11.1",
+      "digest": "sha256:9fc6f3c6e5b165352ed0873d60bc1acfc1aeaebc048da4630d3166e0b498fb33",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "deepseek-ai/DeepSeek-V3.1-Terminus",
+      "image": "amdenterpriseai/aim-deepseek-ai-deepseek-v3-1-terminus:0.11.1",
+      "digest": "sha256:5f0335322a88bd4a8abe0865227287f419b906b47d9913cf8de7a35df80142f4",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI350X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-latency", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp8-throughput", "model_id": "deepseek-ai/DeepSeek-V3.1-Terminus", "accelerator_model": "MI355X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "image": "amdenterpriseai/aim-deepseek-ai-deepseek-v4-flash-0731:2026.11.0",
+      "digest": "sha256:bb4e2c8b9ecfcfac886d7c5ebf2629c62ded2debac804d8bf2c11483f7ac6d8c",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp4-tp2-latency", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp4-tp2-throughput", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp4-tp2-latency", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp4-tp2-throughput", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp4-tp2-latency", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI350X", "accelerator_count": 2, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp4-tp2-throughput", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI350X", "accelerator_count": 2, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp4-tp2-latency", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI355X", "accelerator_count": 2, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp4-tp2-throughput", "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731", "accelerator_model": "MI355X", "accelerator_count": 2, "metric": "throughput", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "google/gemma-3-1b-it",
+      "image": "amdenterpriseai/aim-google-gemma-3-1b-it:0.12.0",
+      "digest": "sha256:fb49e69fe72ca40efaef97173d1532e09982a141900905015d41267ced1654cf",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "google/gemma-3-1b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "google/gemma-3-27b-it",
+      "image": "amdenterpriseai/aim-google-gemma-3-27b-it:0.13.0",
+      "digest": "sha256:2340abdb1c7cf34a84c5398607b57e1a7cf73b7099ba3fdbde8fbb810e849e33",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "google/gemma-3-27b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "google/gemma-4-12B-it",
+      "image": "amdenterpriseai/aim-google-gemma-4-12b-it:2026.22.0",
+      "digest": "sha256:a09019e1bea4fa8671d91c673c93c64375de7e7b2081709e49787600b03a6c5a",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-int4-tp1-latency", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "int4", "type": "preview"},
+        {"profile_id": "vllm-mi300x-int4-tp1-throughput", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "int4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-int4-tp1-latency", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "int4", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-int4-tp1-throughput", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "int4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350p-int4-tp1-latency", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "latency", "precision": "int4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350p-int4-tp1-throughput", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "throughput", "precision": "int4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-int4-tp1-latency", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "int4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-int4-tp1-throughput", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "int4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi355x-int4-tp1-latency", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "int4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-int4-tp1-throughput", "model_id": "google/gemma-4-12B-it-qat-w4a16-ct", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "int4", "type": "unoptimized"}
+      ]
+    },
+    {
+      "aim_id": "google/gemma-4-26B-A4B-it",
+      "image": "amdenterpriseai/aim-google-gemma-4-26b-a4b-it:2026.22.1",
+      "digest": "sha256:846d82c07d83748b46130cc5647090a662048539c18156347ff270f9768de466",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350p-bf16-tp1-latency", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350p-bf16-tp1-throughput", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "google/gemma-4-26B-A4B-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "google/gemma-4-31B-it",
+      "image": "amdenterpriseai/aim-google-gemma-4-31b-it:0.13.0-preview",
+      "digest": "sha256:ec2c6940ebd7088f112d09c4c6f554e4d3efaa88b61c89be9f1ecd347beaef9a",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "google/gemma-4-31B-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "google/medgemma-27b-it",
+      "image": "amdenterpriseai/aim-google-medgemma-27b-it:0.13.0",
+      "digest": "sha256:a89823487230a8cea1f9d49f881e64f20375ee793739c223ab2c09f7bc30a088",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "google/medgemma-27b-it", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "meta-llama/Llama-3.1-405B-Instruct",
+      "image": "amdenterpriseai/aim-meta-llama-llama-3-1-405b-instruct:0.11.1",
+      "digest": "sha256:bfe038184d0f0d8a415ee057f4fe64b984dbb743874d0907448be9ceed432743",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp4-latency", "model_id": "amd/Llama-3.1-405B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 4, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp4-throughput", "model_id": "amd/Llama-3.1-405B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 4, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp4-latency", "model_id": "amd/Llama-3.1-405B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp4-throughput", "model_id": "amd/Llama-3.1-405B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-latency", "model_id": "amd/Llama-3.1-405B-Instruct-MXFP4-Preview", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-throughput", "model_id": "amd/Llama-3.1-405B-Instruct-MXFP4-Preview", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-latency", "model_id": "amd/Llama-3.1-405B-Instruct-MXFP4-Preview", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-throughput", "model_id": "amd/Llama-3.1-405B-Instruct-MXFP4-Preview", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "image": "amdenterpriseai/aim-meta-llama-llama-3-1-8b-instruct:0.11.1",
+      "digest": "sha256:dd386ba89444bf7b16016a622127f58a58bb875d47d528b0f95186cf170c1df7",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "amd/Llama-3.1-8B-Instruct-FP8-KV", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "meta-llama/Llama-3.2-1B-Instruct",
+      "image": "amdenterpriseai/aim-meta-llama-llama-3-2-1b-instruct:0.11.1",
+      "digest": "sha256:92e87333a235d5af0494d3148a5dea537da041de671b8b9a9db05bfbd2bfb164",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp16-tp1-latency", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp1-throughput", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "preview"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-latency", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-throughput", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-latency", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-throughput", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-latency", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-throughput", "model_id": "meta-llama/Llama-3.2-1B-Instruct", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "meta-llama/Llama-3.2-3B-Instruct",
+      "image": "amdenterpriseai/aim-meta-llama-llama-3-2-3b-instruct:0.11.1",
+      "digest": "sha256:12e146a90d3ad26bafc102ac0217f5d49b3107c9e7abc476d16ad3f1ae7de4ae",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp16-tp1-throughput", "model_id": "meta-llama/Llama-3.2-3B-Instruct", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "amd/Llama-3.2-3B-Instruct-FP8-KV", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "meta-llama/Llama-3.3-70B-Instruct",
+      "image": "amdenterpriseai/aim-meta-llama-llama-3-3-70b-instruct:0.11.1",
+      "digest": "sha256:c8d1bb99119241592d5749e7e707224154a7acae081558d5a30caefc75c32338",
+      "hf_token_required": true,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-latency", "model_id": "amd/Llama-3.3-70B-Instruct-MXFP4-Preview", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "amd/Llama-3.3-70B-Instruct-FP8-KV", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-latency", "model_id": "amd/Llama-3.3-70B-Instruct-MXFP4-Preview", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "meta-models/Muse-Glimmer-30B",
+      "image": "amdenterpriseai/aim-meta-models-muse-glimmer-30b:2026.22.0",
+      "digest": "sha256:50fa06b9aa390eb8e5447b3f34e11b7adb5a4aa1fb3074e5943c3a92b917aafe",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"},
+        {"profile_id": "vllm-mi350p-bf16-tp1-latency", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350p-bf16-tp1-throughput", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "meta-models/Muse-Glimmer-30B", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "MiniMaxAI/MiniMax-M2.5",
+      "image": "amdenterpriseai/aim-minimaxai-minimax-m2-5:0.12.0",
+      "digest": "sha256:0a20a6dd756dc3ebc9cc0ada23f95e8edf49fbe33354652702f6d878380323ed",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp2-latency", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp2-throughput", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-latency", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-throughput", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "MiniMaxAI/MiniMax-M2.5", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "MiniMaxAI/MiniMax-M3",
+      "image": "amdenterpriseai/aim-minimaxai-minimax-m3:2026.9.0",
+      "digest": "sha256:2b7221c5fa3592afefb0e904d10b063126ebe76f71ca7a5b8cd2c2a8a26c10c9",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp4-latency", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp4-throughput", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp4-latency", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI350X", "accelerator_count": 4, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp4-throughput", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI350X", "accelerator_count": 4, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp4-latency", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI355X", "accelerator_count": 4, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp4-throughput", "model_id": "MiniMaxAI/MiniMax-M3-MXFP8", "accelerator_model": "MI355X", "accelerator_count": 4, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Ministral-3-14B-Instruct-2512",
+      "image": "amdenterpriseai/aim-mistralai-ministral-3-14b-instruct-2512:0.11.1",
+      "digest": "sha256:8fa94cb5351554ca32c15543b48d74b79ef214a29f8066501c841d38798f6504",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Instruct-2512", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Ministral-3-14B-Reasoning-2512",
+      "image": "amdenterpriseai/aim-mistralai-ministral-3-14b-reasoning-2512:0.11.1",
+      "digest": "sha256:50cb5fc4f2a2a6973f63adcf0f8621d091dd825f67f3808cb6d743ded9d2a00a",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "mistralai/Ministral-3-14B-Reasoning-2512", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "image": "amdenterpriseai/aim-mistralai-mistral-small-24b-instruct-2501:0.13.0",
+      "digest": "sha256:976a1e5a9880756058dad68dd3f543d76f01f1955a436f1bf5b03832704e2b20",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-latency", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-latency", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-bf16-tp1-throughput", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-latency", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-bf16-tp1-throughput", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-latency", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-bf16-tp1-throughput", "model_id": "mistralai/Mistral-Small-24B-Instruct-2501", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "image": "amdenterpriseai/aim-mistralai-mistral-small-3-2-24b-instruct-2506:0.11.1",
+      "digest": "sha256:7883d07cc867795a307073855a716b0c7e623e7f1327a6c347a338f95760f719",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp16-tp1-latency", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp1-throughput", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-latency", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-throughput", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-latency", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-throughput", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-latency", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-throughput", "model_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Mixtral-8x22B-Instruct-v0.1",
+      "image": "amdenterpriseai/aim-mistralai-mixtral-8x22b-instruct-v0-1:0.11.1",
+      "digest": "sha256:bcbe47ea00037f1d3b203a47c95bcfaa2dc76b5739a94bfdf0d681be1385c8a7",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp16-tp4-latency", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI300X", "accelerator_count": 4, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp4-throughput", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI300X", "accelerator_count": 4, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp4-latency", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp4-throughput", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI325X", "accelerator_count": 4, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp4-latency", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI350X", "accelerator_count": 4, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp4-throughput", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI350X", "accelerator_count": 4, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp4-latency", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI355X", "accelerator_count": 4, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp4-throughput", "model_id": "mistralai/Mixtral-8x22B-Instruct-v0.1", "accelerator_model": "MI355X", "accelerator_count": 4, "metric": "throughput", "precision": "fp16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "image": "amdenterpriseai/aim-mistralai-mixtral-8x7b-instruct-v0-1:0.11.1",
+      "digest": "sha256:9f2abb10dc3a21169d7cd0e6f96294df3683dd42ea49f1d5230e62722f4ae738",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp16-tp1-latency", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp16-tp1-throughput", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-latency", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp16-tp1-throughput", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-latency", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp16-tp1-throughput", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-latency", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp16", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp16-tp1-throughput", "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp16", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "openai/gpt-oss-120b",
+      "image": "amdenterpriseai/aim-openai-gpt-oss-120b:0.11.1",
+      "digest": "sha256:a3052d6230d7a414837903c31be0122f6615819448598e9caea973c084dc3ea7",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi250x-mxfp4-tp2-latency", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI250X", "accelerator_count": 2, "metric": "latency", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi250x-mxfp4-tp2-throughput", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI250X", "accelerator_count": 2, "metric": "throughput", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "preview"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "preview"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-120b", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "openai/gpt-oss-20b",
+      "image": "amdenterpriseai/aim-openai-gpt-oss-20b:0.11.1",
+      "digest": "sha256:67cee29f3f9036eb3918190c76bc4442dd48254657e680d0256a5018c2164274",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi250x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI250X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi250x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI250X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi300x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "preview"},
+        {"profile_id": "vllm-mi325x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-latency", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-throughput", "model_id": "openai/gpt-oss-20b", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3-235B-A22B",
+      "image": "amdenterpriseai/aim-qwen-qwen3-235b-a22b:0.11.1",
+      "digest": "sha256:427d25b93cce97b499f9c1e9268b33eea25a8da8a0f7ef7904f4cdeef5f52f5a",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-235B-A22B-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3-32B",
+      "image": "amdenterpriseai/aim-qwen-qwen3-32b:0.13.0",
+      "digest": "sha256:3e8d47db7c88ca1b7bb210b7bfd5a66f0439e3b768f200ab4aa51fb058d2871c",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-bf16-tp1-throughput", "model_id": "Qwen/Qwen3-32B", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "bf16", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI350X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-32B-FP8", "accelerator_model": "MI355X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "preview"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3-Coder-Next",
+      "image": "amdenterpriseai/aim-qwen-qwen3-coder-next:0.11.1",
+      "digest": "sha256:0874c97e547a59df1893813e3f011c7e5bc1d035b68e99361f4175c0e15010c0",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-throughput", "model_id": "amd/Qwen3-Coder-Next-MXFP4", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "unoptimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-Coder-Next-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-throughput", "model_id": "amd/Qwen3-Coder-Next-MXFP4", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "unoptimized"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "image": "amdenterpriseai/aim-qwen-qwen3-vl-235b-a22b-instruct:0.11.1",
+      "digest": "sha256:4353ab9fb67d30b54d4c724429c0401490b42aa96045a050faea7b46a9e2d3d6",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Instruct-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3-VL-235B-A22B-Thinking",
+      "image": "amdenterpriseai/aim-qwen-qwen3-vl-235b-a22b-thinking:0.11.1",
+      "digest": "sha256:c10ee1a4189708e101802b4b0b3d292dfc4802ad08c6da70a0f56ae2094eeccb",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3-VL-235B-A22B-Thinking-FP8", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "Qwen/Qwen3.8-27B",
+      "image": "amdenterpriseai/aim-qwen-qwen3-8-27b:2026.22.1",
+      "digest": "sha256:29f2b17a31faf0348f7aaa005c1344e5176c6b1c858953e8acf4c32453b84594",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp1-latency", "model_id": "Qwen/Qwen3.8-27B-FP8", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "preview"},
+        {"profile_id": "vllm-mi300x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3.8-27B-FP8", "accelerator_model": "MI300X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-latency", "model_id": "Qwen/Qwen3.8-27B-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3.8-27B-FP8", "accelerator_model": "MI325X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350p-fp8-tp1-latency", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350p-fp8-tp1-throughput", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI350P", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-latency", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-latency", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-fp8-tp1-throughput", "model_id": "Qwen/Qwen3.8-27B", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "zai-org/GLM-4.7",
+      "image": "amdenterpriseai/aim-zai-org-glm-4-7:0.12.0",
+      "digest": "sha256:6555005fe59ad9334ce292ca3df4b619106656a731e7319114c2b3a43a1b1219",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp2-latency", "model_id": "zai-org/GLM-4.7-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp2-throughput", "model_id": "zai-org/GLM-4.7-FP8", "accelerator_model": "MI300X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-latency", "model_id": "zai-org/GLM-4.7-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "latency", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp2-throughput", "model_id": "zai-org/GLM-4.7-FP8", "accelerator_model": "MI325X", "accelerator_count": 2, "metric": "throughput", "precision": "fp8", "type": "unoptimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-latency", "model_id": "amd/GLM-4.7-MXFP4", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi350x-mxfp4-tp1-throughput", "model_id": "amd/GLM-4.7-MXFP4", "accelerator_model": "MI350X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-latency", "model_id": "amd/GLM-4.7-MXFP4", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "latency", "precision": "fp4", "type": "optimized"},
+        {"profile_id": "vllm-mi355x-mxfp4-tp1-throughput", "model_id": "amd/GLM-4.7-MXFP4", "accelerator_model": "MI355X", "accelerator_count": 1, "metric": "throughput", "precision": "fp4", "type": "optimized"}
+      ]
+    },
+    {
+      "aim_id": "zai-org/GLM-5.2",
+      "image": "amdenterpriseai/aim-zai-org-glm-5-2:2026.9.0",
+      "digest": "sha256:1a0ad5bda56eb0784085583068d56e1cfc03f4b28875fe968d9477b30b9f5f5b",
+      "hf_token_required": false,
+      "profiles": [
+        {"profile_id": "vllm-mi300x-fp8-tp8-latency", "model_id": "zai-org/GLM-5.2-FP8", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi300x-fp8-tp8-throughput", "model_id": "zai-org/GLM-5.2-FP8", "accelerator_model": "MI300X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-latency", "model_id": "zai-org/GLM-5.2-FP8", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "latency", "precision": "fp8", "type": "optimized"},
+        {"profile_id": "vllm-mi325x-fp8-tp8-throughput", "model_id": "zai-org/GLM-5.2-FP8", "accelerator_model": "MI325X", "accelerator_count": 8, "metric": "throughput", "precision": "fp8", "type": "optimized"}
+      ]
+    }
+  ]
+}

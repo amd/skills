@@ -1,0 +1,94 @@
+# Copyright © Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# Rendered by scripts/recommend.py --format k8s from a single recommendation.
+# The profile is pinned via AIM_PROFILE_ID rather than auto-selected.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {name}
+  labels:
+    app: {name}
+spec:
+  progressDeadlineSeconds: 3600
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {name}
+  template:
+    metadata:
+      labels:
+        app: {name}
+    spec:
+      containers:
+        - name: aim-container
+          image: "{image}"
+          imagePullPolicy: Always
+          env:
+            - name: AIM_PROFILE_ID
+              value: "{profile_id}"
+            - name: AIM_PORT
+              value: "8000"
+{hf_token_block}          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              memory: "{memory}"
+              cpu: "4"
+              amd.com/gpu: "{gpu_count}"
+            limits:
+              memory: "{memory}"
+              cpu: "4"
+              amd.com/gpu: "{gpu_count}"
+          # Large models can take a long time on first boot: weight load +
+          # AITER JIT kernel compilation + speculative-decoding (MTP) graph
+          # capture. The startup probe must tolerate this or k8s kills the pod
+          # mid-compile. 10s * 360 = 60 min budget; the short period means the
+          # pod is marked ready within ~10s of the service actually coming up.
+          startupProbe:
+            httpGet:
+              path: /v1/models
+              port: http
+            periodSeconds: 10
+            failureThreshold: 360
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /v1/models
+              port: http
+            periodSeconds: 15
+          volumeMounts:
+            - name: ephemeral-storage
+              mountPath: /tmp
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: ephemeral-storage
+          emptyDir:
+            sizeLimit: 256Gi
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "{dshm}"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {name}
+  labels:
+    app: {name}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+  selector:
+    app: {name}

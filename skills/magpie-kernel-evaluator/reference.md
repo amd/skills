@@ -132,8 +132,11 @@ Important inference settings:
 | `enabled` | Run TraceLens after trace capture |
 | `analysis_mode` | `inference` or `pytorch` (`classic` aliases `pytorch`) |
 | `analysis_stages` | `all` or selected `prefilldecode`, `decode`, and `prefill` stages |
-| `auto_patch_runtime` | Build/reuse a TraceLens-ready Docker image when required |
+| `auto_patch_runtime` | Let TraceLens's `tracelens_patch` patch the framework (default: on for Docker, off for local) |
 | `tracelens_repo_path` | Pin the public TraceLens checkout used for runtime preparation |
+| `tracelens_ref` | Branch, tag, or commit for Magpie's cached TraceLens clone (default `main`) |
+| `capabilities` | TraceLens capabilities to turn on when the runtime has them (default: all Magpie knows when patching; otherwise the stock ones, which local runs find without TraceLens or a checkout; see `docs/how-to/benchmarking/profiling-options.md`) |
+| `require_ready` | Fail when a requested capability is unavailable |
 | `extension_wheel_path` | Add an optional local TraceLens extension to the runtime |
 | `cli_timeout_seconds` | Timeout for each post-processing command |
 | `export_format` | `csv` or `excel` |

@@ -120,7 +120,7 @@ jobs:
               count=$(ls -d skills/*/evals/evals.json 2>/dev/null | wc -l)
               why="it changes $INFRA_PATH, which re-runs every skill"
             else
-              count=$(grep -oE '^skills/[^/]+/' <<<"$changed" | sort -u | wc -l)
+              count=$(sed -nE 's#^(skills/[^/]+)/.*#\1#p' <<<"$changed" | sort -u | wc -l)
               why="it touches $count skills"
             fi
             if [ "$count" -gt "$BEHAVIORAL_LIMIT" ]; then

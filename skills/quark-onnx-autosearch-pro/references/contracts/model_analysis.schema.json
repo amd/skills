@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "model_analysis",
+  "type": "object",
+  "required": [
+    "analysis_status",
+    "model",
+    "quantization_targets",
+    "risks"
+  ],
+  "properties": {
+    "analysis_status": {
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "model_path",
+        "model_type"
+      ],
+      "properties": {
+        "model_path": {
+          "type": "string",
+          "description": "Absolute path to the .onnx file."
+        },
+        "model_type": {
+          "type": "string",
+          "description": "Always 'onnx' for this workflow."
+        },
+        "estimated_size_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "onnx_specific": {
+          "type": "object",
+          "properties": {
+            "ir_version": {
+              "type": "integer"
+            },
+            "producer_name": {
+              "type": "string"
+            },
+            "producer_version": {
+              "type": "string"
+            },
+            "opsets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "domain",
+                  "version"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "node_domains": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "uses_external_data": {
+              "type": "boolean"
+            },
+            "external_data_files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tensor_info"
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tensor_info"
+              }
+            },
+            "has_dynamic_dims": {
+              "type": "boolean"
+            },
+            "has_qdq_already": {
+              "type": "boolean"
+            },
+            "has_quark_custom_ops": {
+              "type": "boolean"
+            },
+            "input_layout_guess": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "architecture_guess": {
+              "type": "string",
+              "enum": [
+                "cnn",
+                "transformer",
+                "recurrent",
+                "hybrid",
+                "unknown"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "quantization_targets": {
+      "type": "object",
+      "required": [
+        "linear_layer_count",
+        "exclude_defaults"
+      ],
+      "properties": {
+        "linear_layer_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of Conv, Gemm, and MatMul nodes."
+        },
+        "exclude_defaults": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Node names recommended to stay in float. Usually empty for ONNX."
+        },
+        "onnx_specific": {
+          "type": "object",
+          "properties": {
+            "total_nodes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "op_counts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "quantizable_op_counts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "preset_candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "One to three installed preset names that are realistic for this graph and target."
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "recovery_hint": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "tensor_info": {
+      "type": "object",
+      "required": [
+        "name",
+        "dtype",
+        "shape"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "description": "Integer for a fixed dimension, string for a symbolic one."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

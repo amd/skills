@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "baseline",
+  "description": "Float-baseline evidence written by scripts/check_baseline.py. 'trusted' gates the search; a user may still accept an untrusted baseline explicitly (tuning_plan.baseline_accepted).",
+  "type": "object",
+  "required": [
+    "model_path",
+    "model_sha256",
+    "float_metric",
+    "float_runs",
+    "deterministic",
+    "reader_check",
+    "target_threshold",
+    "trusted",
+    "failures",
+    "warnings"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "model_path": {
+      "type": "string"
+    },
+    "model_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "float_metric": {
+      "type": "number"
+    },
+    "float_runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "seconds"
+        ],
+        "properties": {
+          "metric": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "deterministic": {
+      "type": "boolean"
+    },
+    "standard_error": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reference": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "difference": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reproduced": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "user_baseline": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "number"
+        },
+        "reported": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reproduced": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "drop": {
+          "type": "number"
+        }
+      }
+    },
+    "target_threshold": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "reader_check": {
+      "type": "object",
+      "required": [
+        "ok",
+        "samples",
+        "problems",
+        "warnings"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "samples": {
+          "type": "integer"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sample_overlap": {
+      "type": "object"
+    },
+    "eval_seconds": {
+      "type": "number"
+    },
+    "versions": {
+      "type": "object"
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trusted": {
+      "type": "boolean"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
