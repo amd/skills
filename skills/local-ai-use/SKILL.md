@@ -29,9 +29,9 @@ The skill does three things:
 1. **Makes sure local Lemonade is installed and running.** If no modern
    `lemonade` CLI is found, the setup script installs the latest version of
    Lemonade on the user's behalf. Modern Lemonade has no `serve` command — the
-   Lemonade service (the `lemond` daemon) auto-starts on install and is managed
-   by the OS — so the setup script waits for the service and, if it stays down,
-   prints the exact OS-specific command to start it (e.g. `sudo systemctl start
+   Lemonade server (the `lemond` service on Linux and macOS, the tray app on
+   Windows) auto-starts on install — so the setup script waits for it and, if
+   it stays down, prints how to start it on this OS (e.g. `sudo systemctl start
    lemond` on Linux).
 2. **Verifies that local Lemonade is reachable** on the port `lemonade status`
    reports, so a server already running on a non-default port is used as-is
@@ -42,7 +42,7 @@ The skill does three things:
 
 > **Requires modern Lemonade (v10.1.0 or newer).** Modern Lemonade unified
 > everything under one `lemonade` CLI (`lemonade status`, `lemonade pull`, ...)
-> driving an always-on `lemond` service. `lemonade` is the only valid CLI, and
+> driving an always-on Lemonade server. `lemonade` is the only valid CLI, and
 > this skill installs Lemonade only from the [official install
 > paths](https://lemonade-server.ai/docs/guide/install/) listed in Step 1a. If
 > an older `lemonade` is already on the `PATH` it will shadow the modern CLI;
@@ -61,7 +61,7 @@ Use this skill when **all** of the following are true:
 - The user wants local Lemonade. If it is not yet installed, the setup script
   installs the latest version for them automatically.
 - The user accepts the Lemonade endpoint on this machine, whichever port the
-  service reports (`http://localhost:13305` if it has never been changed).
+  server reports (`http://localhost:13305` if it has never been changed).
 - The user wants the change to be **persistent** across future turns and
   agent restarts (the rule is written to disk).
 
@@ -74,8 +74,8 @@ instead.
 - **OS:** Windows 11 x64, Ubuntu/Debian x64, or macOS (beta).
 - **Lemonade:** the setup script installs the latest version if missing, using
   `winget` on Windows, the `ppa:lemonade-team/stable` PPA on Ubuntu/Debian, and
-  the Homebrew cask on macOS (see Step 1a for the fallbacks). The `lemond`
-  service auto-starts after install; the script waits for it rather than
+  the Homebrew cask on macOS (see Step 1a for the fallbacks). The server
+  auto-starts after install; the script waits for it rather than
   launching it. On Linux the install needs `sudo`. Pass `--no-install` if the
   user wants to install it themselves instead.
 - **Disk:** ~8 GB free for the three default models (SD-Turbo + Whisper-Tiny
@@ -114,11 +114,11 @@ python scripts/setup_local_ai.py
 server is already running, and even before generating a single image.** Writing
 the routing rule into `AGENTS.md` is what makes this skill complete; skipping it
 because "Lemonade is already up" leaves the workspace unconfigured for future
-turns. The script is safe to run in that case: it detects the running service,
+turns. The script is safe to run in that case: it detects the running server,
 skips the install, and just writes the rule.
 
 It auto-installs the latest version of Lemonade if no modern `lemonade` CLI
-is found, waits for the auto-started `lemond` service, then writes the rule.
+is found, waits for the auto-started server, then writes the rule.
 The script is idempotent: re-running it on a fully configured workspace is a
 no-op apart from a healthcheck. Read the sections below for what to do when
 each step fails.
@@ -165,26 +165,26 @@ After a Windows install the CLI lands in `%LOCALAPPDATA%\lemonade_server` and
 is added to the *user* PATH (new shells only); the setup script probes that
 directory so it works in the same run.
 
-**1b. Is the service running, and where?** Check `lemonade status --json`,
+**1b. Is the server running, and where?** Check `lemonade status --json`,
 which answers both at once by printing the bound port (`{"port": 13305}`). The
-`lemond` service auto-starts on install — there is **no** `lemonade serve` in
-modern Lemonade.
+server auto-starts on install — there is **no** `lemonade serve` in modern
+Lemonade.
 
 | `lemonade status` says | Action |
 |---|---|
 | `Server is running on port <N>` | Use port `<N>` for every later request and for the rule, even when it is not 13305. Continue to Step 2. |
-| `Server is not running` | Wait a few seconds for the auto-started service (the script polls `/api/v1/health`, re-asking `status` in case the service comes up on a different port). If it stays down, start it via the OS service manager: `sudo systemctl start lemond` (Linux system install) or `systemctl --user start lemond` (per-user install); `launchctl load /Library/LaunchDaemons/com.lemonade.server.plist` (macOS); the Lemonade tray app or `Start-Service lemond` (Windows). |
+| `Server is not running` | Wait a few seconds for the auto-started server (the script polls `/api/v1/health`, re-asking `status` in case it comes up on a different port). If it stays down, start it. On Linux and macOS use the OS service manager: `sudo systemctl start lemond` (Linux system install) or `systemctl --user start lemond` (per-user install); `launchctl load /Library/LaunchDaemons/com.lemonade.server.plist` (macOS). On Windows, start Lemonade Server from the Start menu (it runs in the tray). |
 
 Never treat 13305 as the definition of "running": the port is a config value
 (`lemonade config set port`) that an existing config, another install channel,
 or a port conflict all move, so probing only the default reports a healthy
-server as missing. Ask `status`, which resolves the port from the service's UDP
+server as missing. Ask `status`, which resolves the port from the server's UDP
 beacon for you — `lemonade scan` is for finding servers on *other* machines
 (see [reference.md](reference.md#re-pointing-the-rule-at-a-remote-host)), never
 for picking the local endpoint. The setup script prefers `--host` / `--port` or
 `LEMONADE_HOST` / `LEMONADE_PORT` over discovery, and bakes whatever it settles
 on into the rule; pass both when pointing at another machine, since the CLI
-here cannot report a remote service's port.
+here cannot report a remote server's port.
 
 Only if the automatic install genuinely fails (no `apt-get`, no `sudo`,
 download blocked) should you stop and point the user at
@@ -299,8 +299,8 @@ machine.
 |---|---|---|
 | `lemonade: command not found` | CLI not installed | Re-run `python scripts/setup_local_ai.py` (auto-installs the latest version). If it just installed on Windows, open a new shell so the user PATH refreshes, or the script will find it under `%LOCALAPPDATA%\lemonade_server`. |
 | `status` gives an "invalid choice" / usage error | An old `lemonade` (pre-v10.1.0) is shadowing the modern CLI | Uninstall it (see the Step 1a table: `winget uninstall -e --id AMD.LemonadeServer` / `sudo apt remove lemonade-server` / `brew uninstall --cask lemonade-server`), then re-run the setup script. |
-| Requests to `http://localhost:13305` are refused, but `lemonade status` says the server is running | The service is bound to a non-default port (existing config, another install channel, or a port conflict) | Use the port from `lemonade status --json` and re-run `python scripts/setup_local_ai.py` so the rule is rewritten with it. Do not start a second server; the running one is fine. |
-| `Server is not running` | `lemond` service stopped | Start it via the OS service manager — `sudo systemctl start lemond` / `systemctl --user start lemond` (Linux), `launchctl load /Library/LaunchDaemons/com.lemonade.server.plist` (macOS), or the tray app / `Start-Service lemond` (Windows). There is no `lemonade serve`. |
+| Requests to `http://localhost:13305` are refused, but `lemonade status` says the server is running | The server is bound to a non-default port (existing config, another install channel, or a port conflict) | Use the port from `lemonade status --json` and re-run `python scripts/setup_local_ai.py` so the rule is rewritten with it. Do not start a second server; the running one is fine. |
+| `Server is not running` | The server stopped (the `lemond` service on Linux and macOS, the tray app on Windows) | On Linux and macOS start it via the OS service manager — `sudo systemctl start lemond` / `systemctl --user start lemond` (Linux), `launchctl load /Library/LaunchDaemons/com.lemonade.server.plist` (macOS). On Windows, start Lemonade Server from the Start menu. There is no `lemonade serve`. |
 | `POST /v1/images/generations` returns 404 model not found | Image model not downloaded | `lemonade pull SD-Turbo` and retry. |
 | `lemonade pull` keeps printing `Progress: NN%` but never finishes | Download target is a bad path (out of space, no write permission, quota, read-only mount). The write error may surface only in the server log while the console keeps showing progress | Check the target and free space first: `GET /api/v1/system-info` reports `models_dir` and `model_storage.free_bytes`. If a pull stalls, read the recent lines of the server log (typically `lemonade-server.log` in the OS temp dir) for the real error (e.g. a download/write failure like `CURL code 23`, or an out-of-space message), then point the download at a writable disk with room. |
 | Image generation is slow on CPU (~4–5 min) | sd-cpp on CPU backend | Install the GPU backend on supported AMD hardware: `lemonade backends install sd-cpp:rocm`. |
@@ -314,7 +314,7 @@ machine.
 Mark this skill complete only when **all** of the following are true:
 
 - [ ] `lemonade status --json` reports the server running, and the port it
-      reports is the port in the installed rule (13305 unless the service was
+      reports is the port in the installed rule (13305 unless the server was
       configured otherwise).
 - [ ] The workspace `AGENTS.md` contains the
       `amd-skills:local-ai-use` block. This is required even when Lemonade was
