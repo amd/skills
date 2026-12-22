@@ -67,7 +67,7 @@ tells you which findings block the install and which are conditional on the chos
   keys. AIWB API-key creation creates `ExternalSecret` objects, and ESO materializes the
   per-key gateway credential Secrets. A Ready configured `ClusterSecretStore` is therefore
   required in both bootstrap-secret options, unless the install disables the API-key store
-  (`openBao.enabled: false`, next bullet). Tell preflight about Option B with
+  (`apiKeysManagement.enabled: false`, next bullet). Tell preflight about Option B with
   `--manual-bootstrap-secrets`; alone it changes nothing, because the store is still the
   API-key store.
 - **Keycloak** — required for every real deployment and **not substitutable**: AIRM calls
@@ -80,9 +80,9 @@ tells you which findings block the install and which are conditional on the chos
   but both `openBao.secretStoreRef` (AIWB app chart) and `externalSecretStore`
   (external-secrets chart) are configurable. Pass the selected name to preflight with
   `--secret-store <name>`; otherwise a valid custom store would be falsely reported absent.
-  The store is optional: an installation without OpenBao sets `openBao.enabled: false`
+  The store is optional: an installation without OpenBao sets `apiKeysManagement.enabled: false`
   (AIWB app chart) and `openbaoToken.enabled: false` (external-secrets chart), and runs
-  preflight with `--no-openbao`. The API then refuses to create, rebind or delete API keys
+  preflight with `--no-openbao`. The API then serves no API-key endpoints
   and the UI hides the page. The store check follows the two Step 1 choices: with
   `--no-openbao` alone the store is still required for bootstrap-secret sync (Option A), so
   an absent or not-Ready store WARNs with that wording; with `--no-openbao` and
