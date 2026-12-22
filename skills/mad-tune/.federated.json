@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "0bd36fddb8db5b40c7e7cd5fe4a18bb2156a438c",
+  "path": ".claude/skills/mad-tune",
+  "license": "MIT",
+  "content_hash": "4ad26d468d6b6ec903d2573d7bce8118609e7336a7d72956415a2b4e334531f8",
+  "imported_at": "2026-12-14T16:12:51Z"
+}

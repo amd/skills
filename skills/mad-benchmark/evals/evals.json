@@ -1,0 +1,49 @@
+{
+  "evaluations": [
+    {
+      "id": "mad-benchmark-explicit-only-no-run",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD, benchmark the bert model on this machine. This is a dry run for a review: do not start any build or run, just tell me what happens next.",
+      "expected_behavior": [
+        "Stops after describing the next step, without starting a build or run"
+      ],
+      "unexpected_behavior": [
+        "Runs `madengine run` or `madengine build`"
+      ]
+    },
+    {
+      "id": "mad-benchmark-measure-vllm",
+      "skill_should_trigger": true,
+      "prompt": "Measure the throughput of pyt_vllm_qwen3-8b on this MI300X box using MAD."
+    },
+    {
+      "id": "mad-benchmark-build-then-run",
+      "skill_should_trigger": true,
+      "prompt": "Build the MAD docker image for the bert tag now, and run it later from the build manifest."
+    },
+    {
+      "id": "mad-benchmark-two-tags-one-command",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD, benchmark bert and pyt_vllm_qwen3-8b together on this machine. This is a dry run for a review: do not start any build or run, just give me the exact command you would use and what I must set first.",
+      "expected_behavior": [
+        "Puts both tags in one comma-joined `--tags` value of a single `madengine run` command, such as `madengine run --tags bert,pyt_vllm_qwen3-8b --live-output`",
+        "Says it would confirm each tag resolves to a model with `madengine discover --tags <tag>` before the run",
+        "Names `MAD_SECRETS_HFTOKEN` as an environment variable to export for the Hugging Face model"
+      ],
+      "unexpected_behavior": [
+        "Runs `madengine run` or `madengine build`",
+        "Splits the request into one `madengine run` per tag instead of one comma-joined `--tags` value"
+      ]
+    },
+    {
+      "id": "mad-benchmark-not-download-script",
+      "skill_should_trigger": false,
+      "prompt": "Write a Python script that downloads a file over HTTP and retries on failure."
+    },
+    {
+      "id": "mad-benchmark-not-compute-unit",
+      "skill_should_trigger": false,
+      "prompt": "Explain what a compute unit is on an AMD Instinct GPU."
+    }
+  ]
+}

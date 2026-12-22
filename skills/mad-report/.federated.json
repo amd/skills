@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "0bd36fddb8db5b40c7e7cd5fe4a18bb2156a438c",
+  "path": ".claude/skills/mad-report",
+  "license": "MIT",
+  "content_hash": "e90e5213a27b330c21121936f1d2d8ddc071e6c36bf57dec19a3e6746e5162b1",
+  "imported_at": "2026-12-14T16:12:51Z"
+}
