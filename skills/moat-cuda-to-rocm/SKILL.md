@@ -88,10 +88,11 @@ AMD-native target is not the same verdict as "no target exists"; say which.
 | numbers that differ from CUDA or the CPU: FMA contraction, rounding, `min`/`max`, half-precision GEMM, big-integer arithmetic | `references/faults-numerics.md` |
 | a compile error, or code silently skipped: macros HIP does not define, includes, `__CUDA_ARCH__`, `helper_math.h`, C++23 | `references/build-headers-macros.md` (C++23: `assets/HipCxx23Shim.cmake`) |
 | CMake, link or load errors: `LANGUAGE HIP`, `-fgpu-rdc`, OpenMP, RUNPATH, LibTorch, installed packages, submodules | `references/build-cmake-link.md` |
-| anything on Windows: SDK install, clang drivers, CRT and link errors, DLL loading, Windows-only wrong results, debugging | `references/windows.md` (link wrapper: `assets/hip_link_win.py`) |
+| anything on Windows: SDK install, clang drivers, CRT and link errors, DLL loading, Windows-only wrong results, debugging | `references/windows.md` (link wrapper for a clang-cl host with `-fgpu-rdc`: `assets/hip_link_win.py`) |
 | a CUDA library to replace, or a missing routine or mode: cuBLAS, cuSOLVER, cuDNN, cuSPARSE, Thrust/CUB, cuRAND, NCCL, RAPIDS, nvJPEG, NVDEC, NVML | `references/libraries.md` |
-| a device query that answers differently, `clock64`, occupancy, kernels compiled at run time (PTX, NVRTC), an integrated APU | `references/platform-limits.md` |
+| a device query that answers differently, `clock64`, occupancy, a grid too large to launch, kernels compiled at run time (PTX, NVRTC, Triton), an integrated APU | `references/platform-limits.md` |
 | a failure you cannot place yet, or a suspected ROCm bug | `references/diagnosis.md` |
+| correct results but far slower than the CUDA build: profiling, kernel ISA, emulated packed intrinsics | `references/performance.md` |
 | what counts as validated; compiling the CUDA path with nvcc | `references/validation.md` |
 | a headless Linux GPU host that needs a GL or Vulkan context | `references/linux-host-setup.md` |
 | an open PR that upstream has moved under | `references/upstream-sync.md` |
@@ -102,8 +103,10 @@ A review is a sweep, not a diagnosis. Finding one fault that explains the report
 does not end it; ported code usually carries several independent faults, and the one nobody
 asked about is the one that ships.
 
-1. Walk the index below against the code, file by file, and note a hit or a clean pass for
-   each group.
+1. Walk every file in `references/` except `index.md` against the code: through its group
+   in `references/index.md` where the index lists it, otherwise by reading the file. Note a
+   hit or a clean pass for each. A clean pass names what was searched and, when part of a
+   file did not apply, says why: "no Windows build; checked the entries that apply on Linux".
 2. Check what will not compile under HIP separately from what will misbehave at runtime.
    "Hipify ran clean" says nothing about the first.
 3. For each fresh device allocation, find its first access. If that is a read-modify-write
@@ -121,10 +124,11 @@ the host and a compile-time constant in device code.
 ## Validation bar
 
 A real-GPU test run is the only evidence that counts. Lint is not validation, and a CPU-only
-build proves compilation and nothing else. Cover both wavefront widths and each OS the
-project supports: at least one wave64 (CDNA) GPU, one wave32 (RDNA) GPU, and Windows when
-the project builds there. Also compile the CUDA path with nvcc as a no-regression check: an
-additive ROCm port must leave the CUDA build a pure passthrough. `references/validation.md`.
+build proves only compilation. Cover both wavefront widths, each OS the project supports,
+the current ROCm release, and a problem size past each size-dependent threshold: a wave64
+(CDNA) and a wave32 (RDNA) GPU, and Windows when the project builds there. Also compile the
+CUDA path with nvcc as a no-regression check: an additive ROCm port must leave the CUDA
+build a pure passthrough. `references/validation.md`.
 
 ## Keeping an open PR mergeable
 
@@ -143,256 +147,6 @@ State the hazard itself. `references/naming.md`.
 
 ## Index
 
-One line per entry of the reference files above, generated from the entry titles (do not
-edit by hand). Scan it for your symptom, then open the file for the cause and the fix.
-
-<!-- index:begin -->
-**`references/faults-wavefront.md`** -- Faults: wavefront and warp width
-
-- Never hardcode 32
-- A static array sized from the warp width needs the bound that matches the DIRECTION the ...
-- A block NARROWER than one wavefront makes `blockDim.x / warpSize` zero, and a block ...
-- Warp-tiled dispatch tables written for 32 lanes break when `kWarpSize` becomes 64
-- Special case: a warp-width-dependent SERIALIZED FORMAT
-- HIP's device `warpSize` is not a plain `int`
-- Lane masks are 64-bit on HIP: `__ballot` and `__activemask` RETURN `unsigned long long` ...
-- And the mask VALUE must be built in 64 bits, which the destination type does not do for ...
-- A 32-bit literal COMBINED with a 64-bit mask is the same class in a second shape, and it ...
-- Sweep for THREE patterns, not one, and sweep the vendored subtrees the port ships
-- A compat `__ballot_sync` that casts `__ballot()` to `uint32_t` takes the LOW 32 lanes
-- A full 64-bit `*_sync` mask in 32-lane group code traps in a HIP debug build on wave64
-- Width-32 LOGICAL warp ops are arch-agnostic and fine
-- An over-wide `__shfl*` width does not error, it silently degenerates
-- Do not hardcode wave64 GEOMETRY either
-- Intra-wave barrier divergence
-- `cub`/`hipCUB` block collectives race on a 64-thread block without an explicit ...
-- `__smid()` can EXCEED `multiProcessorCount` on AMD
-- Validate wave-size work on BOTH widths, and where there is no host reference use a ...
-
-**`references/faults-memory-streams.md`** -- Faults: memory, lifetime and streams
-
-- Out-of-bounds reads
-- A latent OOB that stopped reproducing is still there, and index math on `size_t` operands ...
-- An allocation sized by a different expression than the launch indexes it by
-- Fresh device allocations are NOT zero on ROCm
-- An uninitialised local passed by value lets clang delete a padding-lane guard, and the ...
-- Rule-of-five on resource handles
-- A functor returning a reference to a by-value or forwarded parameter
-- Querying an event after its recording stream was destroyed is a use-after-free on HIP
-- Using a stream after `hipDeviceReset` corrupts the heap (Windows shows it)
-- A duplicate `hipFree` in one thread can crash a different thread
-- `cudaMemcpy*Async` from a soon-freed pageable host buffer
-- The same staging difference hides a cross-stream race with no free involved
-- An init-time kernel launched on the legacy null stream is NOT ordered against streams ...
-- A zero-filling allocator helper races a non-blocking upload the same way
-- A plain device-to-device copy is the same race in a less suspicious costume
-- `hipFree` is synchronizing
-- `cudaLaunchHostFunc`/`hipLaunchHostFunc` callback threads must not call ANY runtime API
-- A host-function callback must not block either
-- HIP after `fork()` crashes in the child
-- Creating a hipBLASLt or MIOpen handle while ANY thread captures a graph exits the process
-- hipFFT plan creation fails the same way, but quietly
-- Bitwise and min/max atomics on `hipMallocManaged` memory are silently dropped on a ...
-- Cross-GPU flags in ordinary device memory are never seen by the peer on MI250X
-- The DATA a peer reads, not only the flags, needs uncached memory -- and on gfx1100 ...
-- Streams share hardware queues on HIP, so a spinning kernel can block another stream's ...
-
-**`references/faults-textures-interop.md`** -- Faults: textures and graphics interop
-
-- Texture pitch alignment is 256 bytes on AMD against 32 on NVIDIA
-- A hardware linear-filter texture over an element-read float array is ARCH-SPECIFIC, not a ...
-- Gate the hardware-vs-software texture path on a VERIFIED runtime self-test
-- A layered `cudaArray` collapses across kernel launches -- use a non-layered 3D array
-- gfx94x+ (CDNA3 and newer: MI300-class) disables the HIP image/texture object API at ...
-- A project that reads EVERYTHING through texture objects, with address modes, needs more ...
-- A global-memory texture replacement must COPY the source, never alias it
-- A graphics-interop device pointer dies at the unmap
-- Compute-only CDNA has no graphics pipeline
-- External memory ports 1:1; external semaphores do not
-- HIP VMM memory exported to Vulkan works on Linux
-- Match HIP and Vulkan devices by PCI location (Linux) or LUID (Windows), never by UUID
-
-**`references/faults-numerics.md`** -- Faults: floating point and integer arithmetic
-
-- clang for HIP defaults to `-ffp-contract=fast`
-- One contraction setting cannot satisfy both kinds of bit-exact test
-- `__fsqrt_rn` is not always correctly rounded on gfx90a
-- Device `cuda::min`/`cuda::max` NaN-selection can differ from host `std::min`/`std::max`
-- An exact float-equality branch fed by approximate division can HANG, not just drift
-- Host `min`/`max` on floating-point values truncate to int under hipcc
-- A HIP workaround in shared host code must not change CUDA's numbers
-- Converting a NEGATIVE float to an UNSIGNED integer diverges silently between the back ends
-- PTX carry-chain arithmetic (multi-word integers)
-- Shift counts of 0 or >= 64 in hand-rolled 128-bit arithmetic
-- rocBLAS `gemm_ex` rounds a 16-bit output once per k-chunk when k is long
-- gfx11 and gfx12 WMMA drift over long k, in every library, with any output type
-- A GEMM workaround covers every entry point that reaches the library, fused epilogues ...
-
-**`references/build-headers-macros.md`** -- Build: headers, macros and source compatibility
-
-- A shared compat header must be host-includable
-- Missing-include errors are usually pre-existing upstream omissions
-- cuRAND's device header is host-includable only AFTER the CUDA runtime headers
-- For plain C++ TUs the HIP headers `#define __noinline__ __attribute__((noinline))`
-- CUDA error codes HIP lacks still appear in switch labels
-- Never name the pointee struct of an opaque CUDA handle
-- `char` vs `signed char` vector base types differ
-- A torch header the compat layer already aliases for can grow new symbols: alias the whole ...
-- A macro that nvcc or a CUDA header defines and HIP does not reads as 0, and every gate on ...
-- `__HIP_PLATFORM_AMD__` is undefined until `hip/hip_runtime.h` has been included in that TU
-- Defining `__CUDA_ARCH__` for the HIP device pass also feeds every numeric gate
-- Audit every macro class that gates a dtype or arch path, not just `__CUDA_ARCH__`
-- `CUDART_VERSION` is undefined under HIP, so every `#if CUDART_VERSION >= N` guard ...
-- Project code that splits on `__CUDACC__` means "compiled by the device compiler", and HIP ...
-- nvcc accepts a split launch chevron, `kernel << <grid, block >> >(args)`; clang does not
-- Three CUDA spellings that do not resolve under HIP, all cheap to guard
-- Count cooperative-groups call sites per feature before calling them a blocker
-- MSVC-only upstreams accept code that clang and gcc reject
-- An uninitialised header-only submodule fails as a HIP error, not as a missing file
-- clang checks kernel bodies in the HIP host pass; nvcc does not
-- The CUDA Samples `helper_math.h` makes vector arithmetic ambiguous under HIP
-- Extend a CUDA guard for HIP; never re-key it
-- A ROCm-only branch inside a shared template still COMPILES on the CUDA path
-- An arch-specific fix keyed on the OS or the ROCm version can BREAK an already-validated ...
-- rocRAND's device headers need C++14 from ROCm 10.1
-- HIP + C++23 on an older toolchain: `isfinite cannot overload` (and how to stay ...
-
-**`references/build-cmake-link.md`** -- Build: CMake, device linking and dependencies
-
-- A force-included compat header creates no build dependency edge
-- Use the CUDA build's host compiler for host C++ in a large app
-- The vcpkg toolchain already overrides `add_library`/`add_executable`
-- Never mark the host `.cpp` files `LANGUAGE HIP` to dodge the flag leak
-- A `__device__` body in its own `.cu` has two answers on AMD, and the choice is about ...
-- `-fgpu-rdc` changes the consumer contract, so the project's downstream docs owe a line ...
-- Cross-TU `__device__` calls ARE inlined on AMD under `-fgpu-rdc`
-- Moving the bodies into a host-reachable header UNGUARDED silently breaks the CUDA build
-- No AMD build, review round or GPU validation can detect this class
-- One OpenMP runtime per binary; which one follows from who compiles the files that use ...
-- OpenMP in a mixed g++/HIP library: one runtime only
-- CMake `LANGUAGE HIP` on host `.cpp` files drops OpenMP
-- A HIP-linked shared library gets no RUNPATH to the ROCm lib dir
-- With the ROCm clang as the host compiler, a found system libunwind links but does not load
-- LibTorch's CMake package adds `-D__HIP_NO_HALF_OPERATORS__=1 ...
-- On a multi-GPU host a rapids-cmake HIP dependency fails configure with `mismatch between ...
-- LibTorch on the include path shadows the system `fmt`, and spdlog stops compiling
-- Submodules pinned to commits that do not exist
-- Install and consume the port, not just build it
-- Every optional target the project can build, not just the one you build
-- A cached build-script decision from a wrong env var survives fixing the env var
-
-**`references/windows.md`** -- Windows
-
-- Use TheRock ROCm, not the Windows HIP SDK
-- TheRock's devel wheel can ship with hipCUB/rocThrust headers missing
-- A torch wheel needs the matching `[device-<gfx>]` extra
-- A dev package neither TheRock nor vcpkg ships
-- An all-clang Windows HIP build hides three CMake/export faults that MSVC builds never hit
-- CMake's HIP language on Windows needs ONE clang driver for every language, and ROCm's ...
-- Keep one clang driver across every CMake language, and check the CMake version
-- CRT flags, compiler-rt builtins and Git Bash flag mangling in a CMake HIP build
-- TheRock clang 23 can hang in x86 register allocation
-- CMake's HIP link rule mangles MSVC-style flags and paths
-- A fetched ROCm-DS dependency has to be built static
-- A C++ LibTorch consumer must force the torch_hip.dll import
-- Stage the ROCm runtime next to the .exe, kpack included
-- A null top frame above a vendored DLL means a runtime library was never loaded
-- `hipcc.exe` and hiprtc traps for setuptools/Python builds
-- A buffer that crosses into Python and gets released with `free()` must come from `malloc`
-- Linux-only host APIs and LLP64 truncation inside third-party C APIs
-- A `core.autocrlf` mismatch can break `git apply` of a committed patch
-- A `std::stringstream` can fail on a multi-GB payload on Windows only
-- Kernels on different streams run one after another
-- VMM address ranges that were mapped are never reused
-- A crash trace without a PDB names the wrong function
-- A CPU crash that Linux never shows is often a heap over-read
-- A hang can be one kernel that never finishes
-
-**`references/libraries.md`** -- Libraries: substitutions and gaps
-
-- Library swaps
-- Negative entries for that table
-- Choosing the NVIDIA or AMD build of a library at run time
-- A scalar's WIDTH follows the compute/scale type, not the matrix type
-- hipBLASLt epilogues are not cuBLASLt's, per type and per format
-- Generic GEMM on CK device operations
-- Fused FP16 attention (cuDNN SDPA, flash attention): MIOpen has no path, CK's FMHA does
-- A "find the best algorithm" call WRITES to the tensor named as its output
-- MIOpen honours only a unit alpha and a zero beta for 2D convolution, pooling and bias
-- MIOpen runs a convolution only on a handle where Find ran for it
-- MIOpen 3.6 (ROCm 10.1) lacks several cuDNN operations outright
-- Two ROCm library headers can collide
-- A zero workspace size does not mean "skip the operation"
-- hipSPARSE has no uniform half-precision SpMM
-- Library calls inside HIP graph capture
-- rocThrust's `thrust/system/cuda/error.h` is CUDA-only
-- rocPRIM never asks for less than 4 bytes of temp storage
-- hipCUB's segmented `ArgMax` returns an out-of-range key for a segment of NaNs
-- Code that reads cuRAND's device generator state internals needs a rocRAND translation ...
-- NVTX -> roctx
-- GPU power (the NVML replacement) is AMD SMI
-- RAPIDS libraries: hipDF, hipVS and hipMM as C++ wheels
-- RMM -> hipMM (and check ROCm-DS before stubbing any RAPIDS library)
-- RCCL collectives need the whole multi-GPU host at once
-- rocJPEG writes past the row pitch
-- Fall back to the CPU only for JPEGs rocJPEG cannot decode, and say so
-- A JPEG that ends before its scan hangs the VCN JPEG engine
-- NVDEC through FFmpeg becomes FFmpeg demux plus rocDecode
-- rocDecode's capability query is not a support check by itself
-- A rocDecode success status does not mean right pixels: check a reference clip once per ...
-- The software fallback for AV1 needs libdav1d
-
-**`references/platform-limits.md`** -- Platform limits and other build classes
-
-- AMD compute-capability values COLLIDE with NVIDIA arch numbers
-- A query HIP reports as unsupported leaves a sticky error that the NEXT check reports
-- `clock64()` is a 20-bit wrapping counter on RDNA3, so a cycle-bounded spin, delay or ...
-- On RDNA, a nonzero occupancy does not mean the dynamic shared memory fits
-- `__launch_bounds__(1024)` changes nothing on HIP and something on CUDA
-- Runtime PTX plus the CUDA Driver API is a THIRD build class
-- NVRTC (CUDA C++ generated at run time) ports to hipRTC
-- Runtime-compiled kernels inherit nothing from the host build
-- An integrated APU reports the whole shared memory pool as device memory
-- An integrated APU can crash the device linker under build parallelism
-- A low-CU integrated GPU can outrun a fixed upstream test timeout without any fault
-
-**`references/diagnosis.md`** -- Diagnosing a suspected AMD fault
-
-- One architecture gets wrong numbers while the others pass
-- A "data-dependent, later-data-corrupts-earlier, per-tile" corruption signature is the ...
-- Triangulate single- against double-precision before blaming the wavefront
-- A once-per-suite host crash that stress reruns never reproduce: widen the suspected race ...
-- ROCm 10.1 `AMD_LOG_MASK` takes decimal only, and graph replays are invisible to it
-- Before blaming the code under test for a wrong result, save the output, the inputs as ...
-- When a wrong result survives a `hipDeviceSynchronize` on every device, probe the HIP copy ...
-- A kernel that hangs only in a Debug build: rebuild Debug at `-O2` before blaming an ...
-- An intermittent crash seen only in the GPU build needs a CPU-only build control, run as ...
-- A probe that contradicts a passing test, or that newly fails on a second arch, is wrong ...
-- A cascading wall of SegFault/OOM/"no kernel image available" partway through a long ...
-- A hang that depends on inlining: long branches clobber the return address
-- A fault inside a vendored JIT entry point: rebuild-with-a-forced-throw beats a debugger
-- Failures that appear only when the whole suite runs in one process
-- A free-memory leak check measures the whole GPU, not your process
-- A free-memory-delta test can fail once per process on gfx90a
-- Two GPUs visible to one process can crash the runtime
-
-**`references/validation.md`** -- Validation
-
-- Compile and link the CUDA path with nvcc before claiming the CUDA build is unchanged
-- A CUDA toolkit for the check on a machine with no NVIDIA GPU
-- The newest toolkit is not the whole check when the port touches `__half` in host code
-- A legacy `FindCUDA` project fails the CUDA configure under CMake 3.27 or newer; that is ...
-- A dependency that FetchContent-clones with full history can eat the whole time budget of ...
-- A torch extension needs a CUDA-built torch for this check, not just the toolkit
-- CUDA gate for torch-extension ports: the host's installed PyTorch itself can be the wall
-- A Windows machine can syntax-check the Linux HIP host pass of a `.cu` without a Linux box
-- A passing assertion COUNT is not a list of what was tested
-- Read what the project's own cross-backend checker actually compares
-- A project with no test suite: author the harness, then ship it WITH the port
-
-**`references/linux-host-setup.md`** -- Linux host setup for graphics and interop tests
-
-- Getting a real hardware GL context on a headless RDNA host
-- Headless Vulkan on a Linux GPU host: Xvfb plus Mesa's software WSI
-- HIP and Vulkan in one process can oops the kernel on an old amdgpu-dkms
-<!-- index:end -->
+`references/index.md` has one group per indexed file, one line per entry, generated from the
+entry titles. A reference file with no group in it is read directly. Scan it for your
+symptom, then open the file for the cause and the fix.
