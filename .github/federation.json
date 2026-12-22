@@ -5,10 +5,7 @@
       "license": "Apache-2.0",
       "skills": [
         {
-          "path": "skills/geak-kernel-optimizer"
-        },
-        {
-          "path": "skills/geak-workload-optimizer"
+          "path": "geakx"
         }
       ]
     },
