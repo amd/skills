@@ -231,7 +231,7 @@ say) while the agent runs on the laptop. To point this skill at it:
 2. Set `LEMONADE_HOST` and `LEMONADE_PORT` from that beacon (or pass
    `--host` / `--port` to `setup_local_ai.py`). Set **both**: the script
    otherwise discovers the port via `lemonade status`, which speaks only for
-   the service on this machine, so a remote host alone keeps port 13305.
+   the server on this machine, so a remote host alone keeps port 13305.
 3. Re-run `python scripts/setup_local_ai.py` so the rule block is rewritten
    with the new endpoint baked in.
 4. Make sure the remote server is bound to a non-loopback interface
