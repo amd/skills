@@ -1,0 +1,36 @@
+kernel/regime                         ax |     TL%   TLsp |    RPemp%    sp |    RPds%    sp |   n   cov covds
+add_rmsnorm_quant/decode                 |   1.5% 68.81x |     5.0%20.19x |      --       |   1  100%    0%
+dsa_indexer_decode/decode                |  15.2%  6.56x |    79.8% 1.25x |   68.4% 1.46x |   1  100%  100%
+dsa_indexer_prefill/prefill              |  47.2%  2.12x |    26.8% 3.73x |   26.5% 3.77x |   1  100%  100%
+dsa_indexer_prefill_score_topk/prefill         |  26.4%  3.79x |    20.2% 4.96x |   19.9% 5.01x |   1   73%   73%
+dsa_indexer_score_topk/decode            |  10.3%  9.72x |    47.3% 2.11x |   67.3% 1.49x |   1  100%   59%
+dsa_indexer_topk/decode                  |   3.7% 27.15x |     3.2%31.45x |      --       |   1  100%    0%
+mxfp4_fused_moe/prefill                  |  21.1%  4.75x |    73.0% 1.37x |   58.6% 1.71x |   1   94%   63%
+sparse_mla_prefill/prefill               | 235.3%  0.43x |    32.7% 3.06x |   28.0% 3.57x |   1  100%  100%
+
+[48 of 56 TL rows had no rocprof file -- this table covers 8 case(s), NOT the whole leg]
+  missing add_rmsnorm_quant_dec_bs2_m12_res_baseline_roofline.txt
+  missing add_rmsnorm_quant_dec_bs3_m18_nores_baseline_roofline.txt
+  missing add_rmsnorm_quant_dec_bs2_m12_nores_baseline_roofline.txt
+  missing add_rmsnorm_quant_pre_m10129_res_baseline_roofline.txt
+  missing add_rmsnorm_quant_pre_m10129_nores_baseline_roofline.txt
+  missing add_rmsnorm_quant_pre_m1137_res_baseline_roofline.txt
+  missing add_rmsnorm_quant_pre_m1137_nores_baseline_roofline.txt
+  missing dsa_indexer_decode_dec_bs3_ctx173k_baseline_roofline.txt
+  missing dsa_indexer_decode_dec_bs3_ctx217k_baseline_roofline.txt
+  missing dsa_indexer_decode_dec_bs3_ctx261k_baseline_roofline.txt
+  missing dsa_indexer_decode_dec_bs2_ctx318k_baseline_roofline.txt
+  missing dsa_indexer_decode_dec_bs2_ctx418k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_ch_r684_ctx784k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_ch_r2934_ctx182k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_ch_r14082_ctx38k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_ch_r5406_ctx99k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_un_r2639_ctx97k_baseline_roofline.txt
+  missing dsa_indexer_prefill_score_topk_pre_un_r1784_ctx185k_baseline_roofline.txt
+  missing dsa_indexer_prefill_pre_m3480_kv113k_baseline_roofline.txt
+  missing dsa_indexer_prefill_pre_m2457_kv201k_baseline_roofline.txt
+
+[unmatched TL kernels -> no rocprof block]
+  dsa_indexer_prefill_score_topk_pre_ch_r1383_ctx387k: ['Memcpy DtoD (Device -> Device)']
+
+per-case -> /path/to/shared/krf_0927/results/combination/per_case_baseline.json  (8 cases)

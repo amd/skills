@@ -1,0 +1,15 @@
+{
+  "collection_id": "muse-mixed-fragments-20261211",
+  "origin": "muse-spark",
+  "directory": "collections/muse-mixed-fragments-20261211",
+  "campaign": "musespark_preview_mono12_20261211T0433Z",
+  "checksum_file": "muse-mixed-fragments-20261211.sha256",
+  "checksum_scope": "The anchor authenticates INVENTORY.sha256 in the collection, which covers all 475 archived files.",
+  "evidence": {
+    "instruction_probe": "runs/isa-map-039-01/result/result.json",
+    "original_seed": "runs/parent-039-01/result/result.json",
+    "first_mixed_format": "runs/fused-mxfp4-039-02/result/result.json",
+    "corrected_mixed_format": "runs/mapped-mxfp4-039-01/result/result.json"
+  },
+  "scope": "Independent whole-layer implementation. Includes the impulse matrix, probe code, three source/build identities, per-rank numerical results and retained comparison clocks. The scoped timings cover an original producer, one decoder layer and its next original consumer."
+}

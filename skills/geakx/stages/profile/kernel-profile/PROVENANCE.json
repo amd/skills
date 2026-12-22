@@ -1,0 +1,899 @@
+{
+  "origin_repository": "https://github.com/AMD-AGI/GEAK",
+  "origin_revision": "02bfbb0b72746941be3ab3ad48fb21a284ae2fde",
+  "skill_source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract",
+  "adaptation": [
+    "SHARED_TOOLS is $SKILL_ROOT/shared, not e2e_workflow/scripts: the shared helpers the skill copies into tasks are bundled at the main revision so this slot does not depend on the e2e_workflow/scripts copies other stages use.",
+    "gpu_lock.sh, workspace_sources.py and schema.mjs bundled beside the helpers; gpu_lock_set.py and the skill scripts resolve them as siblings.",
+    "delivery_contract.mjs is the five-block extraction of e2e_workflow.js that loadContract() performs, frozen; loadContract(path) still re-extracts from a given checkout.",
+    "Tests that drive the GEAK workflow runtime or agentx_kernel_preparation.mjs are dropped; the remaining tests resolve the bundled layout.",
+    "references/workflow-handoff.md (GEAK e2e invocation) replaced by references/pipeline-handoff.md (this pipeline's profile slot).",
+    "ut_contracts/ (added on this branch): per-operator UT contract families, the contract library and float64 references, the generic gate driver and the task scaffold; SKILL.md \u00a73/\u00a74 and references/task-authoring.md point task authoring at them.",
+    "Profile fast path (added on this branch): run_points.py drives every sampling point through one probe server with background per-point censuses (point_census.py, generalized from the per-run census scripts of two GLM-5.2 runs), then coverage_ledger -> build_ranking.py -> select_targets; trace_scan.py replaces json.load for traces; serving_probe.py verifies one rank, closes on settled trace files, aborts and drains its requests and fails graph-hidden decode windows; coverage_ledger divides per_rank censuses by instances; parse_profile knows sglang 0.5.20's VERIFY/DRAFT_EXTEND step names.",
+    "Profile template (added on this branch): the agent writes only serving.json (probe_server.py owns the server, keeps decode under --enable-profile-cuda-graph with an eager fallback) and reviews task_decls.json (drafted by draft_task_decls.py from kernel_shapes/source_map/adjacency evidence). relabel_points, plan_ut_cases and build_task_plan.py (lint + task_plan.json + requested_kernel + scaffold_ut) are generalized from the per-run scripts of the 2026-10-20 GLM-5.2 run; families gained `match` patterns; serving_probe arms record_shapes/with_stack, reads realtime_tokens_total for steady state and splits/warms prefill batches before arming (GEAK e82bb297).",
+    "Server evidence (added on this branch): probe_server.py records every Triton compile variant and the entry call that built it from process start, warmup and graph capture included (shared/compile_watch.py via a chaining sitecustomize overlay); build_task_plan.py slices it per task; leg_runner.py imports meta.server_preimports first, can record the variants it compiles and replays the recorded calls (--mode server_calls); ut_driver.py adds the server_calls and compile_variants gates. Prompted by Muse Spark attention_2d_prefill/2d_decode passing their UTs and failing in the server (a warmup-only max_seqlen_q=1 variant; sglang's triton.next_power_of_2 rebinding).",
+    "Parallel UT wave (added on this branch): scripts/ut_wave.py runs one runner-contract agent lane per task over the deployment's GPUs (docker: one container per lane with only its render nodes), costliest task first, spare GPUs to the costliest tasks, multi-GPU tasks after the single-GPU ones, timing as a tail with every GPU per task; references/ut-lane.md is the lane procedure. harness_lib.measure_legs takes gpus (buckets spread, each bucket's pairs on one device) and _run_leg env_extra/sigs; leg_runner --sigs shards oracle cases and filters server calls; ut_driver shards oracle legs by case, runs server_calls legs side by side, and adds --quick and --reuse.",
+    "vLLM extraction compatibility, ported from the Nov 2 DeepSeek-V4.1-Flash local experiment after the same log/RPC failure in the Nov 5 Qwen3-8B-FP8 run: bundled opt-in worker observation, iteration JSONL parsing, vLLM launch/metrics/completions/profiler RPCs, and device iteration census. Preserve this branch's task and multi-config contracts; see references/vllm.md.",
+    "Multi-config UT (added on this branch): an InferenceX workload is several configs (search-space points), so one task's UT can pool cases from several of them. plan_ut_cases.py plans each config on its own points and phase_summary when the points file carries `configs` (written by the slot's multi_config.py merge) and tags every case with config_id; build_task_plan.manifest prefixes such sigs with '<config_id>/'; scaffold_ut.workload_cases and the ut_contract meta/manifest check carry config_id; harness_lib.serving_weighted_speedup pools the configs per serving_weight_model.config_weighting: `calls` (default; each config's call distribution normalized to 1 and averaged, w(M)=sum_c alpha_c*freq_c(M), the weighting of the 2026-11-02 Muse Spark c8+c32 merge) or `time` (each config's baseline-time mass normalized to alpha_c); alpha equal unless serving_weight_model.config_weights; reports per_config. Cases without config_id take the unchanged single-config path.",
+    "Server calls without bulk payload (added on this branch): compile_watch stores the contents of structural tensors only (index-named, or integer and at most COMPILE_WATCH_STRUCT_CAP = 4 MiB: routing ids, lengths, slots, page tables, small scales). Bulk payloads -- float operands and large integer ones such as packed MXFP4 expert weights and their e8m0 scales -- keep a descriptor plus an evenly spaced sample of COMPILE_WATCH_SAMPLE values: integers are resampled from it on replay (value distribution kept, no NaN exponents), floats drawn from N(mean, std) of it (records without `gen` replay as N(0, 1), as before). One Muse Spark MoE task had stored 0.86 GB a call, 185 GB in all. build_task_plan.server_evidence references a recorded call larger than SERVER_CALL_COPY_MAX (256 MiB) in place by absolute path instead of copying it into the task, so retain/materialize never duplicate it. Recorded calls travel inline: the hook packs a call's structural tensors and samples into the event JSON (tensors_b64) up to COMPILE_WATCH_INLINE_CAP (16 MiB serialized); collect and build_task_plan carry it into run/server_calls.json and leg_runner decodes it (compile_watch.call_data, weights_only) -- so a task directory holds no tensor file. calls/*.pt is written only above the cap.",
+    "Fixes from live multi-config validation runs (added on this branch): source_map maps editable-install frame paths; context-specific UT signatures and task-declared custom families; PREFILL context from request journals; per-point graph/eager capture mode; complete-call invocation_anchors; semantic compile-variant matching across config-prefixed evidence; recorded-call gate rejects unreplayable baseline calls; path_sha256_concat/v1 legacy delivery compatibility; A4W4 shell payloads rebuilt through valid packed encodings; CUDA registrations observed before serving imports. Details are in the commit history.",
+    "server_calls postprocess hook (added on this branch, 2026-11-04): meta.ut_contract.server_call_postprocess lets a task reduce the replayed return in BOTH legs through cases.server_call_postprocess(call, args, kwargs, ret) before compare_call_outputs. leg_runner._server_calls invokes the resolved entry directly, so cases.call() does not run; an entry whose return is only partly defined -- a routed MoE expert kernel allocates its output with torch.empty and writes only the rows that land on this rank, and the deployed caller masks the rest by the same routing and never reads them -- then had its uninitialized region compared, which two identical calls of the UNMODIFIED entry do not even match (Muse Spark EP4, op__compact_a4_experts: 168 of 260 replayed calls failed on out.return with nan_match false in both legs). The hook is frozen task source outside the candidate overlay, so it reduces both legs identically; ut_driver reports it and its stated why in the gate result. shared/leg_runner.py and ut_contracts/{ut_driver.py,README.md}.",
+    "decode on the eager server (added on this branch, 2026-11-05): with --server-state decode_capture=profile_cuda_graph, run_points.py captures PREFILL only and marks every DECODE point deferred (graph_hidden, no capture); probe_server.py restarts eagerly and redoes exactly those. Under spec decoding the profiler kept 1 of 8 VERIFY graph replays on most ranks (sglang 0.5.21 / ROCm 7.2), so every decode point of the Muse Spark EP4 group was refused and recaptured eagerly after a failed attempt each. --decode-on-graph restores the old order.",
+    "merge_policy.py (added on this branch, 2026-11-05): decides which tasks of a multi-config group are one UT. Same launch group + same entry pools every config; a launch_diff setting splits a task only if its own source reads it; entries chosen above them by batch size (one common caller, different call lines, each under a conditional, never launched at one sampled point, non-interleaving sizes) are ONE task, merged as dispatcher / rebuilt_instance / scope_equalized by what the seam's recorded arguments allow. The reviewer had split aiter_backend._muse_verify_attention's branches on the wrong premise that it takes a ForwardBatch.",
+    "compile_watch.literal_object (2026-11-05): a recorded builtin container of literals (frozenset/set/dict/tuple, repr not truncated) is a replayable value; plan_call used to refuse _muse_verify_attention for its enabled-kernel frozenset.",
+    "harness_lib.serving_weighted_speedup per_branch / worst_branch (2026-11-05): when cases carry `branch` (a merged branch group), one figure per branch, so a gain on one branch cannot hide a loss on another.",
+    "Local delivery protocol follow-up: explicit legacy Python evidence compatibility accepts only original positive Infinity tokens in successful negative-control margin fields, after hashing untouchedbytes. Default JSON stays strict; NaN/negativeInfinity/overflow/other nonfinitepositions rejected.25focusedtests and read-only realQKV/router artifact checks passed.",
+    "Shared multiconfig sampling revision: the slot multi_config_sampling.py plans a CPU-only observed-point union within pinned compatible deployments; multi_config.py plan/capture/project routes shared captures through GPU leases and reweights each config independently. run_points.py signs resumable measurements and supports full pooled source discovery; relabel_points.py retains discrete shape/sequence/graph coverage gaps. ut_wave.py optionally runs disjoint timing tails after authoring drains; default remains one worker. The multiconfig scenario uses >3% operator selection.",
+    "Profile/UT split: kernel-profile owns sampling and dispatch evidence; kernel-ut consumes the hashed workload/kernel_profile_handoff/v1 and uses this single shared script/contract/template bundle via relative links. run_points --profile-only suppresses UT drafting. Legacy combined extraction is retained.",
+    "Integrate the profile/UT split with geak-x-multiconfig 6a425ef: preserve eager decode capture, batch-size dispatch merge policy and share ordering; document provisional-plan ordering and retain postprocess counts with strict replay accounting.",
+    "UT extraction now defaults to correctness qualification without timing. Explicit kernel_ut_validation/v1 receipts preserve all non-timing gates and mark performance unmeasured; optimization retains full timing and can reuse unchanged correctness results.",
+    "Bound UT tensor lifetime: new scaffolds freeze named weight RNG substreams with bounded pristine caches and private copies; input checks reuse construction/execution and compare exact bytes with bounded device snapshots; isolated oracle workers stream bounded output batches and clean files, preserving case/draw coverage, control margins and source restoration. Existing frozen task inputs/helpers are not rewritten.",
+    "Negative controls search representative probes before the remaining cases and stop only the current control after a completed numerical rejection reaches the existing margin. Reports retain witness and checked/available counts; malformed hints, shape-only failures and execution errors cannot qualify a control. Full correctness coverage, per-leaf controls and source restoration remain required.",
+    "On-demand UT GPU leases: CPU-only authors submit foreground commands to a host broker using shared physical-GPU flock files. Multi-device requests retain no partial allocation while waiting; workers drain before unlock, including cancellation, controller death and resume. Keep correctness-only qualification and explicit optional timing tails; preserve legacy fixed lanes.",
+    "Bound every UT-wave GPU pool to workload serving.json:gpus: explicit --gpus can only narrow the workload set, even under a larger scheduler allocation. Reject malformed workload GPU declarations instead of bypassing them; retain scheduler fences and physical-to-logical device mapping.",
+    "Profile cleanup: one shared observation planner for single/multiple configs; remove the superseded point-count and fixed-rate time-budget planners plus the unused Top-N/rocprof/analytic profile-report pipeline. Keep the live forward-name parser in trace_names.py. Coverage rejects truncated Top-N summaries. run_points always emits profile evidence only; UT drafting is explicit after handoff. Existing trace, instance accounting, graph/eager fallback, per-config projection and source checks remain.",
+    "UT cleanup: one CPU-author/on-demand-GPU correctness wave, without fixed GPU lanes or timing-tail scheduling. Retire persistent reference_io capture/regeneration, shape-by-M noise diagnostics, overlay capture installation/reclamation and the parallel hand-written correctness suite. Fixed family gates, bounded seeded baseline/candidate batches, replay/negative controls and optimizer weighted timing remain. Existing task helpers stay frozen; generic legacy baseline overlays with no active capture hooks are recognized by source hash during merge.",
+    "process_state gate (2026-11-07, menghongtao): leg_runner snapshots process-wide state (environment, torch backend/BLAS/precision/determinism switches, TunableOp, identities of shared torch callables) before and after a leg when PROCESS_STATE_OUT is set; ut_driver gate_process_state runs each phase's smallest and largest case in both legs and fails on any change the candidate makes that the baseline does not, unless declared in ut_contract.process_state_allow [{prefix, why}]. A UT runs the op alone, so such a change passes every other gate while changing every other op of a server: a gemm_a8w8 candidate that enabled TunableOp for its own GEMM passed cold verification and faulted all four serving ranks on the first agentic prefill (Muse Spark, 2026-11-06). GATES gains process_state after isolation (twelve non-timing gates); docs updated to match.",
+    "Mixed singleton/chain dispatch: the received geak-x@b68537d kernel-extract source already owns joint/dispatch delivery and strict-launch selection beyond the historical e2e_workflow copies. Extend that native owner with explicit dispatch-chain scope; preserve every marker call and reject any partial/orphan member. The workload manifest pins the source revision separately; historical origin fields below are retained, not a claim that this file can be regenerated from the older checkout.",
+    "UT receipt identity delegates to the unchanged native kernel_source_delivery.mjs sourceSnapshot CLI. Scaffold copies that owner byte-for-byte beside the driver and declares its frozen helper/input set. This removes the independent rolling digest that repeatedly disagreed with source delivery; no criterion is reimplemented.",
+    "Optional reviewed operator-invocation counts in task declarations separate timed-call mass from GPU launch inventory. The native planner preserves instance/bucket accounting, rejects incomplete opted-in scope, and retains count provenance in the task source identity. Motivated by the Attention weight audit and the independent prepare shared-symbol scope mismatch; no fixed multiplicity or model-specific conversion.",
+    "Merge with geak-x 4d1c1191 (2026-11-16): plan_ut_cases.py reconciles geak-x's observed entry-call counts (task invocation_counts, 59a829d2) with this branch's exactly-once invocation_anchors: invocation_counts wins, anchors next, else the legacy leaf-launch sum; declaring both is an error. Every case keeps launches_per_instance as the GPU launch inventory (geak-x semantics) plus invocations_per_instance, kernel_launches_per_instance and invocation_count_basis; operator_calls_per_instance is added when invocation_counts is declared. references/dynamic-workloads.md documents both. UT identity: geak-x's ut_driver._snapshot now returns the delivery verifier's sourceSnapshot (c54fb297), so new receipts take the verifier's main path; the ut_driver/path_sha256_concat/v1 contract and utDriverSnapshot remain for older receipts, and test_kernel_source_delivery.mjs pins that legacy algorithm to the original Python _snapshot/_reuse_key and checks the current driver against sourceSnapshot. kernel_selection's retired --no-reclaim-captures flag is dropped from geak-x's new dispatch-chain test.",
+    "Rebase on geak-x 88a5cf4 after the #609/#610 revert (2026-11-16): restore #609's kernel-extract behaviour -- correctness-only UT qualification with timing left to optimize, command-scoped GPU leases (ut_gpu_queue.py), no persisted serving reference I/O (capture_shapes, parse_profile, oracle_power, regen_reference, kernel_self_noise, selftest_structure_only removed), the process_state gate, server_call_postprocess, tensor lifecycle bounds, negative-control witness search, inline structural compile_watch calls, decode captured on the eager server and the editable-install source_map fix -- without multi-config: merge_policy.py, config_id cases and harness_lib's config weighting are removed and every case weight is one effective_calls basis. Sampling is single-config plan_points.py (from #609's shared planner) with optional --reuse-capture of an identical deployment's signed censuses. geak-x 7963667's detailed step-annotation regex is ported from parse_profile.py to trace_names.py.",
+    "mono_layer family + rank_chain timing (2026-11-11, menghongtao): whole-layer monokernels with in-kernel peer exchanges (sgl-amd-mono Muse Spark target/draft layer) cannot be timed by time_op(call) -- the first Muse Spark target-layer UT timed ~100 ms of host-side rank-harness work around a ~0.15 ms launch and still passed the timing gate. families/mono_layer.json declares timing.kind rank_chain; scaffold_ut writes meta.timing, copies shared/rank_timing.py and appends templates/rank_chain.py.tmpl (cases.rank_chain). rank_timing.py is the Muse Spark layer team's frozen bench method (bench_worker.target_chain, after sgl-amd-mono test/kernels): one process per rank, a chain of distinct layers captured as CUDA graphs, (T[chain]-T[bootstrap])/n replays after a barrier, bucket = max over ranks, guard words checked. leg_runner routes rank_chain tasks there and now carries primed/host_ms on every time row; measure_legs runs rank_chain buckets serially on the whole device set and attaches per-leg timing receipts; ut_driver gate_timing fails a graph-deployed phase timed by a non-graph timer, a host-bound (primed False) or unreceipted leg; the lint checks meta.timing and cases.rank_chain for rank_chain families. Ported from feat/mono-ut-template (17 commits on geak-x-multiconfig 5be9cce, with yueliu14's follow-ups: split-oracle comparison, finite poisoned outputs, every-oracle-leg correctness, interleave replay case, package-__init__ bind, meta.leg_env before the process_state snapshot, fallback-path variant waivers, leaf_control_waivers, whole-package bind diffs). The mono oracle fixture stubs the native delivery snapshot, which geak-x's ut_driver now takes from kernel_source_delivery.mjs.",
+    "Split of kernel-extract (2026-11-16) into stages/profile/kernel-profile (one config's sampling, capture, census, ranking, selection and kernels.json) and stages/ut/kernel-ut (scaffold_tasks.py installs a ut_request.json; contracts, driver, harness, delivery gates, UT wave). This copy is kernel-profile. Task-boundary drafting (draft_task_decls, plan_ut_cases, the planning half of build_task_plan as build_ut_request) moved to brain/tools; compile_watch, gpu_lock, gpu_lock_set and workspace_sources moved to stages/_shared, used by both stages. select_targets.py reads the UT family catalogue directly for its phase-branch rule. The combined kernel-extract skill and stages/ut/kernel-extract are removed.",
+    "Tests: plan_points --reuse-capture (identical deployment reused and resumed, different deployment refused).",
+    "Tests trimmed (2026-11-16) to one end-to-end check per module plus the mono_layer lint: kernel-profile keeps test_profile_fast_path, test_vllm_profile (CI) and test_plan_points_reuse; kernel-ut keeps test_ut_contracts and test_mono_layer_lint.",
+    "plan_points.py counts observed rows whose log reports no context (sglang '#token: 0' decode rows, 19 of 7305 in InferenceX run 42879019953 c10) under rows_without_context instead of failing the plan.",
+    "c28 regression: preserve sampling-partition ownership in 2D bands; stable band IDs prevent colliding case IDs when owners share a cell. Planner validation and shared lock fixes are in brain/tools and stages/_shared.",
+    "Decode timed on the graph server (2026-11-23): probe_server.py sets DEBUG_CLR_GRAPH_PACKET_CAPTURE=0 on the profile_cuda_graph server so ROCm keeps every VERIFY replay; run_points.py tries the first decode point there and defers the rest to the eager server only if it is graph-hidden (--defer-decode restores the old deferral; --decode-on-graph is gone). plan_points.py --prefill-points spreads prefill points over the observed range; important_shapes.py ranks every observed cell by estimated device time and records its launch (graph/eager, capture size) for UT cases."
+  ],
+  "files": [
+    {
+      "file": "SKILL.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/SKILL.md",
+      "source_sha256": "8ee033cdaa8365b7663b9d091b81634c3bb48f7bfd785a9e40547906880b3da0",
+      "modified": true
+    },
+    {
+      "file": "references/capture.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/capture.md",
+      "source_sha256": "ee1c1459418afc5dd2a1817c8a8a87b955fdced5625c65652d9d036780c8cb84",
+      "modified": true
+    },
+    {
+      "file": "references/dynamic-workloads.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/dynamic-workloads.md",
+      "source_sha256": "c5474c5fdc65d8a7e0b2974b45dfbefc7c9c4a16678a5ea5bc92a29ebacf3baa",
+      "modified": true
+    },
+    {
+      "file": "references/pipeline-handoff.md",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "references/sampling.md",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "references/selection-coverage.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/selection-coverage.md",
+      "source_sha256": "1b8b41c6e269bdddc2109c1a10ebb17c60dd44bba17c9428bfda6a4e545ebe50",
+      "modified": true
+    },
+    {
+      "file": "references/setup.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/setup.md",
+      "source_sha256": "e4b9a3d808f5775eea6218ba0fe180a7ad8035439bf0f1825b865f4ba29fbc41",
+      "modified": true
+    },
+    {
+      "file": "references/vllm.md",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/adjacency.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/build_ranking.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/coverage_ledger.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/coverage_ledger.py",
+      "source_sha256": "0f43d2a826f7da1c2e3c831c07ebcfd2c5a50524c599f33ca4d61b926ed10d09",
+      "modified": true
+    },
+    {
+      "file": "scripts/kernel_shapes.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/observed_workload.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/observed_workload.py",
+      "source_sha256": "77068a5f8cafbe3bf49d41aab0e5bb22fe0d4bc027e279c04c7bcdcde97fe4d8",
+      "modified": true
+    },
+    {
+      "file": "scripts/plan_points.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/point_census.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/probe_server.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/relabel_points.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/run_points.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/select_targets.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/select_targets.py",
+      "source_sha256": "edb449b6fc2cfd0ef3b3f2d95cde0a991141ab9c835654c85eae470263eca141",
+      "modified": true
+    },
+    {
+      "file": "scripts/serving_probe.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/serving_probe.py",
+      "source_sha256": "877020f06dc6279f7623b823fdd76ee6f85e521216271816613dd54636faf75f",
+      "modified": true
+    },
+    {
+      "file": "scripts/source_map.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/trace_scan.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/vllm_observer/geak_vllm_observer.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/vllm_observer/sitecustomize.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "shared/trace_names.py",
+      "source": "e2e_workflow/scripts/parse_profile.py",
+      "source_sha256": "5571f0fcad5e85443b6208131b7dfa642c97abca40b9e41fcdf3cee89a7ae75e",
+      "modified": true
+    },
+    {
+      "file": "tests/test_plan_points_reuse.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "tests/test_profile_fast_path.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "tests/test_vllm_profile.py",
+      "source": null,
+      "added_here": true
+    }
+  ],
+  "removed_files": [
+    {
+      "file": "scripts/plan_points_budget.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/plan_sampling_points.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/plan_sampling_points.py",
+      "source_sha256": "58ea922d21ab534e2155af890d34324debed7fb7de8e8c8cb9b59faba98e479d",
+      "modified": false
+    },
+    {
+      "file": "scripts/ut_wave.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "references/ut-lane.md",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "tests/test_ut_wave.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "ut_contracts/tests/test_parallel_gates.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "shared/tests/test_multi_config_weights.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "shared/tests/test_compile_watch_bulk.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "scripts/merge_policy.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "tests/test_merge_policy.py",
+      "source": null,
+      "added_here": true
+    },
+    {
+      "file": "shared/parse_profile.py",
+      "source": "e2e_workflow/scripts/parse_profile.py",
+      "source_sha256": "5571f0fcad5e85443b6208131b7dfa642c97abca40b9e41fcdf3cee89a7ae75e",
+      "modified": true
+    },
+    {
+      "file": "scripts/kernel_self_noise.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/kernel_self_noise.py",
+      "source_sha256": "850fd5c32e90567c20e136f14f58c01f40690013a1d9117e45e536a68083cbea",
+      "modified": false
+    },
+    {
+      "file": "scripts/oracle_power.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/oracle_power.py",
+      "source_sha256": "ab81cafcbd5320bae5569ef936f76dad4004c6f86602ee3c68567967aaea3084",
+      "modified": true
+    },
+    {
+      "file": "scripts/regen_reference.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/regen_reference.py",
+      "source_sha256": "f918cfccf766b5f19a5745a95e09382ab57a20b3e9df39618508e52e99eb012d",
+      "modified": true
+    },
+    {
+      "file": "scripts/selftest_structure_only.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/scripts/selftest_structure_only.py",
+      "source_sha256": "442d7ec6b6aac25df1c39a5185c416ae93f45af685c7b05f5d2a200cbb45d62c",
+      "modified": true
+    },
+    {
+      "file": "shared/capture_shapes.py",
+      "source": "e2e_workflow/scripts/capture_shapes.py",
+      "source_sha256": "9e4cc925ddff871f92a70c51e0df30d4feed56c250d3e2025b168ccb66e39ddb",
+      "modified": false
+    },
+    {
+      "file": "shared/tests/test_capture_shapes.py",
+      "source": "e2e_workflow/scripts/tests/test_capture_shapes.py",
+      "source_sha256": "0ba60e2e25fc965806a967b42c498edab29021f7fb842b53ec9f8ae290a9a0ed",
+      "modified": false
+    },
+    {
+      "file": "references/multi-config-sampling.md",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "references/multi-config-ut-merge.md",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_decode_prefix_warmup.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_kernel_extract_targets.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_mixed_capture_ranking.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_probe_exhaustion.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_probe_stop.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_run_points_graph_hidden.py",
+      "source": null,
+      "added_here": true,
+      "removed_here": true
+    },
+    {
+      "file": "tests/test_sampling_pipeline.py",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/tests/test_sampling_pipeline.py",
+      "source_sha256": "8e8a8fd966b24113c227419160e1dd6d6b59ff412bc79d9d77a6b8aeea286fb5",
+      "modified": true,
+      "removed_here": true
+    }
+  ],
+  "moved_files": [
+    {
+      "file": "references/collective-ut.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/collective-ut.md",
+      "source_sha256": "bbef0a3d5adcdc1c15748b1b4305edf2f88e8e5435d90805390e415939bfe165",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/references/collective-ut.md"
+    },
+    {
+      "file": "references/delivery-contract.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/delivery-contract.md",
+      "source_sha256": "319639e8183d12a20d5292e367e3be78e00de7b875e653028228f0fd23b30926",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/references/delivery-contract.md"
+    },
+    {
+      "file": "references/glm-agentx-example.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/glm-agentx-example.md",
+      "source_sha256": "07807cc05789ded7bf20ad83172e46a9b4e529d9efccfc1f04c294d8bbb4f6d5",
+      "modified": true,
+      "moved_to": "brain/tools/glm-agentx-example.md"
+    },
+    {
+      "file": "references/joint-indexer-ut.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/joint-indexer-ut.md",
+      "source_sha256": "815a3f4099040035289e7e714621f96e4fed1f85f5be98934fc8ac5d20612e9f",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/references/joint-indexer-ut.md"
+    },
+    {
+      "file": "references/source-delivery-records.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/source-delivery-records.md",
+      "source_sha256": "16f00490c765d0144745192b6325a21f586e2be781048390696aa8c82f0db5d6",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/references/source-delivery-records.md"
+    },
+    {
+      "file": "references/source-extraction.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/source-extraction.md",
+      "source_sha256": "ee4e841dd5030014faee5519f3ac5b4728ee950aa77cb674a37ccf6ed4abec05",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/references/source-extraction.md"
+    },
+    {
+      "file": "references/task-authoring.md",
+      "source": "e2e_workflow/knowledge/kernel_extraction_skills/kernel-extract/references/task-authoring.md",
+      "source_sha256": "1d4f3c71cc4b1278dd8b4dd486e288a48303c4359823e2aedcf05bbd01971509",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/references/task-authoring.md"
+    },
+    {
+      "file": "references/ut-lane.md",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/references/ut-lane.md"
+    },
+    {
+      "file": "scripts/build_task_plan.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "brain/tools/build_ut_request.py (planning) + stages/ut/kernel-ut/scripts/scaffold_tasks.py (installation)"
+    },
+    {
+      "file": "scripts/draft_task_decls.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "brain/tools/draft_task_decls.py"
+    },
+    {
+      "file": "scripts/plan_ut_cases.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "brain/tools/plan_ut_cases.py"
+    },
+    {
+      "file": "scripts/ut_gpu_queue.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/scripts/ut_gpu_queue.py"
+    },
+    {
+      "file": "scripts/ut_wave.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/scripts/ut_wave.py"
+    },
+    {
+      "file": "shared/compile_watch.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/_shared/compile_watch.py"
+    },
+    {
+      "file": "shared/delivery_contract.mjs",
+      "source": "e2e_workflow/e2e_workflow.js",
+      "source_sha256": "aef3d260ed0ae81a3f06ba39ae90cf5341b97d5f489ec7a8d063c59b40903522",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/delivery_contract.mjs"
+    },
+    {
+      "file": "shared/gpu_lock.sh",
+      "source": "kernel_workflow/scripts/gpu_lock.sh",
+      "source_sha256": "b51f99375c738ba9ebbcfb6d249c4149e27ef5dd1e75dcdcf344a205703ab0bd",
+      "modified": false,
+      "moved_to": "stages/_shared/gpu_lock.sh"
+    },
+    {
+      "file": "shared/gpu_lock_set.py",
+      "source": "e2e_workflow/scripts/gpu_lock_set.py",
+      "source_sha256": "9aafca7a2610df73323f91cfaf55ef4785e9258f0a2259089c64910fe35aa3d9",
+      "modified": true,
+      "moved_to": "stages/_shared/gpu_lock_set.py"
+    },
+    {
+      "file": "shared/harness_lib.py",
+      "source": "e2e_workflow/scripts/harness_lib.py",
+      "source_sha256": "f2176d020bab423ca24006ac3a281e794f45d304759980237c224a77fd2dc776",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/harness_lib.py"
+    },
+    {
+      "file": "shared/kernel_extraction_delivery.mjs",
+      "source": "e2e_workflow/scripts/kernel_extraction_delivery.mjs",
+      "source_sha256": "e1dbd07c11cf16047fb104893c9927cc10c4329e17eab487baa6b62f28571388",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/kernel_extraction_delivery.mjs"
+    },
+    {
+      "file": "shared/kernel_selection.py",
+      "source": "e2e_workflow/scripts/kernel_selection.py",
+      "source_sha256": "ebc24e05faf44585c7e7e224df6cdf9f02097009403ddb577f96a4f6d254ee1b",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/kernel_selection.py"
+    },
+    {
+      "file": "shared/kernel_source_delivery.mjs",
+      "source": "e2e_workflow/scripts/kernel_source_delivery.mjs",
+      "source_sha256": "dec54adc26932291472c8a64d9c4b4a911de6a498bb369fa5a04b3ae0646b34d",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/kernel_source_delivery.mjs"
+    },
+    {
+      "file": "shared/leg_runner.py",
+      "source": "e2e_workflow/scripts/leg_runner.py",
+      "source_sha256": "7666e8ec6cba04eb65436e5b277ed2b67312dfc2c1328f6d61ab2b9383c29e28",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/leg_runner.py"
+    },
+    {
+      "file": "shared/overlay_setup.py",
+      "source": "e2e_workflow/scripts/overlay_setup.py",
+      "source_sha256": "e14c2d644c2a8785462fa8b22a7c6f54409f5379309846adca10a19cbc97bdd8",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/overlay_setup.py"
+    },
+    {
+      "file": "shared/rank_timing.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/shared/rank_timing.py"
+    },
+    {
+      "file": "shared/schema.mjs",
+      "source": "interface/runtime/engine/schema.mjs",
+      "source_sha256": "19ba9273c7a443138eaf0ae0d072e278ec6f10e4477f2ee5e70b85f5b00454e3",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/schema.mjs"
+    },
+    {
+      "file": "shared/seam_trace.py",
+      "source": "e2e_workflow/scripts/seam_trace.py",
+      "source_sha256": "f1a98e0b5acfcd2769df75d47e9811c1367d340d6a2e77bab20b3bd2db23a90b",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/seam_trace.py"
+    },
+    {
+      "file": "shared/tests/kernel_symbols.json",
+      "source": "e2e_workflow/scripts/tests/kernel_symbols.json",
+      "source_sha256": "c26f21dcc31f5e668461ee8423b225c8d61236b7f15a2adf816dc6968a400a10",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/kernel_symbols.json"
+    },
+    {
+      "file": "shared/tests/test_compile_watch.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/_shared/tests/test_compile_watch.py"
+    },
+    {
+      "file": "shared/tests/test_compile_watch_bulk.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/_shared/tests/test_compile_watch_bulk.py"
+    },
+    {
+      "file": "shared/tests/test_compile_watch_shell.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/_shared/tests/test_compile_watch_shell.py"
+    },
+    {
+      "file": "shared/tests/test_harness_lib.py",
+      "source": "e2e_workflow/scripts/tests/test_harness_lib.py",
+      "source_sha256": "2c1f9a8fe35c4c90afb793d90ecce52d44a3f7dc9f0d511419179324eb9fa799",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_harness_lib.py"
+    },
+    {
+      "file": "shared/tests/test_kernel_extract_gpu_isolation.py",
+      "source": "e2e_workflow/scripts/tests/test_kernel_extract_gpu_isolation.py",
+      "source_sha256": "2e33a568237edcf562f92c76373f658a1605dfccd8731776d1f458f8f44c1905",
+      "modified": true,
+      "moved_to": "stages/_shared/tests/test_gpu_isolation.py"
+    },
+    {
+      "file": "shared/tests/test_kernel_extract_targets.py",
+      "source": "e2e_workflow/scripts/tests/test_kernel_extract_targets.py",
+      "source_sha256": "cc74f63ef687cce9a938f1d77d9872862fc43e82961ae253b8d63dcaf3aff69f",
+      "modified": true,
+      "moved_to": "stages/profile/kernel-profile/tests/test_kernel_extract_targets.py"
+    },
+    {
+      "file": "shared/tests/test_kernel_extraction_delivery.mjs",
+      "source": "e2e_workflow/scripts/test_kernel_extraction_delivery.mjs",
+      "source_sha256": "862a6540d6a95b04bc4c136b2b2b64850063e87a3f19c84a8cdd2b1de34e450e",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_kernel_extraction_delivery.mjs"
+    },
+    {
+      "file": "shared/tests/test_kernel_selection.py",
+      "source": "e2e_workflow/scripts/tests/test_kernel_selection.py",
+      "source_sha256": "fab137b13c70a867357c98cb930d088d9f0b7b7e064f6b917838cab3b23bc378",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_kernel_selection.py"
+    },
+    {
+      "file": "shared/tests/test_kernel_source_delivery.mjs",
+      "source": "e2e_workflow/scripts/test_kernel_source_delivery.mjs",
+      "source_sha256": "9d9ea45a9e19c291c558bc5a80605ca23765c44e0ac8720947e34c7280e87b7a",
+      "modified": true,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_kernel_source_delivery.mjs"
+    },
+    {
+      "file": "shared/tests/test_leg_runner.py",
+      "source": "e2e_workflow/scripts/tests/test_leg_runner.py",
+      "source_sha256": "7fe49d490259f47907a6d53c625a07bbe0897f8b86e5caa17d3696ac65935f30",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_leg_runner.py"
+    },
+    {
+      "file": "shared/tests/test_observed_workload_weights.py",
+      "source": "e2e_workflow/scripts/tests/test_observed_workload_weights.py",
+      "source_sha256": "951f7fa6b1e36d703f9f3567cbc13b21f8f7bcfa31f74fe6751cc14bf0e5df38",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_observed_workload_weights.py"
+    },
+    {
+      "file": "shared/tests/test_overlay_setup.py",
+      "source": "e2e_workflow/scripts/tests/test_overlay_setup.py",
+      "source_sha256": "811529a5abd6ee923e700d5e2831d4dfde84efc62725cd5bd3c8c3e3250a5042",
+      "modified": false,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_overlay_setup.py"
+    },
+    {
+      "file": "shared/tests/test_rank_timing.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_rank_timing.py"
+    },
+    {
+      "file": "shared/tests/test_registered_identity.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_registered_identity.py"
+    },
+    {
+      "file": "shared/tests/test_server_object_replay.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/shared/tests/test_server_object_replay.py"
+    },
+    {
+      "file": "shared/workspace_sources.py",
+      "source": "kernel_workflow/scripts/workspace_sources.py",
+      "source_sha256": "b6809ad323bcce4994a7171629b4925569042e78e07c25535b11693689626139",
+      "modified": false,
+      "moved_to": "stages/_shared/workspace_sources.py"
+    },
+    {
+      "file": "tests/test_invocation_anchors.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "brain/tools/tests/test_invocation_anchors.py"
+    },
+    {
+      "file": "tests/test_invocation_weights.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "brain/tools/tests/test_invocation_weights.py"
+    },
+    {
+      "file": "tests/test_ut_gpu_queue.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/tests/test_ut_gpu_queue.py"
+    },
+    {
+      "file": "tests/test_ut_wave.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/tests/test_ut_wave.py"
+    },
+    {
+      "file": "ut_contracts/README.md",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/README.md"
+    },
+    {
+      "file": "ut_contracts/families/act_mul.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/act_mul.json"
+    },
+    {
+      "file": "ut_contracts/families/all_reduce.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/all_reduce.json"
+    },
+    {
+      "file": "ut_contracts/families/dsa_indexer.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/dsa_indexer.json"
+    },
+    {
+      "file": "ut_contracts/families/fused_moe.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/fused_moe.json"
+    },
+    {
+      "file": "ut_contracts/families/gemm.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/gemm.json"
+    },
+    {
+      "file": "ut_contracts/families/gemm_a4w4_mxfp4.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/gemm_a4w4_mxfp4.json"
+    },
+    {
+      "file": "ut_contracts/families/gemm_a8w8.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/gemm_a8w8.json"
+    },
+    {
+      "file": "ut_contracts/families/gemm_a8w8_blockscale.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/gemm_a8w8_blockscale.json"
+    },
+    {
+      "file": "ut_contracts/families/kv_cache_write.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/kv_cache_write.json"
+    },
+    {
+      "file": "ut_contracts/families/moe_grouped_topk.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/moe_grouped_topk.json"
+    },
+    {
+      "file": "ut_contracts/families/mono_layer.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/mono_layer.json"
+    },
+    {
+      "file": "ut_contracts/families/paged_attention_decode.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/paged_attention_decode.json"
+    },
+    {
+      "file": "ut_contracts/families/rmsnorm.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/rmsnorm.json"
+    },
+    {
+      "file": "ut_contracts/families/rmsnorm_quant.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/rmsnorm_quant.json"
+    },
+    {
+      "file": "ut_contracts/families/rope.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/rope.json"
+    },
+    {
+      "file": "ut_contracts/families/sparse_mla.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/sparse_mla.json"
+    },
+    {
+      "file": "ut_contracts/families/topk.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/topk.json"
+    },
+    {
+      "file": "ut_contracts/families/varlen_attention.json",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/families/varlen_attention.json"
+    },
+    {
+      "file": "ut_contracts/reference_f64.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/reference_f64.py"
+    },
+    {
+      "file": "ut_contracts/scaffold_ut.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/scaffold_ut.py"
+    },
+    {
+      "file": "ut_contracts/templates/cases.py.tmpl",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/templates/cases.py.tmpl"
+    },
+    {
+      "file": "ut_contracts/templates/rank_chain.py.tmpl",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/templates/rank_chain.py.tmpl"
+    },
+    {
+      "file": "ut_contracts/templates/unittest.py.tmpl",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/templates/unittest.py.tmpl"
+    },
+    {
+      "file": "ut_contracts/tests/test_leaf_control_waivers.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_leaf_control_waivers.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_mono_layer_lint.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_mono_layer_lint.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_negative_control_search.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_negative_control_search.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_package_diff.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_package_diff.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_parallel_gates.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_parallel_gates.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_process_state.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_process_state.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_rank_chain.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_rank_chain.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_server_call_accounting.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_server_call_accounting.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_server_evidence.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_server_evidence.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_source_identity.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_source_identity.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_tensor_lifecycle.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_tensor_lifecycle.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_ut_contracts.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_ut_contracts.py"
+    },
+    {
+      "file": "ut_contracts/tests/test_validation_mode.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/tests/test_validation_mode.py"
+    },
+    {
+      "file": "ut_contracts/ut_contract.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/ut_contract.py"
+    },
+    {
+      "file": "ut_contracts/ut_driver.py",
+      "source": null,
+      "added_here": true,
+      "moved_to": "stages/ut/kernel-ut/ut_contracts/ut_driver.py"
+    }
+  ]
+}

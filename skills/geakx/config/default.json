@@ -1,0 +1,129 @@
+{
+  "_comment": "Default knobs for geakx/. A scenario config (e.g. agentx_ergo.json) layers on top of this, and command-line --set layers on top of that. Every path is either absolute or resolved relative to the GEAK repository root.",
+  "run_root": "geakx/runs/default",
+  "runner": "claude",
+  "target": {
+    "_comment": "What this run optimizes. A scenario config MUST fill in `model`: engine/core/target.py refuses to start a run whose config filename or run_root does not carry a recognisable token of it, and cross-checks `image`/`commits` against what the stages observed and recorded. This exists because a run once carried a planning-phase label (`agentx_dsv4`) for a GLM-5.2 stack from end to end -- every number was right and every label was wrong. `name_tokens` whitelists a deliberate abbreviation the tokeniser cannot derive (e.g. \"dsv4\" for DeepSeek-V4). Set `enforce` to false only with a written reason.",
+    "model": null,
+    "image": null,
+    "commits": {},
+    "name_tokens": [],
+    "enforce": true
+  },
+  "order": [
+    "baseline",
+    "profile",
+    "ut",
+    "roofline",
+    "optimize",
+    "applyback"
+  ],
+  "task_source_stage": "ut",
+  "stages": {
+    "baseline": {
+      "skill": "adopt",
+      "mode": "script",
+      "params": {
+        "receipt": null,
+        "throughput_key": null,
+        "valid_flags": ["submission_valid", "power_valid"],
+        "metric": "output_token_throughput",
+        "unit": "tok/s",
+        "noise_band": 1.01
+      }
+    },
+    "profile": {
+      "skill": "kernel-profile",
+      "mode": "agent",
+      "params": {
+        "selection": "Broader candidate discovery through the profile slot; select complete operators from the evidence and retain every deferred candidate with its reason in kernels.json.",
+        "_note_selection": "Top 10 and overall >0.5% are heuristic discovery cutoffs requested to explore beyond Muse's former three UTs, not calibrated performance thresholds. The unchanged skill selector takes these explicit arguments; kernel KEEP and E2E bands are unchanged.",
+        "selection_top_k": 10,
+        "selection_overall_pct_gt": 0.5,
+        "selection_phases": [
+          "PREFILL",
+          "DECODE"
+        ],
+        "max_targets": null,
+        "trace_dir": null,
+        "serving_env": null
+      }
+    },
+    "ut": {
+      "skill": "kernel-ut",
+      "mode": "agent",
+      "params": {
+        "_note_request": "The UT stage writes the tasks a ut_request.json names (written by its caller from the profile's kernels.json; stages/ut/kernel-ut/references/request-authoring.md). Without a request it is blocked: task boundaries are not drafted inside UT.",
+        "request": null,
+        "serving": "profile/out/serving.json",
+        "_note_serving": "Relative to RUN_ROOT. The deployment whose env and pythonpath the UT lanes reproduce and whose gpus bound the pool (ut_wave.py --serving).",
+        "gpus": null,
+        "minimum_qualified_tasks": 0
+      }
+    },
+    "roofline": {
+      "skill": "kernel-roofline",
+      "mode": "agent",
+      "params": {
+        "roofline_mode": "tl-only",
+        "arch_json": null,
+        "rank_key": "expected_e2e_gain_pct",
+        "selection": "profile/out/selection_targets.json",
+        "_note_selection": "Relative to RUN_ROOT. The profile's GPU shares that rank tasks; a UT request does not carry them."
+      }
+    },
+    "optimize": {
+      "skill": "oob",
+      "mode": "agent",
+      "params": {
+        "time_budget_sec": 172800,
+        "require_full_budget": false,
+        "checkpoint_reserve_sec": 600,
+        "_note_full_budget": "require_full_budget preserves the per-task target across allocations. checkpoint_reserve_sec is a planning allowance: the controller must arrange worker checkpoint/cleanup and reserve cold/E2E time; the scheduler wall limit does not stop workers.",
+        "attempt_cap_sec": 1500,
+        "attempt_min_sec": 600,
+        "budget": 4,
+        "min_improve": 0.05,
+        "deep_cost": "medium",
+        "gpus_per_task": 1,
+        "nodes": [],
+        "image": null,
+        "heartbeat_stale_sec": 900,
+        "bad_node_limit": 2,
+        "keep_threshold": 1.045,
+        "apply_to_original": true,
+        "_note_task_limit": "In-flight task capacity, not an extraction cap. Queue the complete declared task set in priority order; only work not admitted to a partial dispatch is capacity_deferred. Each task retains its declared GPU width.",
+        "task_limit": 8,
+        "max_tasks": null
+      }
+    },
+    "applyback": {
+      "skill": "overlay-ab",
+      "mode": "agent",
+      "params": {
+        "exclusive_node": true,
+        "repeats": 3,
+        "serving_env": null,
+        "smoke_required": true
+      }
+    }
+  },
+  "report": {
+    "_comment": "Periodic reporting, on by default: `run.py all` starts engine/core/watch.py, which every interval_sec appends a block to <run_root>/PROGRESS.md, rewrites progress.json, and re-renders <run_root>/REPORT.md from whatever the stages have finished. A run that reports only at the end is one nobody can act on, and a run killed before its last stage would otherwise leave no report at all. Turn it off with `run.py all --no-report` or enabled:false. interval_sec is 1800 because the stages that take hours write something every few minutes, so a half-hourly block is one screen of real movement rather than a log. --- on_stall is separate and defaults to \"report\": the monitor describes what it sees and acts on nothing. Setting it to \"restart-attempt\" lets it kill one specific, provable condition -- a live stage that has written nothing under $OUT for stall_sec AND whose process tree used less than min_cpu_sec of CPU over that window. One signal alone lies (the long stages legitimately spend forty minutes building an image or loading 892 GB of weights without touching $OUT), so both are required; stall_sec 5400 is chosen well clear of that longest observed legitimate silence. Killing the attempt is how it resumes -- the dispatcher's next attempt opens with a continuation prompt listing the artifacts already on disk -- and nothing is deleted. After max_interventions on one stage it stops acting and says so, because a stage that wedges that often needs a person. The old key name \"watch\" is still read if present.",
+    "enabled": true,
+    "interval_sec": 1800,
+    "stall_sec": 5400,
+    "min_cpu_sec": 5,
+    "on_stall": "report",
+    "max_interventions": 3,
+    "scan_max_entries": 10000,
+    "scan_max_sec": 5.0,
+    "_scan_budget_note": "Operational estimates, not calibrated throughput thresholds: inspect at most 10000 directory entries or 5 seconds per stage, whichever is reached first. Five stage scans therefore budget about 25 seconds of filesystem work per tick. Streaming scandir avoids materializing a whole directory and the same observations supply totals and recent writes. Time limits are cooperative between filesystem calls; a blocked stat/readdir can overrun them. Partial totals and recent writes are explicitly marked, file-count deltas become unavailable, and partial observations never trigger stall intervention. A current campaign reported 8,741,276 optimize files with a 3502.6-second gap between its snapshot start and file publication, motivating a bounded default rather than another full-tree traversal."
+  },
+  "runner_env": {
+    "_comment": "state_dir_base must sit on local disk, never on NFS (the agent's sqlite gets poisoned there). env_file points at a credential/gateway file kept **outside the repo**; see runners/claude.env.example for the template \u2014 keys are never committed. Leaving model null uses the CLI's own default rather than inheriting an ANTHROPIC_MODEL that may already be exported in the environment.",
+    "state_dir_base": "/dev/shm/workload_agent_state",
+    "env_file": null,
+    "model": null
+  }
+}

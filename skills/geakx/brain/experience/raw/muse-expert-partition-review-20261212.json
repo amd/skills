@@ -1,0 +1,22 @@
+{
+  "collection_id": "muse-expert-partition-review-20261212",
+  "origin": "muse-spark",
+  "directory": "collections/muse-expert-partition-review-20261212",
+  "checksum_file": "muse-expert-partition-review-20261212.sha256",
+  "kind": "post-campaign retrospective; reference-informed development",
+  "checksum_scope": "INVENTORY.sha256 covers the 54 selected files.",
+  "evidence": {
+    "blind_single_layer_screen": "blind/review/bf16-l3-lean-vs-stock-matched-180.json",
+    "blind_two_layer_screen": "blind/review/a21-b1-pair-039-01-matched-180.json",
+    "blind_two_layer_local": "blind/review/baseline-a21-co-oc-cc-039-01-pair-review.json",
+    "prior_binary_pair": "prior-pair/paired-results.json",
+    "post_campaign_report": "retrospective/REPORT.md"
+  },
+  "sources": {
+    "baseline": "musespark_preview_mono12_20261211T0433Z",
+    "reference": "musespark_ci39179279826_095_agentx_mono_port_20261202T0303Z",
+    "paired_layer": "musespark_mono_vs_382_review_20261211",
+    "schedule_factorial": "musespark_095_launch_mono_2x2_20261204T0320Z"
+  },
+  "limits": "The direct layer pair used an earlier candidate binary. The later blind candidates have short serving comparisons. The post-campaign probes have CPU checks only."
+}

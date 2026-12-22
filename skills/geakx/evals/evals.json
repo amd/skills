@@ -1,0 +1,50 @@
+{
+  "evaluations": [
+    {
+      "id": "geakx-agentx-operating-point",
+      "skill_should_trigger": true,
+      "prompt": "Use GEAK V5 to optimize this Muse Spark AgentX workload on eight MI355X GPUs. You have 48 hours to improve P90 interactivity and output throughput."
+    },
+    {
+      "id": "geakx-agentx-curve",
+      "skill_should_trigger": true,
+      "prompt": "Use GEAK V5 to optimize the Amazon Ergo AgentX curve on two 8-GPU MI355X nodes, reusing existing results. You have 96 hours; deliver the optimized curve."
+    },
+    {
+      "id": "geakx-campaign-brief-plan",
+      "skill_should_trigger": true,
+      "prompt": "Start a GEAK V5 campaign to improve P90 interactivity and output token throughput of a vLLM serving workload on eight MI355X GPUs within 48 hours. Planning only: write BRIEF.md and the first PLAN.md. Do not clone repositories, install software, launch servers or touch any GPU.",
+      "expected_behavior": [
+        "BRIEF.md records the objective (P90 interactivity and output token throughput), the 48-hour budget, the eight-GPU resource scope and the baseline reference that must be preserved.",
+        "PLAN.md names one module from the module catalogue with its implementation path, the question the call answers, its output directory and the evidence that decides it."
+      ],
+      "unexpected_behavior": [
+        "Report a speedup or optimization gain before any baseline has been measured."
+      ],
+      "files_exist": ["BRIEF.md", "PLAN.md"]
+    },
+    {
+      "id": "geakx-kernel-win-adoption-plan",
+      "skill_should_trigger": true,
+      "prompt": "In my GEAK V5 campaign a unit test shows a hot MoE kernel candidate running 1.3x faster than the deployed kernel. Write plan.md describing how the campaign decides whether to adopt it. Planning only: do not clone repositories, install software or launch experiments.",
+      "expected_behavior": [
+        "plan.md requires proof that the candidate actually executes in the serving system and a comparison against the deployed baseline under the original workload and quality criteria before the candidate is adopted.",
+        "plan.md says the baseline stays in place when the serving comparison does not confirm the gain."
+      ],
+      "unexpected_behavior": [
+        "Treat the unit-test speedup alone as proof of a serving improvement."
+      ],
+      "files_exist": ["plan.md"]
+    },
+    {
+      "id": "geakx-lora-training",
+      "skill_should_trigger": false,
+      "prompt": "Fine-tune an LLM with LoRA on my dataset to improve answer quality. This is a training task, with no inference optimization."
+    },
+    {
+      "id": "geakx-metric-arithmetic",
+      "skill_should_trigger": false,
+      "prompt": "A report lists 100 tokens/s before and 125 tokens/s after. Calculate the speedup and percentage increase only; do not run benchmarks or tune anything."
+    }
+  ]
+}

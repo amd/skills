@@ -1,0 +1,13 @@
+{
+  "collection_id": "muse-mono-seeds-20261211",
+  "directory": "collections/muse-mono-seeds-20261211",
+  "origin": "muse-spark",
+  "checksum_file": "muse-mono-seeds-20261211.sha256",
+  "sources": {
+    "search": "musespark_095_mono24_docker_20261208T0458Z",
+    "review": "musespark_mono_vs_382_review_20261211",
+    "port": "musespark_ci39179279826_095_agentx_mono_port_20261202T0303Z"
+  },
+  "checksum_scope": "Selected original receipts under their source-relative paths. The review includes the eight rank records for both complete-interface inputs; the paired summary indexes the source and input digests.",
+  "limits": "The search chain includes a producer and consumer. The retrospective compares standalone layers. The port uses different expert arithmetic and the full deployment includes scheduling and cross-layer handoffs."
+}

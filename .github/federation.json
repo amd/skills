@@ -3,6 +3,7 @@
     {
       "repo": "AMD-AGI/GEAK",
       "license": "Apache-2.0",
+      "branch": "docs/geakx-skill-card-evals",
       "skills": [
         {
           "path": "geakx"

@@ -1,0 +1,29 @@
+{
+  "_comment": "Scenario config: AgentX / Amazon-FMR/Ergo FP4 with the Ergo-dspark draft / vLLM TP8/EP8 on 8x MI355X. It records how the Ergo campaign ran the Optimize stage: OOB coding agents on kernel tasks, scheduled across all eight GPUs. Layered on default.json. Kernel tasks are read from <run_root>/ut/out/tasks; produce them with the UT stage or place prepared tasks there.",
+  "run_root": "geakx/runs/agentx_ergo",
+  "target": {
+    "model": "Amazon-FMR/Ergo",
+    "image": "vllm/vllm-openai-rocm:amazon-fmr-ergo-2573ec592e@sha256:b0aa564310a9810fb13da4e9adbd4028be7e45713d93dcf0e98d0d9b926efd9d",
+    "_note_image": "Pinned by digest. The tag was re-pushed upstream during the campaign, so a fresh node pulling by tag received a different image."
+  },
+  "order": [
+    "optimize"
+  ],
+  "stages": {
+    "optimize": {
+      "skill": "oob",
+      "mode": "agent",
+      "params": {
+        "time_budget_sec": 18000,
+        "attempt_cap_sec": 2700,
+        "attempt_min_sec": 600,
+        "measure_timeout_sec": 1500,
+        "keep_threshold": 1.015,
+        "_note_keep": "The noise gate against the original baseline. Ergo used 1.015; derive yours from the measured run-to-run noise of your own harness.",
+        "heartbeat_stale_sec": 1800,
+        "gpus": "0,1,2,3,4,5,6,7",
+        "image": "vllm/vllm-openai-rocm:amazon-fmr-ergo-2573ec592e@sha256:b0aa564310a9810fb13da4e9adbd4028be7e45713d93dcf0e98d0d9b926efd9d"
+      }
+    }
+  }
+}

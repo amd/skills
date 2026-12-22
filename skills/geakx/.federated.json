@@ -1,0 +1,10 @@
+{
+  "source": "amd-agi-geak",
+  "repo": "AMD-AGI/GEAK",
+  "ref": "docs/geakx-skill-card-evals",
+  "commit": "aa5199f42e2a5f35a9b5f80c45cd316bcce8be46",
+  "path": "geakx",
+  "license": "Apache-2.0",
+  "content_hash": "06aa0015e49074e5d010c913c36a8a1c82c7bac3996cd57fb7aacebd0d3b1837",
+  "imported_at": "2026-12-22T07:14:10Z"
+}
