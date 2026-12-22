@@ -13,6 +13,12 @@ Use Magpie for three connected jobs:
 
 Describe only capabilities supported by the checked-out Magpie version. Do not infer support for an unverified ROCm, GPU, framework, or experimental integration.
 
+## Ask before changing the machine
+
+Before any command (`magpie` or not) or MCP tool call that runs a workload or installs, clones, downloads, builds, stops processes or changes hardware settings (`configure_gpu`), tell the user which of these it will do and ask. Read-only calls need no ask: `--help`, `--gpu-info`, `hardware_spec`, `list_*`, `get_*`, `discover_kernels` and `create_kernel_config`; ask before any other MCP tool. Benchmark, gap-analysis (`--find-kernel-sources`) and TraceLens steps can install packages, clone repositories, build images and download model weights. A local benchmark run (`--run-mode local`, `run_mode: local`, the MCP `benchmark` tool in local mode, and every Ray benchmark task and `benchmark_batch`, which always run local on the worker nodes) can send SIGKILL to every process whose command line matches the framework's server or worker module names, whoever started it, at the start, on failure or at the end; with `server_lifecycle` it can also leave the server running, holding the GPUs, after the run (`cleanup: false`). Docker mode, the default, avoids the kill, and Ray and `benchmark_batch` cannot use it; with `server_lifecycle` a Docker run can remove the server container it reused (`cleanup: true`) or leave its server container running, holding the GPUs (`cleanup: false`).
+
+An approval covers only the effects named in that ask; a new effect or mode needs a new ask. A request covers an effect only if it names the effect, so "benchmark locally" names a mode, not what the mode does. A prohibition from the user wins. If the user refuses or does not answer, stop at a plan and say what was not run. On a permission or environment-protection error, report it and stop; never escalate privileges.
+
 ## Choose the workflow
 
 | User goal | Workflow |
@@ -28,12 +34,12 @@ Use a YAML config for reproducible or multi-step work. Use inline CLI arguments 
 
 ## Preflight
 
-Installing this skill does not install the Magpie application (`magpie-eval`). For a preparation-only request, read the supplied fixtures and [reference.md](reference.md), write the requested plan or configuration, and identify commands that remain unverified. Do not install packages or execute a workload when the user forbids it; a missing Magpie installation does not prevent preparing a plan.
+Installing this skill does not install the Magpie application (`magpie-eval`). For a preparation-only request, read the supplied fixtures and [reference.md](reference.md), write the requested plan or configuration, and identify commands that remain unverified. A missing Magpie installation does not prevent preparing a plan.
 
 Before executing a Magpie workload:
 
 1. Check `magpie --help` in the intended Python environment (Python 3.10+). If the command is missing, try `python -m Magpie --help` in that same environment; a working module entry point can be used instead of the CLI. `No module named Magpie` means the application is not installed in that environment. For errors inside an installed Magpie package, diagnose the reported import or dependency failure instead.
-2. If Magpie is not installed, install it in the intended environment before continuing:
+2. If Magpie is not installed, ask the user, then install it in the intended environment before continuing:
 
    ```bash
    python -m pip install git+https://github.com/AMD-AGI/Magpie.git
