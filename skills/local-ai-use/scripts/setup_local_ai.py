@@ -11,21 +11,21 @@
 
 Performs the setup steps from SKILL.md:
 
-  1. Ensures modern Lemonade is installed and its background service (the
-     `lemond` daemon) is reachable. The port is the one `lemonade status`
-     reports, unless --host / --port or LEMONADE_HOST / LEMONADE_PORT say
-     otherwise; http://localhost:13305 is only the fallback. If no modern
-     `lemonade` CLI is found, the latest version is installed on the user's
-     behalf. The daemon auto-starts on install and is managed by the OS
-     service manager, so this script never runs a `serve` command; it waits
-     for the service to come up and, if it does not, prints the OS-specific
-     start command and exits non-zero.
+  1. Ensures modern Lemonade is installed and its server is reachable. The
+     port is the one `lemonade status` reports, unless --host / --port or
+     LEMONADE_HOST / LEMONADE_PORT say otherwise; http://localhost:13305 is
+     only the fallback. If no modern `lemonade` CLI is found, the latest
+     version is installed on the user's behalf. The server auto-starts on
+     install (as the `lemond` service on Linux and macOS, inside the tray app
+     on Windows), so this script never runs a `serve` command; it waits for
+     the server to come up and, if it does not, prints how to start it on
+     this OS and exits non-zero.
   2. Writes the routing rule from `templates/local-ai-rule.md` into
      <workspace>/AGENTS.md, between stable BEGIN/END markers so re-runs
      replace the block in place rather than appending.
 
 Modern Lemonade unified everything under a single `lemonade` CLI (subcommands
-`status`, `pull`, `run`, ...) driving an always-on `lemond` service. That is
+`status`, `pull`, `run`, ...) driving an always-on Lemonade server. That is
 the only CLI this skill supports. An older build left on PATH lacks those
 subcommands, so the check below probes *capability* (does `lemonade status`
 work?) rather than trusting the binary name, and reports a stale CLI clearly
@@ -90,8 +90,8 @@ RULE_TEMPLATE = SKILL_DIR / "templates" / "local-ai-rule.md"
 # upgradable in place, so we try it first.
 WINDOWS_WINGET_ID = "AMD.LemonadeServer"
 
-# Fallback when winget is unavailable: the *full* Windows installer, Lemonade
-# plus the desktop app and the always-on `lemond` service.
+# Fallback when winget is unavailable: the *full* Windows installer. Windows
+# has no service; the server runs inside LemonadeServer.exe, the tray app.
 # `releases/latest/download/<asset>` always resolves to the newest published
 # asset of that exact name, so we never have to pin a version.
 WINDOWS_MSI_URL = (
@@ -126,7 +126,7 @@ LINUX_APT_INSTALL = (
 )
 
 # Modern Lemonade exposes exactly one CLI, `lemonade`, driving the always-on
-# `lemond` service. There is no second binary to fall back to, so instead of
+# Lemonade server. There is no second binary to fall back to, so instead of
 # trying other names we verify this one is the modern build (see find_cli).
 CLI_NAME = "lemonade"
 
@@ -194,14 +194,14 @@ def _run_status(cli: str, *, as_json: bool = False) -> str | None:
 
 
 def is_modern_cli(cli: str) -> bool:
-    """True if `cli` is the modern Lemonade CLI (drives the `lemond` service).
+    """True if `cli` is the modern Lemonade CLI.
 
     Capability probe, not a name check: the modern `lemonade` CLI exposes a
-    `status` subcommand that reports on the service. An older `lemonade` on
+    `status` subcommand that reports on the server. An older `lemonade` on
     PATH does not recognise the subcommand and errors with an argparse
     "invalid choice" instead. Running `lemonade status` is cheap, does not
     mutate anything, and tells us both that the CLI is modern AND whether the
-    service is already up, so we reuse it as the single discriminator.
+    server is already up, so we reuse it as the single discriminator.
 
     A modern CLI prints "Server is running..." or "Server is not running"
     (exiting 0 or 1 accordingly). We key off that phrasing rather than the
@@ -216,12 +216,12 @@ def is_modern_cli(cli: str) -> bool:
 
 
 def discover_port(cli: str) -> int | None:
-    """The port the service actually bound, or None if it is not running.
+    """The port the server actually bound, or None if it is not running.
 
     The port is a config value (`lemonade config set port`) that an existing
     config, another install channel, or a port conflict all move, so treating
     DEFAULT_PORT as the definition of "reachable" hides a healthy server. The
-    CLI resolves this from the service's UDP beacon for us; do not scan for
+    CLI resolves this from the server's UDP beacon for us; do not scan for
     beacons here, because those also arrive from servers on other machines.
     """
     blob = _run_status(cli, as_json=True)
@@ -386,11 +386,12 @@ def _resolve_macos_pkg_url() -> str:
 
 
 def service_start_hint() -> str:
-    """OS-specific command to (re)start the `lemond` service by hand.
+    """OS-specific way to (re)start the Lemonade server by hand.
 
-    Modern Lemonade has no `lemonade serve`; the `lemond` daemon is managed by
-    the OS service manager and auto-starts on install. If it is somehow down,
-    the user starts it via their service manager, not via the CLI.
+    Modern Lemonade has no `lemonade serve`; the server auto-starts on install,
+    as the `lemond` service on Linux and macOS and inside the tray app on
+    Windows. If it is somehow down, the user starts it that way, not via the
+    CLI.
     """
     system = platform.system()
     if system == "Linux":
@@ -402,11 +403,8 @@ def service_start_hint() -> str:
     if system == "Darwin":  # macOS
         return "sudo launchctl load /Library/LaunchDaemons/com.lemonade.server.plist"
     if system == "Windows":
-        return (
-            "start the Lemonade tray app from the Start menu, or run "
-            "`Start-Service lemond` (or `net start lemond`) in an elevated shell"
-        )
-    return f"start the Lemonade service for your OS; see {INSTALL_DOCS_URL}"
+        return "start Lemonade Server from the Start menu"
+    return f"start the Lemonade server for your OS; see {INSTALL_DOCS_URL}"
 
 
 def uninstall_hint() -> str:
@@ -433,7 +431,7 @@ def wait_for_server(
     """Poll /api/v1/health until it answers 200 or we hit the timeout.
 
     Returns ``(reachable, port)``: when `cli` is given the port is re-checked
-    each pass, since a service that is still starting has none to report yet.
+    each pass, since a server that is still starting has none to report yet.
     """
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -605,7 +603,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-install",
         action="store_true",
-        help="Do not auto-install Lemonade; just report and exit non-zero if the CLI or service is missing.",
+        help="Do not auto-install Lemonade; just report and exit non-zero if the CLI or server is missing.",
     )
     args = parser.parse_args(argv)
 
@@ -648,29 +646,29 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     _print(f"using Lemonade CLI: {cli}")
 
-    # Ask the service where it bound rather than assuming the default port: a
+    # Ask the server where it bound rather than assuming the default port: a
     # "not running" verdict from the wrong port would be baked into the rule.
     host = args.host or DEFAULT_HOST
     port = resolve_port(cli, args.host, args.port)
     rediscover_with = cli if args.host is None and args.port is None else None
 
-    # Modern Lemonade auto-starts the `lemond` service on install; there is no
+    # Modern Lemonade auto-starts its server on install; there is no
     # `lemonade serve`. If it is not up yet (e.g. still starting right after a
-    # fresh install), poll briefly, then guide the user to start the OS
-    # service rather than trying to spawn it ourselves.
+    # fresh install), poll briefly, then guide the user to start it rather
+    # than trying to spawn it ourselves.
     if not check_server_reachable(host, port):
         if args.no_install:
             _print(
                 f"FAIL: Lemonade Server is not responding at "
                 f"http://{host}:{port}/api/v1/health (--no-install set)."
             )
-            _print(f"Start the service: {service_start_hint()}")
+            _print(f"Start the server: {service_start_hint()}")
             return 3
-        _print("Lemonade service not reachable yet; waiting for it to come up.")
+        _print("Lemonade server not reachable yet; waiting for it to come up.")
         reachable, port = wait_for_server(host, port, cli=rediscover_with)
         if not reachable:
             _print(
-                f"FAIL: the Lemonade service did not become reachable at "
+                f"FAIL: the Lemonade server did not become reachable at "
                 f"http://{host}:{port}/api/v1/health."
             )
             _print(f"Start it manually, then re-run: {service_start_hint()}")
