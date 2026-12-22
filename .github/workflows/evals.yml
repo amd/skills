@@ -45,6 +45,11 @@ on:
       # The structural checks resolve every reference our prose makes, so the
       # prose is an input too. Free to check, and cheap to be wrong about.
       - "**/*.md"
+  # Required by GitHub Merge Queue so `evals / results` reports on queued merge
+  # groups. `budget` narrows these runs to `references` (structural and
+  # internal-reference checks only), avoiding duplicate paid agent runs and
+  # skillscope's non-PR `--all --ignore-gates` fallback.
+  merge_group:
   # Catches external link rot in markdown nobody is editing. Runs the free
   # checks only -- see `mode` below -- so a quiet week costs one ubuntu runner.
   schedule:
@@ -108,7 +113,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          REQUESTED: ${{ github.event_name == 'schedule' && 'references' || inputs.mode || 'both' }}
+          REQUESTED: ${{ (github.event_name == 'schedule' || github.event_name == 'merge_group') && 'references' || inputs.mode || 'both' }}
           INFRA_PATH: .github/workflows/evals.yml
           BEHAVIORAL_LIMIT: 10
           BEHAVIORAL_GATE: enable_full_evals
@@ -224,11 +229,11 @@ jobs:
 
       # --- this run --------------------------------------------------------
       #
-      # `references` runs the structural and external checks and skips the
-      # graded ones, which is all the weekly schedule is here for: a cron that
-      # quietly re-ran every skill against a real agent would be a standing
-      # bill nobody asked for. `budget` above resolves it, and narrows an
-      # oversized pull request to `routing`.
+      # `references` runs the structural and reference checks and skips the
+      # graded ones, which is what both the weekly schedule and `merge_group`
+      # runs use: a cron or merge queue that re-ran every skill against a real
+      # agent would be a standing bill nobody asked for. `budget` above
+      # resolves it, and narrows an oversized pull request to `routing`.
       mode: ${{ needs.budget.outputs.mode }}
       skills: ${{ inputs.skills }}
       only: ${{ inputs.only }}
@@ -247,8 +252,9 @@ jobs:
       # that the aggregate `results` check ignores. Leave it out of branch
       # protection: a rate limit or a runner IP some host blocks is not a
       # reason to hold a merge. The weekly schedule above is what catches rot
-      # in markdown nobody is editing.
-      external_references: true
+      # in markdown nobody is editing; skipped on `merge_group` to avoid
+      # unnecessary network calls on speculative merge commits.
+      external_references: ${{ github.event_name != 'merge_group' }}
       excluded_urls: '^https://openai\.com/codex/?$,^https://www\.amd\.com/en/resources/product-security\.html$'
 
       # AMD's internal gateway. The key is named rather than passed, and
