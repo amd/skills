@@ -2,9 +2,9 @@
   "source": "amd-ecosystem-moat",
   "repo": "AMD-Ecosystem/moat",
   "ref": "main",
-  "commit": "337a3c413ae79560b67e352dfdd4054b4b52e405",
+  "commit": "55012821176745a039cb4ef520d2fae066e77424",
   "path": ".claude/skills/cuda-to-rocm",
   "license": "MIT",
-  "content_hash": "c7d12ef544ff858dcea608f1bd443b1f799ce2663000389866a08deaea8fa11b",
-  "imported_at": "2026-11-19T06:33:23Z"
+  "content_hash": "4d1611632ed6f3ff5becddbe43e690286591ecd84116c2075059adb8bd63ebfd",
+  "imported_at": "2026-12-22T06:32:05Z"
 }
