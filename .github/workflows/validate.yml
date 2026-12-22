@@ -27,6 +27,7 @@ on:
       - ".codex-plugin/**"
       - ".agents/plugins/**"
       - ".github/workflows/validate.yml"
+  merge_group:
   workflow_dispatch:
 
 jobs:
