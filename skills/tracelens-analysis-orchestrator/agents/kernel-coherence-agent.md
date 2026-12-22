@@ -73,6 +73,8 @@ that are clearly different types.
 
 ## Output file: `kernel_coherence_decisions.json`
 
+Write to `<output_dir>/work/kernel_coherence_decisions.json`:
+
 ```json
 {
   "context_renames": {
@@ -137,17 +139,9 @@ Resolution order applied per kernel (see `apply`):
 
 ## Apply + verify
 
-The orchestrator runs:
+The orchestrator applies your decisions with `kernel_coherence.py apply`.
 
-```bash
-<prefix> python3 TraceLens/Agent/Analysis/semantic_analyses/kernel_coherence.py apply \
-    --context <output_dir>/work/kernel_coherence_context.json \
-    --decisions <output_dir>/work/kernel_coherence_decisions.json \
-    --audit-csv-a <output_dir>/work/per_kernel_final_<name_a>.csv \
-    --audit-csv-b <output_dir>/work/per_kernel_final_<name_b>.csv
-```
-
-Rewrites `semantic_block` on both label files, writes per-kernel audit CSVs, and
+`apply` rewrites `semantic_block` on both label files, writes per-kernel audit CSVs, and
 prints the residual one-sided condensed symbols. If meaningful (non-singleton)
 symbols remain one-sided, revise the decisions and re-run; residual pre/post
 singletons may be accepted.

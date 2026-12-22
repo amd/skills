@@ -156,7 +156,7 @@ Scripts: `TraceLens/Agent/Analysis/semantic_analyses/kernel_unification.py`
 ### 2.2 Stem Preprocessing (conditional, only if flagged)
 
 If Step 2.1 prints `STEM PREPROCESSING NEEDED` (combined unique names exceed
-the threshold, default 5000), the raw name set is too large for the LLM.
+the threshold), the raw name set is too large for the LLM.
 Launch the subagent `TraceLens/Agent/Analysis/skills/analysis-orchestrator/agents/kernel-stem-preprocessing-agent.md`. **Validate its `stem_rules.json` before applying** (retry gate, up to 2x):
 
 ```bash
@@ -182,7 +182,7 @@ Re-run until the printed stem count is within budget.
 
 Read `TraceLens/Agent/Analysis/skills/analysis-orchestrator/agents/kernel-unification-agent.md` and
 launch it with `kernel_unification_context.json` inline. It writes the
-id-referenced `kernel_unification_decisions.json`. For multi-region vLLM: run
+id-referenced `<output_dir>/work/kernel_unification_decisions.json`. For multi-region vLLM: run
 once per matching region pair.
 
 ### 2.4 Validate, Expand & Apply
@@ -233,7 +233,6 @@ KC=TraceLens/Agent/Analysis/semantic_analyses/kernel_coherence.py
     --labels-a <output_dir>/work/<name_a>/semantic_labels.json \
     --labels-b <output_dir>/work/<name_b>/semantic_labels.json \
     --name-a <name_a> --name-b <name_b> \
-    --neighbor-radius 1 \
     -o <output_dir>/work/kernel_coherence_context.json
 ```
 
@@ -258,7 +257,7 @@ On non-zero exit, return the errors to the coherence agent to fix and re-emit.
 Once it passes, apply:
 
 ```bash
-<prefix> python3 $KC apply \
+<prefix> python3 TraceLens/Agent/Analysis/semantic_analyses/kernel_coherence.py apply \
     --context <output_dir>/work/kernel_coherence_context.json \
     --decisions <output_dir>/work/kernel_coherence_decisions.json \
     --audit-csv-a <output_dir>/work/per_kernel_final_<name_a>.csv \
@@ -266,7 +265,7 @@ Once it passes, apply:
 ```
 
 `apply` rewrites `semantic_block` in place and prints residual one-sided symbols.
-Revise decisions and re-run 2.6b--2.6c if meaningful (non-singleton) symbols remain (singleton setup/copy kernels may be accepted); raise `--neighbor-radius` in 2.6a for ambiguous contexts.
+Revise decisions and re-run 2.6b--2.6c if meaningful (non-singleton) symbols remain (singleton setup/copy kernels may be accepted); for ambiguous contexts, raise `--neighbor-radius` (see `<prefix> python3 TraceLens/Agent/Analysis/semantic_analyses/kernel_coherence.py prepare-context --help`) and re-run 2.6a--2.6c: the radius is fixed when the context is prepared.
 
 ---
 
