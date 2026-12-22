@@ -67,18 +67,39 @@ Pods restart repeatedly, or readiness `/v1/health` never passes.
   `aiwb-cnpg-user` secret exists with the expected keys. The API can't start without its
   DB. `kubectl logs deploy/aiwb-api -n aiwb` usually shows a DB connection error.
 - **Missing secret.** A required secret (Keycloak, NextAuth, MinIO, or the `aiwb-openbao-token`
-  the API uses to write API keys into OpenBao, not needed with `openBao.enabled: false`) is
+  the API uses to write API keys into OpenBao, not needed with `apiKeysManagement.enabled: false`) is
   absent or has the wrong key name.
   INSTALL.md Step 2 lists exact secret names + keys; several use a specific key like `value`.
   Recreate the missing/misnamed secret and let the pod restart.
 - **OpenBao disabled on an installation that has API keys.** The pod starts, then exits
   with `OpenBao store is disabled but the database holds N API keys` in
   `kubectl logs deploy/aiwb-api -n aiwb`. OpenBao is an install-time choice; the API refuses
-  to run with keys that no store can revoke. Restore `openBao.enabled: true` (AIWB app chart)
-  and `openbaoToken.enabled: true` (aiwb-external-secrets chart), delete every API key, and
-  only then disable OpenBao again (INSTALL.md "Option A").
+  to run with keys that no store can revoke. Restore `apiKeysManagement.enabled: true` and `openBao.enabled: true` (AIWB app chart; set
+  both even if you turned management off with only one) and `openbaoToken.enabled: true`
+  (aiwb-external-secrets chart), delete every API key, and only then turn API-key management
+  off again (INSTALL.md "Option A").
 - **Image pull failure.** `ImagePullBackOff` → the registry needs a pull secret or the
   tag/repo is wrong. Check `backend.image` values and any `imagePullSecrets`.
+
+## `airm-api` restarting, or Ready with a climbing restart count
+
+`kubectl get pods -n airm` shows `airm-api` Ready but with several restarts, and
+`kubectl logs deploy/airm-api -n airm --previous` ends in a dependency error.
+
+- **A dependency was still coming up.** Keycloak and the RabbitMQ management API have no
+  init-container gate, so the API reaches for them as soon as it starts. It retries for a
+  bounded window (90s by default) and exits only if the dependency is still unreachable
+  when that budget is spent, so a single restart during a cluster-wide bring-up is
+  expected. A restart count that keeps climbing after the rest of the namespace is healthy
+  is not — read `--previous` logs for the chained cause, which names the dependency.
+- **Wrong Keycloak URL or admin credentials.** These are not transient, so the API spends
+  the whole retry budget before exiting and the restarts are slow rather than immediate.
+  Each attempt is logged, so `--previous` shows the same error repeating. Check
+  `KEYCLOAK_INTERNAL_URL` and the admin client secret rather than raising the budget.
+- **Dependencies legitimately slower than the budget.** Raise
+  `--set airm-api.airm.backend.startupRetryMaxSeconds=<seconds>`; the chart widens the
+  pod's `startupProbe` from the same value, so the kubelet will not kill the container
+  mid-retry. Note the `airm-api.` prefix: the AIRM umbrella has no top-level `airm` key.
 
 ## HTTPRoute not attaching / services unreachable at their URLs
 
