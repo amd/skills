@@ -296,7 +296,7 @@ Otherwise,
    ```bash
    <prefix> python3 -m TraceLens.Agent.Analysis.utils.deterministic_fallback \
      --unified-perf-csv '<unified_perf_csv>' \
-     --output-dir '<output_dir>' \ 
+     --output-dir '<output_dir>' \
      --graph-replay-fraction <graph_replay_fraction>
    ```
 3. **Skip Steps 3-12.** The writer already produced `<output_dir>/analysis.md`
