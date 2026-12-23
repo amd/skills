@@ -1,0 +1,10 @@
+{
+  "source": "amd-enterprise-ai-amd-eai-apps",
+  "repo": "amd-enterprise-ai/amd-eai-apps",
+  "ref": "main",
+  "commit": "3c4e997132bcade6018356698eb8bb6440b43c42",
+  "path": ".agents/skills/cluster-environment-check",
+  "license": "MIT",
+  "content_hash": "5bbd74d73c8bcd1c8a199c68df4bb1aa5c74d903c69d08bac24189d04e4c1c28",
+  "imported_at": "2026-12-22T05:33:20Z"
+}
