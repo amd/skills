@@ -31,6 +31,12 @@
       "product_release_owner": "mawad-amd"
     },
     {
+      "repo": "ROCm/FastFlowLM",
+      "path": "skills",
+      "engineering_owner": "tawei-amd",
+      "product_release_owner": "tawei-amd"
+    },
+    {
       "repo": "ROCm/FlyDSL",
       "engineering_owner": "coderfeli",
       "product_release_owner": "coderfeli"
