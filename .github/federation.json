@@ -212,6 +212,24 @@
           "as": "aim-llm-inference"
         }
       ]
+    },
+    {
+      "repo": "ROCm/FastFlowLM",
+      "license": "MIT",
+      "skills": [
+        {
+          "path": "skills/local-ocr",
+          "as": "fastflowlm-ocr"
+        },
+        {
+          "path": "skills/local-translate",
+          "as": "fastflowlm-translate"
+        },
+        {
+          "path": "skills/local-meeting",
+          "as": "fastflowlm-meeting"
+        }
+      ]
     }
   ]
 }

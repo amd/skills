@@ -1,0 +1,10 @@
+{
+  "source": "rocm-fastflowlm",
+  "repo": "ROCm/FastFlowLM",
+  "ref": "main",
+  "commit": "47a1bd48181d287f996965d976dca94111c2fecc",
+  "path": "skills/local-meeting",
+  "license": "MIT",
+  "content_hash": "f858f922e07c92b3692240dd5a62067c43b5b08c54d050fdd1044b8154c2c612",
+  "imported_at": "2026-12-24T01:42:21Z"
+}
