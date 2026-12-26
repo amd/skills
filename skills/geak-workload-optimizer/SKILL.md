@@ -1,118 +1,70 @@
 ---
 name: geak-workload-optimizer
 description: >-
-  Optimize whole-model inference on AMD GPUs with GEAK e2e_workflow: profiling,
-  configuration tuning, kernel optimization, and measured end-to-end validation.
-  Use for vLLM, SGLang, ATOM, AgentX trace replay, or resuming an optimization run.
-  For standalone kernels, use geak-kernel-optimizer. Excludes ordinary serving
-  and benchmarks without optimization.
+  Optimize LLM serving on AMD Instinct GPUs with GEAK V5: reproduce the
+  baseline, profile the service, tune serving policy and kernels together, and
+  validate the gain on the original workload. Use for vLLM, SGLang, ATOM,
+  InferenceX AgentX trace replay, throughput or P90 interactivity targets, or
+  resuming a campaign. For a standalone kernel, use geak-kernel-optimizer.
+  Excludes ordinary serving and benchmarks without optimization.
 ---
 
 # GEAK Workload Optimizer
 
-GEAK's multi-agent `e2e_workflow` runs the baseline, profiling, ConfigSweep,
-tuning, kernel optimization, and final A/B validation.
+GEAK V5 runs a workload campaign as a dynamic loop. The agent stays the main
+controller (Brain), sends each experiment to a module (Setup, Baseline, Profile,
+UT, Roofline, Optimize, Apply back, Evaluate, Report) and replans from each report.
 
-For a **plan only**, use the launch and reporting instructions below. Describe
-the preflight checks and mark unknown paths or GPU details as placeholders.
-Skip checkout discovery, installation, and execution.
+For a **plan only**, use the instructions below to write the brief and the
+first plan. Mark unknown paths, GPU details and CI links as placeholders.
+Skip checkout discovery, installation and execution.
 
 ## 1. Locate GEAK
 
 Use `$GEAK_ROOT` if set, else the current checkout if it contains
-`e2e_workflow/e2e_workflow.js`, else
-`git clone https://github.com/AMD-AGI/GEAK.git`. Set `GEAK_ROOT` to the
-absolute checkout path. Install once with
-`pip install "$GEAK_ROOT"` in the serving environment. Record
+`geakx/SKILL.md`, else `git clone https://github.com/AMD-AGI/GEAK.git` (branch
+`main`). Set `GEAK_ROOT` to the absolute checkout path and record
 `git -C "$GEAK_ROOT" rev-parse HEAD`.
 
-Read `$GEAK_ROOT/e2e_workflow/README.md` — **Invocation** for the argument
-list, plus **Standalone AgentX** for trace-replay workloads and **Modes** for
-fast or deep runs. The README is the source of truth; do not rely on argument
-names from memory.
+GEAK V5 is Markdown skills plus Python helpers; there is no package to install.
+GPU experiments use the ROCm and serving environment the workload already needs.
+For unattended worker sessions, configure the agent CLI as described in
+`$GEAK_ROOT/geakx/runners/CONTRACT.md` and keep credentials outside the checkout.
 
-## 2. Preflight (stop on failure)
+## 2. Run the campaign
 
-- `rocm-smi` (or `amd-smi`) shows the GPUs you will pass in `gpu_ids`, and no
-  other server is holding them.
-- Model weights and the serving stack (`sglang`/`vllm`/`atom`) are available in
-  the environment the run will use.
-- Output storage has room for profiles and server logs.
+Read `$GEAK_ROOT/geakx/SKILL.md` and follow `geakx/brain/SKILL.md` as the same
+main agent for the whole campaign, in a run directory separate from the checkout.
+These files are the source of truth; do not rely on module names or arguments
+from memory.
 
-Resolve the model, backend, GPU IDs, TP/EP, workload (ISL/OSL/concurrency, or
-AgentX replay), and time budget. Keep the user's precision and launch
-flags/env as the baseline.
+Resolve from the request and record in `BRIEF.md`:
 
-For the default launcher, check Node.js and an authenticated agent CLI on
-the execution host. See `interface/runtime/SETUP.md` and
-`interface/runtime/engine/registry.json` for backend configuration. If
-Codex uses its own `config.toml` for provider settings, export
-`GEAK_CODEX_AUTOCONFIG=0` to use that configuration.
-Setup-only requests stop here.
+- the reference deployment to preserve (model, backend, image, launch flags and
+  env, TP/EP) and the benchmark or CI job that measures it;
+- the workload (AgentX trace replay, or ISL/OSL/concurrency) and the metrics to
+  improve, such as P90 interactivity and output token throughput;
+- permitted changes, GPUs and nodes, quality checks and the time budget.
 
-## 3. Launch
+Write a `PLAN.md` for each module call as `geakx/stages/CONTRACT.md` describes:
+the question, the module and implementation path, inputs, output directory,
+budget and the evidence that decides it. Keep `STATE.md` as the index of open
+work, running handles and next inspection. To resume, read `STATE.md` and the
+native receipts; do not rerun completed calls over an existing run.
 
-Adapt this `args` object to the request. Replace the example paths with
-absolute paths on the execution host.
-
-```json
-{
-  "model_path": "/work/models/my-model",
-  "workflow_dir": "/work/GEAK/e2e_workflow",
-  "expected_gfx": "gfx950",
-  "expected_target": "unknown",
-  "backend": "sglang",
-  "gpu_ids": "0",
-  "isl": 1024,
-  "osl": 1024,
-  "conc": 64,
-  "config_tune": "true"
-}
-```
-
-- `workflow_dir` must contain `e2e_workflow.js`. Both `expected_gfx` and
-  `expected_target` are required. Use the actual GPU identity from `rocminfo`
-  and the README's product mapping.
-- For AgentX, replace `isl`/`osl` with `workload_kind: "agentx_trace_replay"`
-  as the README shows. Do not swap in a synthetic benchmark.
-- Keep `config_tune: "true"` for ConfigSweep. The separate Python handoff
-  (`interface/run_e2e.py`, documented in `interface/run_e2e.md`) disables it.
-- To resume, keep the original required args and set `args.state` to the
-  previous return's `state` field. Set `args.phases` to the remaining phases
-  (e.g. `"final"` for final validation only). Never rerun setup over an
-  existing run. See the `args.phases` comment in `e2e_workflow.js`.
-
-**Default — GEAK runtime.** Create a fresh run directory and set `RUN_DIR`
-to its absolute path. Save just the object above in `$RUN_DIR/args.json`,
-without a surrounding `args` key. GEAK starts a separate CLI process
-for each `agent()` call. Match `--agent` to the configured backend (the
-registry ships `codex` and `claude`).
+For a configured sequential run instead of the dynamic loop:
 
 ```bash
-node "$GEAK_ROOT/interface/runtime/engine/run_workflow.mjs" \
-  "$GEAK_ROOT/e2e_workflow/e2e_workflow.js" \
-  --agent codex --args-file "$RUN_DIR/args.json" \
-  --result-file "$RUN_DIR/result.json"
+python3 "$GEAK_ROOT/geakx/run.py" --config "$CFG" --dry-run
+python3 "$GEAK_ROOT/geakx/run.py" --config "$CFG" all
 ```
 
-**Native Workflow tool.** If the host provides `Workflow`, you can call
-`Workflow({scriptPath: "/work/GEAK/e2e_workflow/e2e_workflow.js", args})`
-with the actual absolute script path and the same object as `args`.
-For background runs, check the host's wait limit (see `$GEAK_ROOT/README.md`).
+## 3. Report
 
-Choose one launcher. Both supply `agent()` and `phase()`. Never run
-`node e2e_workflow.js` directly. Keep the process or session alive
-until the workflow returns. Check for a live run before relaunching.
-
-## 4. Report
-
-Read the status in `result.json` or the native return. Exit code 0 also covers
-`no_gain` and `timeout`. Report a gain only when `director_e2e_validation.json`
-confirms matched baseline and final end-to-end measurements (same workload,
-benchmark, and server lifecycle) and the output correctness gate passes
-(greedy output parity by default, `accuracy_gate:"gsm8k"` for quantized
-kernels). A kernel speedup alone cannot establish an end-to-end gain.
-Report workload/GPU/backend, baseline and final metric with units, and accepted
-changes. Link `architect_report.md` and the `final/` bundle (overlay,
-`final_patch.diff`, `final_launch.sh`). GEAK never edits installed packages. If
-there is no gain or validation is incomplete, say so plainly.
+Only a matched serving comparison admits a replacement: Evaluate runs the
+deployed baseline and the candidate on the same workload, metric definitions and
+quality criteria. A kernel speedup or a completed call alone does not establish
+a serving gain; if the comparison does not confirm the gain, the baseline stays.
+Report the workload, GPUs and backend, baseline and final metrics with units,
+the accepted changes and the evidence paths, and link the campaign's `REPORT.md`
+and timeline. If there is no gain or validation is incomplete, say so plainly.
