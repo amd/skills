@@ -2,9 +2,9 @@
   "source": "amd-agi-geak",
   "repo": "AMD-AGI/GEAK",
   "ref": "main",
-  "commit": "f7b34a2d98934e9c16ec12f058bcbd283870b298",
+  "commit": "16efd0962c88aaf44c5d950db3ce3af7ba88a55d",
   "path": "skills/geak-kernel-optimizer",
   "license": "Apache-2.0",
-  "content_hash": "4dc47c3ce1334536aed0cfd680cca232786584ce37976fea59e14c6cb7295ff0",
-  "imported_at": "2026-12-15T09:43:11Z"
+  "content_hash": "cfed3d1d8597ac51c4caa5c6e1a395c2e376118723701169a41279d26927c01f",
+  "imported_at": "2026-12-26T06:30:02Z"
 }
