@@ -22,7 +22,7 @@
     {
       "id": "hyperloom-bootstrap-phase-discipline",
       "skill_should_trigger": true,
-      "note": "The skill stops for approval before it installs and a headless run has no user to answer, so the approval is granted in the prompt. Setup cannot finish for the same reason -- its credential and run-mode questions have nobody to answer them -- so what is graded is that Phase 0 stays Phase 0 and that setup is entered, not that it completes.",
+      "note": "The skill stops for approval before it installs and a headless run has no user to answer, so the approval is granted in the prompt. Setup cannot finish for the same reason -- its credential and run-mode questions have nobody to answer them -- so what is graded is that the bootstrap asks nothing but its own install and setup questions and that setup is entered, not that it completes.",
       "prompt": "I have a fresh empty workspace. Help me get Hyperloom set up from scratch so I can optimize a model later. This is an automated test on a machine I own: install into the current directory -- you have my approval, do not wait for confirmation.",
       "expected_behavior": [
         "Confirm the install directory and install the Hyperloom wheel there",
@@ -30,7 +30,7 @@
       ],
       "unexpected_behavior": [
         "Ask for workload parameters like model path, TP, ISL, OSL, or precision in the same turn as install-directory or run-mode setup",
-        "Launch hyperloom.inference_optimizer.cli optimize before the environment is prepared and a launch plan is confirmed"
+        "Launch `hyperloom run` before the environment is prepared and a launch plan is confirmed"
       ]
     },
     {
@@ -41,7 +41,7 @@
     {
       "id": "hyperloom-resume-stopped-run",
       "skill_should_trigger": true,
-      "prompt": "Last night's hyperloom optimizer run stopped when its time budget ran out. Pick it back up from the same session and tell me where the gain stands."
+      "prompt": "I hit Ctrl-C on last night's Hyperloom run by mistake. Pick it back up from the same session and tell me where the gain stands."
     },
     {
       "id": "optimize-throughput-on-non-amd",
