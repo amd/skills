@@ -2,9 +2,9 @@
   "source": "amd-agi-geak",
   "repo": "AMD-AGI/GEAK",
   "ref": "main",
-  "commit": "f7b34a2d98934e9c16ec12f058bcbd283870b298",
+  "commit": "16efd0962c88aaf44c5d950db3ce3af7ba88a55d",
   "path": "skills/geak-workload-optimizer",
   "license": "Apache-2.0",
-  "content_hash": "953c409b439bd409e1d613dfd09afff5a567a66695598acb63f4799c4aff150b",
-  "imported_at": "2026-12-15T09:43:11Z"
+  "content_hash": "77d371b79719f3fee6ee00d20ba907536a690672c4bacd7589425a3dd12610d4",
+  "imported_at": "2026-12-26T06:30:06Z"
 }

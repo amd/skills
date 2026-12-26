@@ -2,7 +2,7 @@
 
 ## Description
 
-Optimize whole-model inference on AMD GPUs with GEAK and validate end-to-end gains.
+Optimize LLM serving on AMD Instinct GPUs with GEAK V5 and validate the end-to-end gain on the original workload.
 
 ## Owner
 
