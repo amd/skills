@@ -2,10 +2,10 @@
   "source": "amd-quark",
   "repo": "amd/Quark",
   "ref": "release/*",
-  "resolved_ref": "release/0.13",
-  "commit": "313cb0b78ef364cb937598bc3431c46e28a226f4",
+  "resolved_ref": "release/0.14",
+  "commit": "298804057c2f27f76173a47f95ac0aad3f21ea1c",
   "path": "skills/quark-torch-ptq",
   "license": "MIT",
-  "content_hash": "b8135da2f24540f05ba4911b772c4f26f4e528976ea7910e0caf1e4260173726",
-  "imported_at": "2026-09-29T15:17:32Z"
+  "content_hash": "09a6d6eacec920800c997a7f44fbc9dcfcb72233c16f82caf80f9e1d1bac19e8",
+  "imported_at": "2026-12-26T06:30:02Z"
 }
