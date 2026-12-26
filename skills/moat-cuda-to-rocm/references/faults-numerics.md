@@ -421,7 +421,8 @@ round to nearest. The bias is toward zero and grows linearly with k: one wave ca
 through 2^20 products is off by 3.4e-3 relative on gfx1100 and 1.7e-3 on gfx1201, against
 3.1e-5 for an fp32 FMA chain (about 6-8 fp16 ulp at k = 2^20 on gfx1100, 2.5-3.7 on
 gfx1201). The error also grows with the size of the partial sums, so a GEMM whose large
-partial sums cancel is tens of ulp off even at k = 8192. gfx9 MFMA keeps fp32 accuracy.
+partial sums cancel is tens of ulp off even at k = 8192. gfx9 MFMA shows no such drift over
+long k; its per-instruction rounding is a separate matter (last entry of this section).
 
 Fix: choosing another algorithm does not help; shortening the chain does. Chunk k yourself,
 gated on the k length on the WMMA families (not on `ld * k`). A GEMM whose k never exceeds
@@ -479,3 +480,36 @@ that the path was taken (gate it on ROCm: cuBLASLt applies the epilogue before r
 long-k path needs another library's handle (rocBLAS here) and the compat only receives the Lt
 handle, create the second handle with the first: a kernel may first run inside a graph capture,
 where the 32 MiB a rocBLAS handle allocates at creation cannot be. (oneflow, 0e606373b.)
+
+**An f16 MFMA does not return the exactly rounded sum, so MFMAs chained through C into an f32
+output lose bits (measured on gfx950).** This is per instruction and shows at short k, unlike
+the long-k drift above. The CDNA4 ISA guide says `V_MFMA_F32_16X16X32_F16` adds the third
+input "using fused multiply add", that the dense MFMA instructions ignore the round mode and
+force round-to-nearest-even, and that f16 inputs and the C and D matrices do not flush
+denormals. It does not give the width of the internal sum or how the products and C are aligned
+before that one rounding. Measured on an MI355X against the exact sum of the products and C
+rounded once to nearest even:
+
+- From C = 0 on random f16 tiles, 54% of the elements of `v_mfma_f32_16x16x32_f16` and 67% of
+  `v_mfma_f32_16x16x16_f16` equal it; 9-13% are more than one ulp off (cancelling sums).
+- C = 1 plus sixteen products of 1/16 ulp(1) each (exact 1 + ulp) returns 1, and
+  1 + 2^-24 + 2^-30 (just above a tie) returns 1, while a single addend of 0.75 ulp is rounded
+  correctly. That low-order bits of terms far below the largest are dropped before the rounding
+  is an inference from these, not a documented fact.
+- Chained through C into an f32 result at K = 128 (four 32-deep or eight 16-deep MFMAs), the
+  relative RMS error was 7.61e-8, against 6.01e-8 with each 32-deep MFMA started from a zero C
+  and added in f32 (6.66e-8 for 16-deep ones).
+- In kernels, a projection whose f32 result is added to an f32 residual had 1.056x the error of
+  the kernel it replaced when chained through C (up to 1.46x on single rows) and 0.963x started
+  from zero, for 6-12% more time. Where the output is rounded to f16 or bf16 the relative RMS
+  error did not change measurably, though the rounded outputs are not all the same.
+
+Practice: when MFMAs are chained through C into an output that stays in f32 (a residual
+update), measure the error against a zero-started form added in f32 on the target, with a
+reference that takes the kernel's own input roundings as given so the accumulation is visible.
+The same holds where a kernel written for the 32-deep instruction runs as two 16-deep ones
+(gfx942 and gfx90a have no `v_mfma_f32_16x16x32_f16`): take each half from a zero accumulator
+and add `c + (lo + hi)`. On an MI300X `c += lo; c += hi` gave an f32 update up to 1.15x the
+error of the kernel it replaced on small inputs, and `c + (lo + hi)` gave 0.97x at the same
+speed. Apart from that kernel result, gfx942 and gfx90a have emulator evidence only for the
+per-instruction behavior, not hardware measurements. (colabfold-cuda)

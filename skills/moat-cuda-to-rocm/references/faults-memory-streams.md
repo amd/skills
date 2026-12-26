@@ -20,6 +20,15 @@ Contents:
 faults. Kernels reading index +/-1 or +/-width at edges (stencils, neighbour gathers) must
 clamp. (colmap ComputeDOG.)
 
+**An out-of-bounds index into a local array in an unrolled loop can be silent under nvcc and
+wrong on HIP.** A fully unrolled loop that indexes a local array past its end (`float xa[KS][4]`
+written for `ks` up to 7 when `KS` is 4) is undefined behavior. nvcc kept the stray values in
+dead registers and the CUDA results were right on every card; clang let them reach the output,
+so one specialization of a shared kernel produced NaN on AMD while every other size passed.
+When exactly one template instance of a kernel misbehaves on HIP, check its unrolled loop
+bounds against its array extents for that instance before suspecting the wavefront or a
+library. (colabfold-cuda)
+
 **A latent OOB that stopped reproducing is still there, and index math on `size_t` operands
 overshoots UPWARD, not past-the-end.** Two traps, usually together. First, whether a wild
 read faults depends on what the driver happens to have mapped, so the same kernel can abort
@@ -206,6 +215,34 @@ enabled GPU path runs. Separate it from upstream races with the counting method 
 diagnosis.md (CPU-only control, many runs, one stack per crash kind). Without core dumps (`ulimit -c 0`), and when gdb slows the run too
 much to finish, a 15-line `LD_PRELOAD` handler that calls `backtrace_symbols_fd` on
 SIGSEGV/SIGABRT still gives the stack. (plvs)
+
+### The first memory pool allocation can deadlock with a stream destroy, free or synchronize on another thread
+
+Symptom: on ROCm 10.1 and 10.2 a process stops for good, with no CPU use and two threads in
+`futex_wait` inside `libamdhip64`: one in its first `hipMallocFromPoolAsync`, the other in
+`hipStreamDestroy`, `hipFree` (also inside `hipblasDestroy`) or `hipStreamSynchronize`. Cause:
+a lock-order inversion in the runtime. The allocation holds the pool's lock and wants the
+device's, to create the legacy stream; the other call holds the device's lock and wants the
+pool's. It can only happen while the legacy stream does not exist yet, which is the case in
+code that runs on per-thread or explicit streams throughout. This is ROCm/rocm-systems issue
+10529; a fix is open as pull request 18472 and is not in a release as of ROCm 10.2.
+
+Workaround: use the legacy stream once before the first memory pool is created, for example
+`unsigned long long id; hipStreamGetId(hipStreamLegacy, &id);`. It costs nothing, since the
+allocation creates that stream anyway, and it does not disturb a graph capture on another
+thread. Joining a helper thread before the first pool allocation only treats one caller, and
+moving only that thread's stream destroy to after the join still stalled.
+
+The window is narrow, so it hides well. A program that ran a BLAS warm-up thread beside its
+weight upload (a common start-up trick on CUDA) stalled in 1 to 4% of starts, and only when
+the warm-up happened to end at the moment the main thread allocated: a change that only makes
+one thread faster can bring the deadlock out, and a test of a few dozen processes usually
+passes. Anything that happens to use the legacy stream first hides it (creating a hipBLASLt
+handle does), so removing such a call elsewhere can bring it out too. To look for it, start
+the program a few hundred times with a time limit on each and take stacks from the ones that
+stop. To test a cure for a race this rare, hold the window open (a preloaded library that
+makes the other thread repeat its call until the allocation returns) and take stacks, since a
+slow start on a busy host looks like a stall. (colabfold-cuda, gfx942 and gfx950)
 
 ## Copies and stream ordering
 
@@ -479,6 +516,12 @@ captured call, but here the call came from another thread. (oneflow, 021f4ad34: 
 MLP backward run right after an nn.Graph training step under `ONEFLOW_KERNEL_ENABLE_CUDA_GRAPH=1`;
 and, with `ROCBLAS_USE_HIPBLASLT=1`, the first eager device-to-host copy after one, which
 constructs a stream with its rocBLAS and hipSOLVER handles.)
+Still so on ROCm 10.2.0 (gfx942). Handles made at a thread's first GEMM are the exposed ones.
+Find the calls to cover by probing, not from the failures seen: take the binary's imported
+symbols (`nm -D --undefined-only`), call each on one thread while another holds a capture, and
+give each hipBLAS call a process of its own, since only first use shows it. Then repeat the
+threaded test pinned to one core with `taskset`: one program failed 24 of 24 runs there and 0
+of 30 on two cores. (colabfold-cuda)
 
 **hipFFT plan creation fails the same way, but quietly.** `hipfftMakePlan*` /
 `hipfftXtMakePlanMany` (not `hipfftCreate`) runs null-stream work too. Under another thread's
@@ -492,6 +535,29 @@ captures again on its first step). A loop of eager ops placed after the graph ca
 after the capture ends on an idle machine, and passes on the unfixed build. (oneflow: 8 graphs
 with an FFT thread failed 6 of 6 runs on gfx942 before the fix, and 200 FFTs after each graph call
 passed 2 of 2.)
+
+**A synchronous copy, memset or device synchronize on ANY thread fails while another thread
+captures, and breaks that capture.** CUDA's rule is narrow: a legacy-null-stream operation
+while a blocking stream is capturing returns `cudaErrorStreamCaptureImplicit`, and with
+`--default-stream per-thread` each thread's `cudaMemcpy` goes to its own stream, so a program
+with one worker thread per model, each capturing on `cudaStreamPerThread`, is correct. HIP
+(ROCm 10.1 and 10.2) applies the rule to every synchronous `hipMemcpy` in the process while any
+thread's stream is capturing in `hipStreamCaptureModeThreadLocal`, also to `hipMemcpy_spt`, and
+also when the capturing stream is `hipStreamNonBlocking` or `hipStreamPerThread`. The copy
+fails with 906 ("would make the legacy stream depend on a capturing blocking stream") and the
+other thread's capture is invalidated, which surfaces as "operation failed due to a previous
+error during capture" at its next launch. Synchronous memsets and `hipDeviceSynchronize`
+invalidate the other thread's capture the same way; `hipFreeAsync` is refused on the calling
+thread and the capture survives. It is a short-window race that passes most runs. Fix:
+`hipMemcpyAsync` on the calling thread's own stream (or `hipStreamPerThread`) followed by
+`hipStreamSynchronize` of that stream is accepted, so a compatibility header can map the
+synchronous copy and memset forms to that pair; or take one lock around each capture and
+around every one of these calls and every handle and plan creation of the entries above. Cover every
+site: a fix that guarded allocation, free and device synchronization but left the result
+read-backs (a device-to-host `hipMemcpy` at the end of a job) still failed about one run in
+three when two worker threads overlapped (MI355X). Diagnose with a two-thread probe (begin
+capture on A, copy on B, end capture on A), which reproduces every time where the application
+does so once in tens of runs, and measure a fix with tens of repeats. (colabfold-cuda)
 
 ## Managed memory
 
