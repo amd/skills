@@ -423,6 +423,28 @@ Find it by compiling to LLVM IR (hipRTC `-fgpu-rdc` plus `llvm-dis`, or `-emit-l
 for `llvm.assume` on `workitem.id`. Fix: value-initialize (`T sum {};`) every local that is returned
 or copied while unassigned on some threads. (warp-1.14)
 
+**A matrix instruction (MFMA, WMMA) writes every lane of the wavefront, exec mask or not.**
+A CUDA kernel's 32-lane warps map two to a CDNA wavefront, and code that lets one warp skip a
+block (`if (warpLive) {...}`, an early `return` for padding rows) is common. A `v_mfma_*`
+issued while only one warp is active still writes the destination registers of the inactive
+lanes (measured on an MI300X: the accumulators of lanes 32-63 changed under exec = lanes 0-31),
+and the compiler emits no guard because the builtin is simply convergent. The WMMA of gfx11
+and gfx12 does the same (measured), and on gfx12 a half-wave's result is also wrong for the
+active lanes, because half of k sits in the idle lanes. Any MFMA- or WMMA-based replacement
+for a per-warp `mma.sync` therefore needs the whole wavefront present: check
+`__builtin_amdgcn_read_exec() == ~0ull` (one scalar compare) and fall back to a lane-local
+path, or make the idle warp run the block with harmless inputs. The second matters for speed
+as well: with 80 to 160 wavefronts in flight the slowest wavefront is the kernel's time, and
+a lone warp on the fallback held one kernel at 318 us a launch against 63 us once its partner
+computed along. The fragment mappings are in no-hip-equivalent.md. (colabfold-cuda)
+
+**A DPP move inside a conditional reads zeros from the lanes the condition turned off.**
+`__builtin_amdgcn_update_dpp` / `mov_dpp` are convergent, so `h ? ror8(x) : y` stays a branch
+under an exec mask instead of becoming a select, and a DPP read from an exec-disabled source
+lane yields 0 (with bound_ctrl): the result is silently zero in the lanes that took the
+branch. Issue every DPP move unconditionally and select afterwards. The tell is that a
+standalone probe of the same DPP outside the conditional is correct. (colabfold-cuda)
+
 **Validate wave-size work on BOTH widths, and where there is no host reference use a
 CROSS-ARCH CONSISTENCY gate.** "Deterministic, non-zero and plausible" passes a wrong
 wave32 result -- popsift's gfx1100 reported deterministic non-zero features from a
