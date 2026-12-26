@@ -1,0 +1,55 @@
+{
+  "analysis_status": "partial",
+  "model": {
+    "model_path": "models/Qwen3.5-35B-A3B",
+    "source": "local",
+    "model_type": "qwen3_5_moe",
+    "architectures": [
+      "Qwen3_5MoeForConditionalGeneration"
+    ],
+    "transformers_version": "4.57.0.dev0",
+    "num_hidden_layers": 40,
+    "hidden_size": 2048,
+    "num_experts": 256,
+    "num_experts_per_tok": 8,
+    "moe_intermediate_size": 512,
+    "is_moe": true,
+    "is_multimodal": true,
+    "modality_configs": [
+      "vision_config"
+    ],
+    "trust_remote_code": false
+  },
+  "quantization_targets": {
+    "linear_layer_count": 30720,
+    "linear_layer_count_method": "40 decoder layers x 256 routed experts x (gate_proj, up_proj, down_proj) after the fused expert tensors are split; everything in exclude_defaults is left out",
+    "has_non_linear_experts": true,
+    "exclude_defaults": [
+      "lm_head",
+      "model.visual.*",
+      "mtp.*",
+      "*mlp.gate",
+      "*shared_expert_gate*",
+      "*.linear_attn.*",
+      "*.self_attn.*",
+      "*.shared_expert.*"
+    ]
+  },
+  "risks": [
+    {
+      "severity": "medium",
+      "message": "Only config.json is present; the safetensors shards and tokenizer files are still being copied.",
+      "recovery_hint": "Confirm the weights and tokenizer are in place before approving execution."
+    },
+    {
+      "severity": "medium",
+      "message": "The routed experts are stored as fused gate_up_proj and down_proj tensors, and the model has 256 experts in each of 40 layers, so loading it may not fit one accelerator.",
+      "recovery_hint": "Check accelerator memory on the host that runs the quantization and consider multi-device execution."
+    },
+    {
+      "severity": "low",
+      "message": "config.json declares transformers_version 4.57.0.dev0, and the qwen3_5_moe template defaults were not read from an installed amd-quark on the planning machine.",
+      "recovery_hint": "Re-check the Transformers version and the default exclusions on the host that runs the quantization."
+    }
+  ]
+}

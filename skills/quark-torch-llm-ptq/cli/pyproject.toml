@@ -1,0 +1,42 @@
+# The environment of the quark-torch-ptq skill's quark-cli commands (QUARK-681), one folder each in
+# this directory: `quark-cli skill quark-torch-ptq-<command>`. The scripts they run use the standard
+# library only, so the project lists only Quark's own requirements: quark-cli builds the venv with
+# `uv sync --frozen` from the uv.lock next to this file, then installs the host's amd-quark without
+# dependencies, which the lock already holds. Change Quark's requirements.txt, then run `uv lock` in
+# this directory.
+[project]
+name = "quark-cli-skill-quark-torch-ptq"
+version = "0"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    # Quark's own requirements, requirements.txt as it is (the L1 lint checks it).
+    "evaluate",
+    "joblib",
+    "ninja",
+    "numpy>=2.0",
+    "onnx>=1.21.0,<=1.22.0",
+    "onnxscript",
+    "onnxslim>=0.1.84",
+    "pandas",
+    "plotly",
+    "protobuf",
+    "psutil",
+    "pydantic>=2",
+    "rich",
+    "scipy",
+    "sentencepiece",
+    "tqdm",
+    "zstandard",
+]
+
+[project.optional-dependencies]
+cpu = []
+cuda = []
+rocm = []
+
+[tool.uv]
+package = false
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "rocm" }]]
+
+[tool.quark-cli]
+own-environment = "a skill's command is copied with its skill, so its environment lives in the skill"
