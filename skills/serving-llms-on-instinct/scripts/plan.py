@@ -440,7 +440,7 @@ def main():
     command = " \\\n".join(lines)
     target = f"{user}@{host}" if user else host
     run_command = command if not host or detect._is_local(host) else \
-        f"ssh {target} bash -s <<'EOF'\n{command}\nEOF"
+        f"ssh {shlex.quote(target)} bash -s <<'EOF'\n{command}\nEOF"
 
     finish("ok", 0, model_id=mid, variant=vname, precision=prec, tp=tp, max_model_len=ctx, port=port,
            image=image, container_name=name, gpu=f"{count}x {gpu['gpus'][0]['market_name']} ({gfx})",
