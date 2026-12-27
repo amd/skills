@@ -134,14 +134,15 @@ def version_tuple(tag):
 
 def estimate(model_id, vram_gb, tp, util):
     token = os.environ.get("HF_TOKEN", "")
-    w_bytes, _, err = ev._weight_memory(model_id, "main", token)
+    w_bytes, err = ev._weight_memory(model_id, token)
     if not w_bytes:
         return {"error": err or "no safetensors found"}
-    config, cfg_err = ev._model_config(model_id, "main", token)
-    kv, _ = ev._kv_per_token(config)
+    config, cfg_err = ev._model_config(model_id, token)
+    kv = ev._kv_per_token(config)
     w_gb = round(w_bytes / 1024**3, 1)
     usable = vram_gb * util
-    remaining = round(max(0.0, usable - w_gb / tp - 4.0), 1)  # same 4 GB overhead as estimate_vram.py
+    remaining = round(max(0.0, usable - w_gb / tp - 4.0), 1)  # ~4 GB beyond weights: activations, HIP graph capture
+    # fits needs >= 2 GB left for KV: below that vLLM will likely OOM during the activation profiling step
     out = {"weight_gb": w_gb, "remaining_for_kv_gb": remaining, "fits": w_gb / tp < usable and remaining >= 2,
            "max_seq": (config or {}).get("max_position_embeddings"), "config_error": cfg_err,
            "moe": any(k in (config or {}) for k in ("num_experts", "num_local_experts", "n_routed_experts"))}
@@ -294,7 +295,7 @@ def main():
         chosen = (vname, prec, mid, v, tp, est)
         break
 
-    if not chosen:  # 5c: AMD's own quantized checkpoints
+    if not chosen:  # AMD's own quantized checkpoints
         base = requested.split("/", 1)[1]
         try:
             import urllib.request

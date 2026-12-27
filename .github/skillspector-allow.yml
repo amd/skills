@@ -100,8 +100,8 @@ suppressions:
     file: reference.md
     match: Chaining Abuse
     reason: >-
-      False positive. Line 92 is a Troubleshooting one-liner that disables
-      kernel NUMA balancing for GPU workloads:
+      False positive. The flagged line is a Known Quirks one-liner that
+      disables kernel NUMA balancing for GPU workloads:
       `echo 0 | sudo tee /proc/sys/kernel/numa_balancing`. The `|` is just the
       idiomatic way to write a root-owned /proc file (echo piped into `sudo
       tee`), not multi-step tool/command chaining of untrusted or model-derived
@@ -146,18 +146,6 @@ suppressions:
       never executed. The `|` is the idiomatic root-owned /proc write (echo
       into `sudo tee`), a single fixed sysctl command — not multi-step tool
       chaining of untrusted or model-derived steps.
-  - skill: serving-llms-on-instinct
-    rule: E2
-    file: scripts/estimate_vram.py
-    match: Env Variable Harvesting
-    reason: >-
-      False positive. Line 175 reads `HF_TOKEN` via `os.environ.get`, which is
-      strictly required: it is passed only to `_fetch`, which sets it as the
-      `Authorization: Bearer` header on requests to `https://huggingface.co`
-      (the token's intended recipient) so the tool can read safetensors/config
-      metadata for gated or private models. The token is never logged, printed,
-      or transmitted anywhere else — the emitted JSON contains only model and
-      VRAM fields.
   - skill: serving-llms-on-instinct
     rule: E2
     file: scripts/validate.py

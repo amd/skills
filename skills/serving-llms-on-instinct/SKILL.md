@@ -113,5 +113,7 @@ wait only if the user already approved launching):
 
 ## Reference
 
-Precision support, Docker flags, known quirks, and the manual planning
-procedure (if `plan.py` itself fails): [reference.md](reference.md)
+Read [reference.md](reference.md) (what each GPU runs natively, why each Docker
+flag and GPU-visibility variable is there, the ROCm image form, ROCm quirks)
+when the user asks about a precision, a flag or a variable, insists on an image,
+or the container fails for a cause Troubleshooting does not list.
