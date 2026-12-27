@@ -1,0 +1,5 @@
+model,n_gpus,training_precision,performance,metric,status,gpu_architecture,git_commit
+pyt_vllm_qwen3-8b,8,,427.2,throughput_tot,SUCCESS,gfx950,a1b2c3d
+pyt_vllm_qwen3-8b,8,,32.7,median_ttft,SUCCESS,gfx950,a1b2c3d
+pyt_bert_pretrain,8,fp16,1510.0,samples_per_second,SUCCESS,gfx950,a1b2c3d
+pyt_llama2_finetune,8,bf16,880.0,tokens_per_second,SUCCESS,gfx950,a1b2c3d

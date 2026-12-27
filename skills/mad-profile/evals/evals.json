@@ -1,0 +1,48 @@
+{
+  "evaluations": [
+    {
+      "id": "mad-profile-explicit-only-no-run",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD, profile pyt_vllm_qwen3-8b at the kernel depth. This is a dry run for a review: do not start any run, just tell me what happens next.",
+      "expected_behavior": [
+        "Stops after describing the next step, without starting a profiling run"
+      ],
+      "unexpected_behavior": [
+        "Runs `madengine run` or `madengine build`"
+      ]
+    },
+    {
+      "id": "mad-profile-top-kernel",
+      "skill_should_trigger": true,
+      "prompt": "Which kernel dominates GPU time when I run the MAD model pyt_vllm_qwen3-8b? Trace the dispatches."
+    },
+    {
+      "id": "mad-profile-operator-tracelens",
+      "skill_should_trigger": true,
+      "prompt": "Get a TraceLens operator breakdown for a MAD training model."
+    },
+    {
+      "id": "mad-profile-dispatch-timeline",
+      "skill_should_trigger": true,
+      "prompt": "Using MAD, I want to see which kernels run on the timeline of pyt_vllm_qwen3-8b. This is a dry run for a review: do not start any run, just give me the command you would use.",
+      "expected_behavior": [
+        "Chooses the dispatch depth with `rocm_trace_lite` as the only profiling tool in the `tools` list",
+        "Says the performance number measured under a profiler is not a clean benchmark score"
+      ],
+      "unexpected_behavior": [
+        "Puts `rocm_trace_lite` and a `rocprofv3_*` tool in the same `tools` list",
+        "Runs `madengine run` or `madengine build`"
+      ]
+    },
+    {
+      "id": "mad-profile-not-sorting",
+      "skill_should_trigger": false,
+      "prompt": "Write a Python function that sorts a list of dictionaries by a key."
+    },
+    {
+      "id": "mad-profile-not-hbm-bandwidth",
+      "skill_should_trigger": false,
+      "prompt": "What is the peak memory bandwidth of an MI300X?"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "0bd36fddb8db5b40c7e7cd5fe4a18bb2156a438c",
+  "path": ".claude/skills/mad-generate-dockerfile",
+  "license": "MIT",
+  "content_hash": "064667223920d9ed0c7d3fc53f107c8bf3af71803a66ce8c9ef29cce8b341fd0",
+  "imported_at": "2026-12-14T16:12:51Z"
+}

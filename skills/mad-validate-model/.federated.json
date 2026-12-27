@@ -1,0 +1,10 @@
+{
+  "source": "rocm-mad",
+  "repo": "ROCm/MAD",
+  "ref": "develop",
+  "commit": "0bd36fddb8db5b40c7e7cd5fe4a18bb2156a438c",
+  "path": ".claude/skills/mad-validate-model",
+  "license": "MIT",
+  "content_hash": "e9782aad5178a06f13215b7ffa92bc559f8e4f3bbfd070531d8a79e889308898",
+  "imported_at": "2026-12-14T16:12:51Z"
+}
