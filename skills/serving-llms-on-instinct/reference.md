@@ -138,7 +138,11 @@ Build the Docker command by combining:
 6. **Model ID**: `--model <HF_ID>`
 7. **vLLM args**: combine the recipe's `model.base_args` +
    `hardware_overrides.amd.extra_args` + `features.tool_calling.args` +
-   `features.reasoning.args`. Add `--enable-auto-tool-choice` if not present.
+   `features.reasoning.args`. `--enable-auto-tool-choice` and
+   `--tool-call-parser` go together, because vLLM refuses to start with the flag
+   and no parser: add the flag if a parser is present and the flag is not, and
+   remove it if there is no parser, and tell the user that this model has no
+   tool calling.
    For multi-GPU, add `--tensor-parallel-size N` (see VRAM estimation below).
    For MoE models on multi-GPU, also add `--distributed-executor-backend mp`.
 8. **Port arg**: `--port <port>`

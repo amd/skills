@@ -363,8 +363,16 @@ def main():
         if o["match"].lower() in mid.lower():
             env.update(o["env_set"])
             why.append(f"{gfx} override for {o['match']}: {o['env_set']} ({o['reason'][:80]}...)")
-    if "--enable-auto-tool-choice" not in vargs:
-        vargs.append("--enable-auto-tool-choice")
+    # vLLM refuses to start with --enable-auto-tool-choice and no --tool-call-parser, so the flag
+    # goes with a parser and a model with no parser gets neither. vLLM reads --tool_call_parser as
+    # --tool-call-parser, so compare names with underscores folded.
+    names = {a.split("=", 1)[0].replace("_", "-") for a in vargs}
+    if "--tool-call-parser" in names:
+        if "--enable-auto-tool-choice" not in names:
+            vargs.append("--enable-auto-tool-choice")
+    else:
+        vargs = [a for a in vargs if a.replace("_", "-") != "--enable-auto-tool-choice"]
+        warnings.append(f"No tool-call parser is known for {mid}, so it is served without tool calling.")
     vargs = drop_flag(vargs, _TP_ARGS | {"--max-model-len", "--port"})
     if tp > 1:
         vargs += ["--tensor-parallel-size", str(tp)]
