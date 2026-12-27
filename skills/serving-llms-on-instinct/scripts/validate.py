@@ -106,13 +106,13 @@ def main():
         })
 
     # Docker
-    rc, out, err = _run("docker ps -q 2>&1 | head -1", host, user, port)
-    if rc != 0 or "permission denied" in err.lower() or "cannot connect" in err.lower():
+    rc, out, err = _run("docker ps -q", host, user, port)
+    if rc != 0:
         issues.append({
             "check": "docker",
             "severity": "error",
             "message": f"Docker not accessible: {err or 'docker ps failed'}",
-            "fix": "Start Docker: sudo systemctl start docker  |  Or add user to docker group: sudo usermod -aG docker $USER",
+            "fix": "Install or start Docker: sudo systemctl start docker  |  Or add user to docker group: sudo usermod -aG docker $USER, then log in again",
         })
 
     # NUMA balancing
