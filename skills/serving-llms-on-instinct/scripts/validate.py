@@ -5,7 +5,7 @@ Validate the environment on an AMD GPU machine before launching vLLM.
 Usage:
     python scripts/validate.py
     python scripts/validate.py --host root@10.0.0.5
-    python scripts/validate.py --auto-fix        # apply safe fixes (NUMA, hipBLASLt)
+    python scripts/validate.py --auto-fix        # disable NUMA balancing with sudo, no prompt
 
 Checks: /dev/kfd, /dev/dri, Docker, NUMA balancing, hipBLASLt, HF_TOKEN.
 Each issue is classified as: error (blocks launch), warning (degrades perf), advisory (info).
@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--host", default="", help="[user@]host (default: local or ROCM_SSH_HOST)")
     parser.add_argument("--user", default="", help="SSH user (default: root)")
     parser.add_argument("--port", type=int, default=0)
-    parser.add_argument("--auto-fix", action="store_true", help="Apply safe fixes without prompting")
+    parser.add_argument("--auto-fix", action="store_true", help="Disable NUMA balancing with sudo on the target host, without prompting")
     args = parser.parse_args()
 
     host = args.host
@@ -135,7 +135,7 @@ def main():
                 "check": "numa_balancing",
                 "severity": "warning",
                 "message": "NUMA balancing is enabled. Causes latency spikes during GPU inference.",
-                "fix": "echo 0 | sudo tee /proc/sys/kernel/numa_balancing  (or run with --auto-fix)",
+                "fix": "echo 0 | sudo tee /proc/sys/kernel/numa_balancing",
             })
 
     # hipBLASLt
