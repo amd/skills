@@ -6,11 +6,11 @@
 
 Whether a skill is *well formed* -- frontmatter, `name` rules, description
 length, body length, the governance card, the eval dataset, the references its
-markdown makes -- is checked by skillscope, which grades every repo that keeps
+markdown makes -- is checked by skillgauge, which grades every repo that keeps
 skills in a tree the same way. See .github/workflows/evals.yml for how this
 repo configures it, and docs/skill-requirements.md for the rules.
 
-What skillscope deliberately does not read is a repo-wide manifest: which
+What skillgauge deliberately does not read is a repo-wide manifest: which
 skills a catalog publishes, and where it lists them, is that catalog's
 business, and a harness with an opinion about it would be a second place to
 update every time a skill ships. So that check stays here.

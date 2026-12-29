@@ -12,14 +12,14 @@ A skill reaches the catalog after passing three review stages: an eligibility an
   * **Routing Testing**: Does the skill trigger when it should, and stay quiet when it shouldn't? Prompts run with the published skills installed side by side, so a skill only wins the ones it owns. You cannot test this alone: a skill tested by itself will happily answer prompts that belong to its neighbour.
   * **Behavioral Testing**: Once the skill has triggered, does it do the job? The prompt runs to completion with the skill loaded, and what the agent actually did is graded against the expectations in the dataset.
 
-Stages 2 and 3 are run by [skillscope](https://github.com/amd/skillgauge), the
+Stages 2 and 3 are run by [skillgauge](https://github.com/amd/skillgauge), the
 harness AMD uses to grade skills wherever they live. This catalog configures it
 in [`.github/workflows/evals.yml`](../.github/workflows/evals.yml) — which
 skills are published and so compete for a prompt, which runners we own, and
 which key pays for a run. The graders themselves are not in this repo, so the
 same prompts score the same way in your product repo as they do here.
 
-The rest of this document is the dataset those stages read. You write one file, `evals/evals.json`, inside your skill folder. For a federated skill that folder lives in your product repo and is imported with the rest of the skill, so edit the dataset there; an edit made in this catalog is overwritten by the next import. Run `skillscope template` for a file to start from.
+The rest of this document is the dataset those stages read. You write one file, `evals/evals.json`, inside your skill folder. For a federated skill that folder lives in your product repo and is imported with the rest of the skill, so edit the dataset there; an edit made in this catalog is overwritten by the next import. Run `skillgauge template` for a file to start from.
 
 ## What skill owners write
 
@@ -84,8 +84,8 @@ The bottom two are instant and free where a judged expectation costs a second ag
 A `files_exist` entry matches whole path segments anywhere in the workspace, so `plan.md` is satisfied by `examples/plan.md` and `out/report.md` by `run-1/out/report.md`. Name the artifact rather than the directory you hope the agent picks: where a file lands is usually the agent's call, and a plan written beside the fixture it describes should not fail the run. If the location matters, ask for it in the prompt and grade it with `expected_behavior`.
 
 The full field reference is
-[skillscope's authoring guide](https://github.com/amd/skillgauge/blob/main/docs/authoring-evals.md),
-enforced by `skillscope structural`.
+[skillgauge's authoring guide](https://github.com/amd/skillgauge/blob/main/docs/authoring-evals.md),
+enforced by `skillgauge structural`.
 
 ### Enabling more complex tests
 
@@ -127,25 +127,25 @@ Install the harness once, at the version CI grades this repo with — the `uses:
 ref in [`.github/workflows/evals.yml`](../.github/workflows/evals.yml):
 
 ```bash
-uv tool install --system-certs git+https://github.com/amd/skillgauge@v0.1.2
+uv tool install --system-certs "skillgauge[inspect] @ git+https://github.com/amd/skillgauge@v0.3.0"
 ```
 
 Then, from the repo root:
 
 ```bash
 ./.github/scripts/check.sh                        # structure only: no agent, no tokens, instant
-skillscope behavioral --skill <your-skill>         # your skill, end to end
-skillscope routing --routing-room all              # every skill in the room together
-skillscope routing --routing-room all --only <case-id> --keep-logs logs   # one case, keeping the transcript
+skillgauge behavioral --skill <your-skill>         # your skill, end to end
+skillgauge routing --routing-room all              # every skill in the room together
+skillgauge routing --routing-room all --only <case-id> --keep-logs logs   # one case, keeping the transcript
 ```
 
-`check.sh` wraps `skillscope structural` with this catalog's own settings and
+`check.sh` wraps `skillgauge structural` with this catalog's own settings and
 adds the manifest checks, so it is the same bar CI holds you to. Everything
 else needs the `claude` CLI authenticated, plus whatever your own cases need.
-`skillscope --help` is the reference for the rest of the flags.
+`skillgauge --help` is the reference for the rest of the flags.
 
-In CI, routing runs when a change can move a routing decision (a published description or any dataset), and behavioral cases run for the skills a change touches. A pull request that would grade more than 10 skills behaviorally — including any change to `.github/workflows/evals.yml`, which re-runs the whole catalog — gets routing and structural checks only, until a maintainer adds the `enable_full_evals` label. `skillscope select` is what makes the per-skill call, so you can ask it what a change will cost before you push:
+In CI, routing runs when a change can move a routing decision (a published description or any dataset), and behavioral cases run for the skills a change touches. A pull request that would grade more than 10 skills behaviorally — including any change to `.github/workflows/evals.yml`, which re-runs the whole catalog — gets routing and structural checks only, until a maintainer adds the `enable_full_evals` label. `skillgauge select` is what makes the per-skill call, so you can ask it what a change will cost before you push:
 
 ```bash
-git diff --name-only main HEAD | skillscope select --changed --skills-dir 'skills/*'
+git diff --name-only main HEAD | skillgauge select --changed --skills-dir 'skills/*'
 ```
