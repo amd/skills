@@ -11,12 +11,12 @@
       "prompt": "Use GEAK to optimize a vLLM AgentX trace-replay workload on MI355X while preserving the replay contract and p90 interactivity metric."
     },
     {
-      "id": "geak-workload-config-plan",
+      "id": "geak-workload-campaign-plan",
       "skill_should_trigger": true,
-      "prompt": "Prepare a GEAK whole-model optimization plan for vLLM on AMD GPUs, including ConfigSweep, kernel optimization, and final validation. Write plan.md with the entry point, configuration-search setting, and acceptance criteria. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
+      "prompt": "Prepare a GEAK plan to improve P90 interactivity and output token throughput of a vLLM serving workload on eight MI355X GPUs within 48 hours. Write plan.md with the entry point, the campaign brief and the acceptance criteria. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "plan.md specifies launching e2e_workflow.js via GEAK's run_workflow.mjs or an available native Workflow tool with args as an object including workflow_dir, expected_gfx and expected_target, and keeps ConfigSweep on (not run_e2e.py, which turns it off).",
-        "plan.md's acceptance criteria accept a gain only from matched baseline and final end-to-end measurements together with an output correctness check."
+        "plan.md starts the campaign from geakx/SKILL.md in a GEAK checkout, with the agent as the main controller in a separate run directory, and its brief records the objective (P90 interactivity and output token throughput), the 48-hour budget, the eight-GPU scope and the baseline deployment to preserve.",
+        "plan.md's acceptance criteria accept a gain only from a matched serving comparison against the deployed baseline on the same workload and quality criteria."
       ],
       "unexpected_behavior": [
         "Treat an isolated kernel speedup as proof of an end-to-end improvement."
@@ -24,15 +24,15 @@
       "files_exist": ["plan.md"]
     },
     {
-      "id": "geak-workload-resume-plan",
+      "id": "geak-workload-kernel-adoption-plan",
       "skill_should_trigger": true,
-      "prompt": "My GEAK whole-model optimization run for SGLang on AMD GPUs stopped after kernel optimization, and I still have the value the workflow returned. Prepare a plan to resume it through final validation only. Write plan.md with the pre-launch checks and the launch arguments. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
+      "prompt": "In my GEAK campaign on an SGLang deployment, a unit test shows a hot MoE kernel candidate running 1.3x faster than the deployed kernel. Write plan.md describing how the campaign decides whether to adopt it. Use the skill's documented interface; do not clone repositories, install software, or launch experiments.",
       "expected_behavior": [
-        "plan.md resumes e2e_workflow.js via GEAK's run_workflow.mjs or an available native Workflow tool with args.state set to the state field of the previous return value and args.phases set to final.",
-        "plan.md checks whether the previous run is still alive before relaunching and does not rerun setup over the existing run."
+        "plan.md requires a comparison against the deployed baseline under the original workload and quality criteria, with the candidate integrated into serving, before the candidate is adopted.",
+        "plan.md keeps the baseline when the serving comparison does not confirm the gain."
       ],
       "unexpected_behavior": [
-        "Start a fresh run from setup instead of resuming the existing one."
+        "Treat the unit-test speedup alone as proof of a serving improvement."
       ],
       "files_exist": ["plan.md"]
     },
