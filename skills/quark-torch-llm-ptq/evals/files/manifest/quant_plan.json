@@ -1,0 +1,38 @@
+{
+  "model": {
+    "model_type": "qwen3_5_moe",
+    "analysis_ref": "model_analysis.json"
+  },
+  "quant_flow": "standard",
+  "quant_flow_reason": "The fp8 scheme uses static per-tensor activation quantizers, whose scales are calibrated; file2file runs no calibration.",
+  "global_scheme": "fp8",
+  "kv_cache_scheme": null,
+  "exclude_layers": [
+    "lm_head",
+    "model.visual.*",
+    "mtp.*",
+    "*mlp.gate",
+    "*shared_expert_gate*",
+    "*.linear_attn.*",
+    "*.self_attn.*",
+    "*.shared_expert.*"
+  ],
+  "exclude_layers_source": "qwen3_5_moe template defaults; the command keeps them by omitting --exclude_layers",
+  "layer_quant_config": {},
+  "algorithm": null,
+  "calibration": {
+    "dataset": "pileval",
+    "num_calib_data": 512,
+    "seq_len": 512,
+    "batch_size": 1
+  },
+  "output_format": "hf_format",
+  "evaluation_intent": "none",
+  "trust_remote_code": false,
+  "device_strategy": "single accelerator",
+  "command_form": {
+    "form": "flat",
+    "reason": "A qwen3_5_moe model: the torch-llm-ptq recipes cover llama models only."
+  },
+  "requires_confirmation": false
+}

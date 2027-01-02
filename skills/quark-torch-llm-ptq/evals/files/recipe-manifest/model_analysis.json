@@ -1,0 +1,40 @@
+{
+  "analysis_status": "partial",
+  "model": {
+    "model_path": "models/TinyLlama-1.1B-Chat-v1.0",
+    "source": "local",
+    "model_type": "llama",
+    "architectures": [
+      "LlamaForCausalLM"
+    ],
+    "transformers_version": "4.35.0",
+    "num_hidden_layers": 22,
+    "hidden_size": 2048,
+    "intermediate_size": 5632,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 4,
+    "is_moe": false,
+    "is_multimodal": false,
+    "trust_remote_code": false
+  },
+  "quantization_targets": {
+    "linear_layer_count": 154,
+    "linear_layer_count_method": "22 decoder layers x (q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj); lm_head is excluded",
+    "has_non_linear_experts": false,
+    "exclude_defaults": [
+      "lm_head"
+    ]
+  },
+  "risks": [
+    {
+      "severity": "medium",
+      "message": "Only config.json is present; the safetensors weights and tokenizer files are still being copied.",
+      "recovery_hint": "Confirm the weights and tokenizer are in place before approving execution."
+    },
+    {
+      "severity": "low",
+      "message": "config.json declares transformers_version 4.35.0, and the llama template defaults were not read from an installed amd-quark on the planning machine.",
+      "recovery_hint": "Re-check the Transformers version and the default exclusions on the host that runs the quantization."
+    }
+  ]
+}

@@ -2,8 +2,9 @@
 
 ## Description
 
-Runs AMD Quark post-training quantization for PyTorch / Hugging Face LLMs and
-produces a quantized model through a confirmed, artifact-driven workflow.
+Quantizes PyTorch / Hugging Face LLMs with AMD Quark through a confirmed,
+artifact-driven workflow, shard by shard or with calibrated PTQ, and validates
+the quantized model.
 
 ## Owner
 

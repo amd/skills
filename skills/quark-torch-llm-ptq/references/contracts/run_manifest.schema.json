@@ -4,13 +4,22 @@
   "type": "object",
   "required": [
     "workflow",
+    "quant_flow",
     "inputs",
     "outputs",
+    "checkpoints",
     "steps"
   ],
   "properties": {
     "workflow": {
       "type": "string"
+    },
+    "quant_flow": {
+      "type": "string",
+      "enum": [
+        "file2file",
+        "standard"
+      ]
     },
     "inputs": {
       "type": "object",
@@ -76,6 +85,22 @@
             "items": {
               "type": "string"
             }
+          },
+          "cli_plan": {
+            "type": "object",
+            "description": "Recipe form: the JSON answer of --dry-run --format json as printed, recorded before Checkpoint 3."
+          },
+          "cli_result": {
+            "type": "object",
+            "description": "Recipe form: the JSON answer of the run as printed, a result or an error, recorded after the run."
+          },
+          "run_dir": {
+            "type": "string",
+            "description": "Recipe form: the run directory the result names."
+          },
+          "environment_approved": {
+            "type": "boolean",
+            "description": "Recipe form: true once the user approved, at Checkpoint 3, building the recipe's environment; only then does command carry --yes."
           }
         },
         "additionalProperties": true
