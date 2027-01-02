@@ -52,6 +52,24 @@ Pipeline is built by `RocmBackend._pipeline_parts()` and split into three stages
   (moved out of `flydsl.expr` in #880; prefer `fx.rocdl.make_buffer_tensor`)
 - `kernels/` - Pre-built kernels, organized into subpackages: `gemm/` (preshuffle_gemm.py, mxfp4_preshuffle.py, ...), `norm/` (layernorm/softmax/rmsnorm), `attention/`, `moe/`, `mega_moe/`, `common/` (incl. `common/mma/`), `comm/`, `conv/`
 
+### Where to Start
+
+Search the current `kernels/` tree before editing; `docs/prebuilt_kernels_guide.md` is the user-facing catalog.
+
+- **GEMM / MoE**: choose by architecture and dtype first: CDNA MFMA (gfx942, gfx950), RDNA wave32 WMMA (gfx11*, gfx120*), or gfx1250 TDM/WMMA/MX-scale.
+- **Paged-attention decode**: start in `kernels/attention/pa_decode_fp8.py`; sliding-window is a backend mode it imports, not a separate entry point.
+- **RDNA**: `is_rdna_arch()` (`flydsl.runtime.device`) is true for gfx11* and gfx120*. gfx11* (RDNA3/3.5, e.g. gfx1151) has f16/bf16 (and i8/i4) WMMA with the legacy v16-operand ABI and no native FP8, so FP8 kernels fail fast; see `kernels/gemm/rdna3_f16_gemm.py`. gfx120* (RDNA4, e.g. gfx1201 = Radeon AI PRO R9700) uses the v8-operand ABI with the same 16x16x16 shapes (`gfx120x.wmma` atom, `lib/Dialect/FlyROCDL/GFX120X/`) and has native FP8.
+- **Multi-GPU communication**: keep the host-shim vs device-kernel boundary; `kernels/comm/custom_all_reduce.py` wraps the lower-level implementation.
+- **New kernel family**: add focused `tests/kernels/test_*.py` coverage and update `docs/prebuilt_kernels_guide.md` for public APIs.
+
+### Where Helpers Go
+
+Reuse an existing helper before adding one; do not duplicate helpers or scatter small ones across unrelated modules.
+
+- Shared kernel helpers: `kernels/common/kernels_common.py` (`get_warp_size`, `dtype_to_elem_type`, `validate_moe_dtypes`, `default_f8_type`, LLVM-pointer and stream helpers).
+- Family helpers: `kernels/moe/moe_common.py`, `kernels/common/layout_utils.py`, `kernels/gemm/fp8_gemm_utils.py`, `kernels/common/dpp_utils.py`, `kernels/common/mma/mfma_preshuffle_pipeline.py`.
+- Architecture differences: arch-specific helper modules and constants, not `gfx*` conditionals scattered through a kernel.
+
 ---
 
 ## 2. Layout System (Core Abstraction)
@@ -114,6 +132,8 @@ buf = fx.rocdl.make_buffer_tensor(tensor)          # preferred buffer-resource v
 tA  = fx.make_view(fx.get_iter(buf), fx.make_layout((M, N), (N, 1)))
 # load/store tA via copy atoms (fx.copy); the raw buffer intrinsics are legacy
 ```
+
+Drive copies and MMAs through `fx.copy` / `fx.gemm` rather than `copy_atom_call` / `mma_atom_call`, even for a single atom.
 
 Older code may use `gpu.thread_idx.x`, `gpu.block_idx.x`, `arith.constant(...)`, `T.i32`, raw `vector.*` helpers, the `ArithValue` wrapper, and `buffer_ops`. Keep those when editing existing code that already uses them heavily, but prefer `gpu.thread_id/block_id`, `fx.Int64`/`fx.Int32`/`fx.Float32`, `fx.Vector`, and `fx.rocdl.make_buffer_tensor` for new code. `ArithValue`, `fx.Index`, and `buffer_ops` are deprecated/legacy — for migrating an existing kernel see the **kernel-code-cleanup** skill.
 
