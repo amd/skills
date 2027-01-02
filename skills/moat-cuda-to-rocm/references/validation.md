@@ -413,6 +413,24 @@ The decisive form of this evidence is a BASE CONTROL: rebuild the pre-fix source
 
 Watch the precision variant too: a gate pinned to the fp32 backend can miss a defect that only exists in the fp16 one, and fp16 is often what the auto-selecting backend actually gives users. lc0 registers `hip` as fp32 and `hip-fp16` as half, and `hip-auto` picks half on every gfx11 part, so the recorded fp32 gate command was not testing the configuration users run. Expect an fp16-vs-CPU comparison to fail tight tolerances on ordinary rounding (policy relative 3.4e-02 here) and read the error MAGNITUDE rather than the pass/fail bit: rounding sits orders of magnitude below a corrupted-constant signature.
 
+### A single run inside a tolerance does not show the result is reproducible
+
+A port that is bit-reproducible on wave64 can be non-reproducible on wave32 while every
+single-run check still passes: a check that holds a result to a baseline within a tolerance
+passes both states of a two-state result 0.09 A apart. Before calling a new wavefront width
+validated, run the same input in several fresh processes and compare the outputs in place (for
+coordinates, without superposition). Choose the project's most chaotic input, because a small
+nondeterministic perturbation is amplified there and invisible on a well-determined one (one
+structure-prediction job landed 25 A away each run while a 68-residue protein moved 0.09 A).
+In a long-lived server process the same thing can show as a few hundredths of an angstrom of
+apparent carried state between requests. Three discriminators localize it in minutes without
+a debugger: the project's full-f32 path (reproducible there means the f16 kernels or the
+library's solution choices are the suspects), `AMD_SERIALIZE_KERNEL=3 AMD_SERIALIZE_COPY=3`
+(unchanged means it is not stream ordering), and the libraries' own logs
+(`HIPBLASLT_LOG_MASK=32` for which solutions ran, `ROCBLAS_LAYER=4` for `atomics_mode`). Log
+the BLAS solution choice before reading any kernel for a wave32 hazard: libraries.md, "rocBLAS
+hands some GEMMs to hipBLASLt", was the cause in the case seen. (colabfold-cuda, gfx1201)
+
 ## A project with no tests
 
 ### A project with no test suite: author the harness, then ship it WITH the port

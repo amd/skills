@@ -32,11 +32,14 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - `__smid()` can EXCEED `multiProcessorCount` on AMD
 - A leader-only write broadcast by shuffle must be initialised on every lane
 - An uninitialized value RETURNED from a device function lets clang assume the thread index
+- A matrix instruction (MFMA, WMMA) writes every lane of the wavefront, exec mask or not
+- A DPP move inside a conditional reads zeros from the lanes the condition turned off
 - Validate wave-size work on BOTH widths, and where there is no host reference use a ...
 
 **`references/faults-memory-streams.md`** -- Faults: memory, lifetime and streams
 
 - Out-of-bounds reads
+- An out-of-bounds index into a local array in an unrolled loop can be silent under nvcc ...
 - A latent OOB that stopped reproducing is still there, and index math on `size_t` operands ...
 - An allocation sized by a different expression than the launch indexes it by
 - `atomicInc(p, val)` is a WRAPPING increment, so the bounded-slot idiom ...
@@ -49,6 +52,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - Querying an event after its recording stream was destroyed is a use-after-free on HIP
 - Using a stream after `hipDeviceReset` corrupts the heap (Windows shows it)
 - A duplicate `hipFree` in one thread can crash a different thread
+- The first memory pool allocation can deadlock with a stream destroy, free or synchronize ...
 - `cudaMemcpy*Async` lifetime and ordering: a pageable 1D source is safe, a pageable 2D or ...
 - Do not add a sync after a 1D pageable upload "for HIP"
 - A pageable async upload also hides a cross-stream race with no free involved
@@ -66,6 +70,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - HIP after `fork()` crashes in the child
 - Creating a hipBLASLt or MIOpen handle while ANY thread captures a graph exits the process
 - hipFFT plan creation fails the same way, but quietly
+- A synchronous copy, memset or device synchronize on ANY thread fails while another thread ...
 - Bitwise and min/max atomics on `hipMallocManaged` memory are silently dropped on a ...
 - Cross-GPU flags in ordinary device memory are never seen by the peer on MI250
 - The DATA a peer reads, not only the flags, needs uncached memory -- and on gfx1100 ...
@@ -108,6 +113,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - rocBLAS `gemm_ex` rounds a 16-bit output once per k-chunk when k is long
 - gfx11 and gfx12 WMMA drift over long k, in every library, with any output type
 - A GEMM workaround covers every entry point that reaches the library, fused epilogues ...
+- An f16 MFMA does not return the exactly rounded sum, so MFMAs chained through C into an ...
 
 **`references/build-headers-macros.md`** -- Build: headers, macros and source compatibility
 
@@ -238,8 +244,11 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - A cuBLAS handle cast to `cublasLtHandle_t` is not a hipBLASLt handle
 - `hipblasGemmEx` rejects `HIPBLAS_COMPUTE_32F_FAST_16F` for FP16 inputs
 - hipBLASLt epilogues are not cuBLASLt's, per type and per format
+- rocBLAS hands some GEMMs to hipBLASLt (`ROCBLAS_USE_HIPBLASLT`), and which ones depends ...
+- A second GEMM layout can load another hipBLASLt kernel library at first use
 - PyTorch's ROCm MX GEMM wants unswizzled scales, M, N and K in multiples of 32, and no bias
 - Probe `torch._scaled_mm`'s fp8 types once per device instead of listing architectures
+- Split "the library has FP8 GEMMs" from "the hand-written e4m3 tensor-core kernels compile ...
 - Generic GEMM on CK device operations
 - Composable Kernel older than tag rocm-7.2.0 races on gfx11 LDS barriers
 - Fused FP16 attention (cuDNN SDPA, flash attention): MIOpen has no path, CK's FMHA does
@@ -325,6 +334,8 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - A once-per-suite host crash that stress reruns never reproduce: widen the suspected race ...
 - ROCm 10.1 `AMD_LOG_MASK` takes decimal only, and graph replays are invisible to it
 - Before blaming the code under test for a wrong result, save the output, the inputs as ...
+- A float32 miss against a reference that is the same size as the fast path's is not ...
+- One reference figure for a chaotic case is one draw: measure its distribution under tiny ...
 - When a wrong result survives a `hipDeviceSynchronize` on every device, probe the HIP copy ...
 - A kernel that hangs only in a Debug build: rebuild Debug at `-O2` before blaming an ...
 - An intermittent crash seen only in the GPU build needs a CPU-only build control, run as ...
@@ -343,6 +354,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - A free-memory leak check measures the whole GPU, not your process
 - A free-memory-delta test can fail once per process on gfx90a
 - A fixed "leak" after the first launch of a spilling kernel is the scratch allocation ...
+- A deterministic result that moves on an unchanged binary: check free VRAM first
 - O_DIRECT I/O fails with EINVAL on a container's overlay filesystem
 - Two GPUs visible to one process can crash the runtime
 
@@ -352,6 +364,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - Scalar emulation of a packed intrinsic (`__hmax2` as two `__hmax`) cost 15x or more
 - Tile and block-size tables are second order, and a project's own autotuner can pick a ...
 - Compare kernel variants warmed up, interleaved, against a noise floor
+- A `__noinline__` helper that takes a pointer to a register array puts that array in ...
 - Device `printf` and `assert` inlined at every call site made a debug compile 70x slower
 - What did not matter: RDC layout and maskless shuffles
 
@@ -374,6 +387,7 @@ by hand). Scan it for your symptom, then open the file for the cause and the fix
 - A green result does not prove a GPU test ran: count kernel dispatches
 - An onnxruntime GPU provider that fails at session creation falls back to the CPU silently
 - Read what the project's own cross-backend checker actually compares
+- A single run inside a tolerance does not show the result is reproducible
 - A project with no test suite: author the harness, then ship it WITH the port
 - A GPU test the port adds must skip on a machine with no device, and an in-`main` check ...
 - Golden-differential validation for a behavior-preserving rewrite

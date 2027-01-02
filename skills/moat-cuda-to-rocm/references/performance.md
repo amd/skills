@@ -96,6 +96,25 @@ medians; include in the same rounds a metric whose code is identical in both bui
 noise floor; and for functional regressions that show only as speed (a degenerate but valid
 acceleration structure passes correctness tests), add a query or throughput check of what was
 built. (warp-1.14)
+A standalone "baseline against candidate" harness that reaches the baseline through the
+project's generic entry point measures the new kernel against itself once that kernel is wired
+into the entry point's dispatch: one read 101.8% and a relative difference of exactly 0. Set
+the runtime switch that disables the new kernel before the baseline runs, and check that the
+harness prints a non-zero difference against the baseline. (colabfold-cuda)
+
+### A `__noinline__` helper that takes a pointer to a register array puts that array in scratch
+
+nvcc projects sometimes mark an emulation helper `__noinline__` to keep compile time down
+(`mmaEmu(float* acc, ...)`, `loadEmu(uint32_t* r, ...)`), passing the caller's accumulators and
+fragments by pointer. That address escape keeps those arrays in scratch (local) memory for the
+whole kernel, on every path, including a fast path that never calls the helper if the call
+sits in a cold branch; an addressed local array lives in local memory under nvcc too. An
+inherited emulation path for an older GPU class was usually never tuned on any compiler, so a
+port that makes that path hot inherits the cost: the kernels in one port showed 224 to 416
+bytes a lane of scratch, and the fast path gained 35% when the fallback took and returned the
+accumulators by value and the loaders were inlined. Read
+`-Rpass-analysis=kernel-resource-usage` for ScratchSize before blaming the arithmetic.
+(colabfold-cuda)
 
 ### Device `printf` and `assert` inlined at every call site made a debug compile 70x slower
 
