@@ -2,7 +2,7 @@
 
 ## Description
 
-Optimize, author, and compare standalone AMD GPU kernels with GEAK.
+Optimize standalone AMD GPU kernels with GEAK V5 and verify the speedup against their own tests.
 
 ## Owner
 
